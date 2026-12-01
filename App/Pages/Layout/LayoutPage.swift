@@ -45,6 +45,17 @@ struct LayoutPage: View {
           Callout(.error) { Text(error).textSelection(.enabled).accessibilityIdentifier("layout.saveError") }
             .padding(.horizontal, Spacing.page).padding(.top, Spacing.xs)
         }
+        if !model.unplaced.isEmpty && tab != .frames {
+          Callout(.info) {
+            Text(L10n.t("layout.unplaced.hint", ["names": model.unplaced.map {
+              L10n.t("layout.unplaced.item", ["name": $0.name, "position": InstalledTab.positionTitle($0.position)])
+            }.joined(separator: ", ")], count: model.unplaced.count))
+            Button(L10n.t("layout.unplaced.adopt")) { model.adoptDefaults() }
+              .accessibilityIdentifier("layout.unplaced.adopt")
+          }
+          .accessibilityIdentifier("layout.unplaced")
+          .padding(.horizontal, Spacing.page).padding(.top, Spacing.xs)
+        }
         content
       }
       // Three tabs and the inspector are wider than the smallest window: PageTabs makes them a menu.

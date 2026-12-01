@@ -206,3 +206,23 @@ lesen (`parseGitSource` wirft), QuartzHubs Antwort schadet dort nicht, und die G
 `sources` in `quartz-call`) über 23 Quellen aller Formen aus Quartz' `SOURCE_FORMATS_HELP`: am 5.4.2-Klon und an gui-test
 (5.3.1) 21 von Quartz gelesen, alle gleich. Gegenprobe mit der alten npm-Regel: Exit 1, 4 Abweichungen (`owner/repo`,
 mit Ref, mit Punkt im Namen, als Objekt).
+
+## A2: Komponenten ohne `layout:`-Block (2026-12-01)
+
+Quartz setzt eine eingeschaltete Komponente ohne Block an `defaultPosition`/`defaultPriority` ihres Manifests
+(`buildLayoutForEntries`, seit 2026-07; Priorität sonst 50). QuartzHubs Bühne, aus QuartzControl portiert und gegen es
+gemessen, kennt nur Einträge mit Block; solche Komponenten fehlten auf der Layout-Seite ganz. `quartz plugin add` und
+QuartzHub schreiben den Block selbst, betroffen ist also eine von Hand geschriebene Config oder ein eingeschalteter
+Eintrag aus Quartz' Standard-Config (`recent-notes`, `afterBody` 50).
+
+Nachgebaut wird die Bühne nicht (sie bräuchte Quartz' geladene Komponenten). `LayoutDefaults` liest das Manifest aus
+Quartz' Ordner (`PluginDirectories`; `quartz.components`, die erste Komponente mit `defaultPosition`, wie `plugin add`),
+die Layout-Seite nennt die Komponenten in einem Hinweis, „Standardposition übernehmen“ schreibt Quartz' Platz als Block
+in den Entwurf. Gleichstand bei gleicher Priorität: Quartz setzt Manifest-Plätze hinter konfigurierte, ein geschriebener
+Block zählt als konfiguriert; das ist der einzige Unterschied danach.
+
+Gemessen am 5.4.2-Klon: `recent-notes` ohne Block eingeschaltet, `npx quartz build -d docs` rendert `.recent-notes` auf
+`index.html`; die Layout-Seite nannte „recent-notes (Nach dem Inhalt)“, nach dem Knopf stand es dort auf der Bühne, Speichern
+aktiv (angesehen in Dunkel). Kerntest `LayoutDefaultsTests` mit Gegenprobe (ohne Übernahme kennt die Bühne nur den Eintrag
+mit Block). Offen: Ein Block ohne `priority` nimmt bei Quartz die des Manifests, bei QuartzHub zählt er wie in QuartzControl
+als „gleich“; QuartzHub und `plugin add` schreiben immer eine.

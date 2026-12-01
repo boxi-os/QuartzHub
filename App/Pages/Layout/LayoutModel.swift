@@ -43,6 +43,8 @@ final class LayoutModel {
   private(set) var measures: ScssCheck.MeasuresResult?
   /// Instance classes the stylesheets already name, for the class of a copy.
   private(set) var styled: Set<String> = []
+  /// Enabled components without a layout block that Quartz places by their manifest (`LayoutDefaults`).
+  private(set) var unplaced: [LayoutDefaults.Unplaced] = []
 
   /// The frame being edited on the Frames tab, as its JSON; nil shows Quartz's standard frame.
   var draft: JSONValue?
@@ -110,6 +112,10 @@ final class LayoutModel {
   func readPluginFrames() async {
     guard let plugins = config?.plugins else { return }
     let environment = await AppServices.current()
+    let path = project.path
+    let directories = await PluginDirectories.ask(project: path, sources: plugins.compactMap { PluginSource($0.source) },
+                                                  runtime: environment.runtime)
+    unplaced = await Task.detached { LayoutDefaults.unplaced(project: path, plugins: plugins, directories: directories) }.value
     pluginFrames = await PluginSchemaReader.shared.pageTypeFrames(project: project.path, plugins: plugins.map { ($0.name, $0.source) },
                                                                   runtime: environment.runtime)
   }
@@ -119,6 +125,13 @@ final class LayoutModel {
   }
 
   // MARK: the config
+
+  /// Quartz's own placement of the unplaced components, written as their blocks (unsaved until Save).
+  func adoptDefaults() {
+    guard let plugins = config?.plugins, !unplaced.isEmpty else { return }
+    config?.plugins = LayoutDefaults.adopt(plugins, unplaced)
+    unplaced = []
+  }
 
   /// Whether it worked: the leave question goes on only then, and the error stays on the page.
   @discardableResult

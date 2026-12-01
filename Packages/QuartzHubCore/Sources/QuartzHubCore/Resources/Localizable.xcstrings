@@ -23774,6 +23774,87 @@
         }
       }
     },
+    "layout.unplaced.adopt" : {
+      "comment" : "Layout page, button in the hint on components without a layout block: writes Quartz's default placement as their layout block (unsaved until Save)",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardposition übernehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use default position"
+          }
+        }
+      }
+    },
+    "layout.unplaced.hint" : {
+      "comment" : "Layout page, above the tabs: enabled component plugins without a layout block that Quartz places by their manifest's defaultPosition (Quartz's buildLayoutForEntries); {{names}} lists layout.unplaced.item",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ohne Platz in der Config setzt Quartz {{names}} an die Standardposition des Plugins. Die Bühne zeigt die Komponente erst mit einem eigenen Platz."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ohne Platz in der Config setzt Quartz {{names}} an die Standardpositionen ihrer Plugins. Die Bühne zeigt diese Komponenten erst mit einem eigenen Platz."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Without a place in the config, Quartz puts {{names}} at its plugin's default position. The stage shows the component once it has a place of its own."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Without a place in the config, Quartz puts {{names}} at their plugins' default positions. The stage shows these components once they have a place of their own."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "layout.unplaced.item" : {
+      "comment" : "Layout page, hint on components without a layout block: one plugin with the position Quartz gives it",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{{name}} ({{position}})"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{{name}} ({{position}})"
+          }
+        }
+      }
+    },
     "layoutEditor.breakpoints.hint" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
