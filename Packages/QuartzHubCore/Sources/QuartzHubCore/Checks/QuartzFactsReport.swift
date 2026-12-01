@@ -33,3 +33,57 @@ public enum QuartzFactsReport {
     return lines.joined(separator: "\n") + "\n"
   }
 }
+
+extension QuartzFactsReport {
+  /// `FontDelivery.builtinOrigin`, QuartzHub's copy of Quartz 5.4.2's `fontOriginOf`, against the
+  /// project's own function over every combination the copy distinguishes.
+  public struct FontOriginCheck: Sendable {
+    public var lines: [String]
+    public var mismatches: Int
+    public var unreadable: Bool
+  }
+
+  static let fontOriginCases: [(options: JSONObject, theme: JSONObject)] = {
+    let options: [JSONObject] = [JSONObject()] + ["googleFonts", "selfHosted", "local"].map { JSONObject([("fontOrigin", .string($0))]) }
+    let origins: [JSONValue?] = [nil, .string("googleFonts"), .string("local")]
+    let caching: [JSONValue?] = [nil, .bool(true), .bool(false)]
+    var cases: [(JSONObject, JSONObject)] = []
+    for option in options {
+      for origin in origins {
+        for cdn in caching {
+          var theme = JSONObject()
+          if let origin { theme["fontOrigin"] = origin }
+          if let cdn { theme["cdnCaching"] = cdn }
+          cases.append((option, theme))
+        }
+      }
+    }
+    return cases
+  }()
+
+  public static func fontOrigin(project: String, runtime: RuntimeLocation = .current) async -> FontOriginCheck {
+    let features = QuartzFeatures.read(project: project)
+    guard features.fontsFollowTheme else {
+      return FontOriginCheck(lines: ["Schriftquelle der eingebauten Schriften: kein fontOriginOf (vor Quartz 5.4.2), eigene Option, sonst Google"],
+                             mismatches: 0, unreadable: false)
+    }
+    switch await QuartzCall.fontOrigins(project: project, cases: fontOriginCases, runtime: runtime) {
+    case .answered(let origins):
+      var lines: [String] = []
+      for (index, (options, theme)) in fontOriginCases.enumerated() {
+        let copy = FontDelivery.builtinOrigin(options: options, theme: theme, features: features)
+        if copy != origins[index] {
+          lines.append("  abweichend: options \(JSJSON.stringify(.object(options))), theme \(JSJSON.stringify(.object(theme))): Quartz \(origins[index]), QuartzHub \(copy)")
+        }
+      }
+      let head = "Schriftquelle der eingebauten Schriften (fontOriginOf): \(fontOriginCases.count) Fälle, "
+        + (lines.isEmpty ? "alle wie Quartz" : "\(lines.count) abweichend (Exit 1)")
+      return FontOriginCheck(lines: [head] + lines, mismatches: lines.count, unreadable: false)
+    case .missing:
+      return FontOriginCheck(lines: ["Schriftquelle der eingebauten Schriften: fontOriginOf deklariert, aber nicht gefunden (Exit 3)"],
+                             mismatches: 0, unreadable: true)
+    case .failed(let error):
+      return FontOriginCheck(lines: ["Schriftquelle der eingebauten Schriften: nicht gefragt (Exit 3): \(error)"], mismatches: 0, unreadable: true)
+    }
+  }
+}

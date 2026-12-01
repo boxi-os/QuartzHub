@@ -22,6 +22,10 @@ public struct QuartzFeatures: Equatable, Sendable {
   /// The built-in loads the interface and per-heading fonts like the others (Quartz 5.2.1): its
   /// `FontRole` declares `"interface"`. 5.2.0 set their variables and loaded none of them.
   public var fontsLoadsAll: Bool
+  /// Quartz 5.4.2: the Fonts built-in loads every font, Quartz's own `<Head>` and
+  /// `componentResources` none while it is on, and its unset `fontOrigin` follows `theme` (`fontOriginOf`
+  /// declared in fonts.ts; #2741).
+  public var fontsFollowTheme: Bool = false
   /// The installed `@quartz-themes/core` declares `resolveTheme` (3.x, pinned by Quartz 5.2.1): a
   /// theme is a name, a repo, an address or a file, loaded at build time (`ThemeFetch`). Read from
   /// `node_modules`, so it says what the next build runs, not what package.json asks for.
@@ -66,6 +70,7 @@ public struct QuartzFeatures: Equatable, Sendable {
     if features.fontsBuiltin, let data = try? Posix.read(fonts), data.count < 1_000_000 {
       let text = String(decoding: data, as: UTF8.self)
       features.fontsLoadsAll = JSText.split(text, "\n").contains { $0.hasPrefix("type FontRole =") && $0.contains("\"interface\"") }
+      features.fontsFollowTheme = text.contains("export function fontOriginOf(")
     }
     // core's own declaration file, the one its package.json names under `types` since 3.0.
     let themesTypes = NodePath.join(project, "node_modules", "@quartz-themes", "core", "dist", "index.d.ts")
@@ -288,6 +293,8 @@ public enum BuiltinProcessing {
       // Quartz's own defaults and order where the project says them (QuartzFacts), else QuartzHub's.
       let facts = features.facts ?? QuartzFacts()
       var options = facts.defaults(builtin)
+      // Quartz 5.4.2 leaves the built-in's origin unset, to follow `theme` (`fontOriginOf`).
+      if builtin == .fonts && features.fontsFollowTheme { options["fontOrigin"] = nil }
       var order = JSONValue.number(facts.order(builtin))
       var enabled = explicitEnabled != .bool(false)
       var note: Note? = explicitEnabled == .bool(false) ? .disabledInConfiguration : nil

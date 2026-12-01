@@ -19,6 +19,9 @@ import Foundation
 /// gui-test, 2026-11-22: with `theme.fontOrigin: local` and no entry, 148 pages linked Google). So
 /// wherever QuartzHub says "local", it writes `configuration.fonts.fontOrigin: local` as well, on a
 /// 5.1 project too: 5.1 does not read the key, and the project is right once its core is updated.
+/// Quartz 5.4.2 makes the built-in the only one of Quartz's loaders while it is on, its unset origin
+/// following `theme` (`builtinOrigin`, `QuartzFeatures.fontsFollowTheme`); the written `local` stays
+/// right there too.
 ///
 /// "Served locally" means since QuartzControl 1.0.1: the app fetched the Google fonts into the
 /// project, and the config says `fontOrigin: local`. On the page the draft keeps the older spelling
@@ -59,11 +62,29 @@ public enum FontDelivery {
     config.plugins.firstIndex { enabled($0) && isThemePlugin($0) && $0.object["options"]?["themeFonts"] != .bool(false) }
   }
 
+  /// Where the built-in loads fonts from. Quartz 5.4.2's `fontOriginOf` (builtins/fonts.ts), copied
+  /// because the Basis tab asks it on every change of the draft; `qh-check quartz-facts` compares the
+  /// copy with the project's own function (`QuartzCall.fontOrigins`). Before 5.4.2 the built-in
+  /// read only its own option, Google by default.
+  public static func builtinOrigin(options: JSONObject, theme: JSONObject, features: QuartzFeatures) -> String {
+    if case .string(let own)? = options["fontOrigin"], !own.isEmpty { return own }
+    guard features.fontsFollowTheme else { return "googleFonts" }
+    if theme["fontOrigin"] == .string("local") { return "local" }
+    if theme["cdnCaching"] == .bool(false) { return "selfHosted" }
+    return "googleFonts"
+  }
+
+  /// Whether Quartz 5.4.2's built-in is the one loader of Quartz's own: then `<Head>` links nothing
+  /// and `componentResources` downloads nothing.
+  static func builtinLoadsAlone(_ config: QuartzConfig, _ features: QuartzFeatures) -> Bool {
+    features.fontsFollowTheme && fontsBuiltin(config, features)?.enabled == true
+  }
+
   /// Everything that will fetch a webfont for this site. Empty: nothing does.
   public static func loaders(_ config: QuartzConfig, _ features: QuartzFeatures = .quartz51) -> [Loader] {
     var loaders: [Loader] = []
     let coreOrigin = config.theme["fontOrigin"]?.stringValue ?? "googleFonts"
-    if coreOrigin == "googleFonts" {
+    if coreOrigin == "googleFonts" && !builtinLoadsAlone(config, features) {
       loaders.append(Loader(via: "core", mode: config.theme["cdnCaching"] == .bool(false) ? "selfHosted" : "google"))
     }
     if let index = fontsPluginIndex(config, features) {
@@ -72,7 +93,7 @@ public enum FontDelivery {
     }
     // `local` loads nothing: the variables only.
     if let builtin = fontsBuiltin(config, features), builtin.enabled {
-      switch builtin.options["fontOrigin"]?.stringValue ?? "googleFonts" {
+      switch builtinOrigin(options: builtin.options, theme: config.theme, features: features) {
       case "googleFonts": loaders.append(Loader(via: "builtin", mode: "google"))
       case "selfHosted": loaders.append(Loader(via: "builtin", mode: "selfHosted"))
       default: break
@@ -290,8 +311,10 @@ public enum FontDelivery {
   /// page's draft, where that pair means "served by QuartzHub" until `persist` writes `local`.
   /// Measured on 5.2 (decisions/phase-5-gleichstand.md, „Schriften eingebaut“): neither
   /// quartz-fonts since 1.0.1 nor the built-in needs the base URL.
-  public static func coreDownloadsGoogleFonts(_ config: QuartzConfig) -> Bool {
-    config.theme["fontOrigin"] == .string("googleFonts") && !JS.truthy(config.theme["cdnCaching"])
+  /// On 5.4.2 with the built-in on, Quartz's core downloads nothing (the built-in needs no base URL).
+  public static func coreDownloadsGoogleFonts(_ config: QuartzConfig, _ features: QuartzFeatures = .quartz51) -> Bool {
+    !builtinLoadsAlone(config, features)
+      && config.theme["fontOrigin"] == .string("googleFonts") && !JS.truthy(config.theme["cdnCaching"])
   }
 
   /// On the way out: what the config file says once the fonts are in the project, the built-in's

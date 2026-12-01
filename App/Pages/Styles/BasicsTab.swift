@@ -362,8 +362,8 @@ struct BasicsTab: View {
       }
       // Only Quartz's core downloading the Google fonts stops a build without a base URL (measured on
       // 5.2; quartz-fonts has not needed it since 1.0.1): as the file is now, or as saving writes it.
-      if ProjectAttention.baseUrl(config).isEmpty && (model.configOnDisk.map(FontDelivery.coreDownloadsGoogleFonts) == true
-                                                       || FontDelivery.coreDownloadsGoogleFonts(FontDelivery.persist(config))) {
+      if ProjectAttention.baseUrl(config).isEmpty && (model.configOnDisk.map { FontDelivery.coreDownloadsGoogleFonts($0, model.features) } == true
+                                                       || FontDelivery.coreDownloadsGoogleFonts(FontDelivery.persist(config), model.features)) {
         Callout(.error, L10n.t("themeEditor.delivery.baseUrlMissing"))
       }
     }

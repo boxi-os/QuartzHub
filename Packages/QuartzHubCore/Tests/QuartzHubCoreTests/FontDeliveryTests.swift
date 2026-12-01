@@ -135,6 +135,55 @@ struct FontDeliveryTests {
     #expect(FontDelivery.loaders(entryOn, .quartz51) == [FontDelivery.Loader(via: "plugin", mode: "google")])
   }
 
+  static var quartz542: QuartzFeatures {
+    var features = QuartzFeatures.quartz521
+    features.version = "5.4.2"
+    features.fontsFollowTheme = true
+    return features
+  }
+
+  /// Quartz 5.4.2 (#2741): while the built-in is on it is the one loader of Quartz's own, its unset
+  /// origin following `theme` (`fontOriginOf`, read in builtins/fonts.ts, Head.tsx and
+  /// componentResources.ts of the 5.4.2 release).
+  @Test func onQuartz542TheBuiltInFollowsTheThemeAndLoadsAlone() {
+    let googleLinked = Self.config52(theme: [("fontOrigin", .string("googleFonts")), ("cdnCaching", .bool(true))])
+    #expect(FontDelivery.loaders(googleLinked, Self.quartz542) == [FontDelivery.Loader(via: "builtin", mode: "google")])
+    // Counter-check: 5.2 to 5.4.1 has core and the built-in link Google both.
+    #expect(FontDelivery.loaders(googleLinked, .quartz52) == [FontDelivery.Loader(via: "core", mode: "google"),
+                                                              FontDelivery.Loader(via: "builtin", mode: "google")])
+    // `local` on the theme: the built-in loads nothing (5.2 linked Google, 148 pages).
+    let local = Self.config52(theme: [("fontOrigin", .string("local"))])
+    #expect(FontDelivery.loaders(local, Self.quartz542).isEmpty)
+    #expect(!FontDelivery.callsGoogle(local, Self.quartz542))
+    // `cdnCaching: false`: the built-in downloads at build time, core does not, so no base URL is needed.
+    let download = Self.config52(theme: [("fontOrigin", .string("googleFonts")), ("cdnCaching", .bool(false))])
+    #expect(FontDelivery.loaders(download, Self.quartz542) == [FontDelivery.Loader(via: "builtin", mode: "selfHosted")])
+    #expect(!FontDelivery.coreDownloadsGoogleFonts(download, Self.quartz542))
+    #expect(FontDelivery.coreDownloadsGoogleFonts(download, .quartz52))
+    // The built-in's own origin wins; turned off, core loads as before.
+    let own = Self.config52(theme: [("fontOrigin", .string("local"))], fonts: .object(JSONObject([("fontOrigin", .string("selfHosted"))])))
+    #expect(FontDelivery.loaders(own, Self.quartz542) == [FontDelivery.Loader(via: "builtin", mode: "selfHosted")])
+    let off = Self.config52(theme: [("fontOrigin", .string("googleFonts")), ("cdnCaching", .bool(false))],
+                            fonts: .object(JSONObject([("enabled", .bool(false))])))
+    #expect(FontDelivery.loaders(off, Self.quartz542) == [FontDelivery.Loader(via: "core", mode: "selfHosted")])
+    #expect(FontDelivery.coreDownloadsGoogleFonts(off, Self.quartz542))
+  }
+
+  @Test func builtinOriginIsFontOriginOf() {
+    let cases: [(JSONObject, JSONObject, String)] = [
+      (JSONObject(), JSONObject(), "googleFonts"),
+      (JSONObject(), JSONObject([("fontOrigin", .string("local"))]), "local"),
+      (JSONObject(), JSONObject([("cdnCaching", .bool(false))]), "selfHosted"),
+      (JSONObject(), JSONObject([("fontOrigin", .string("local")), ("cdnCaching", .bool(false))]), "local"),
+      (JSONObject([("fontOrigin", .string("googleFonts"))]), JSONObject([("fontOrigin", .string("local"))]), "googleFonts"),
+    ]
+    for (options, theme, origin) in cases {
+      #expect(FontDelivery.builtinOrigin(options: options, theme: theme, features: Self.quartz542) == origin, "\(theme)")
+    }
+    // Before 5.4.2 the built-in reads only its own option.
+    #expect(FontDelivery.builtinOrigin(options: JSONObject(), theme: JSONObject([("fontOrigin", .string("local"))]), features: .quartz52) == "googleFonts")
+  }
+
   /// Built without a base URL on the 5.2 copy of gui-test (2026-11-22): core throws for Google
   /// with `cdnCaching` false or missing, builds with it true, with `local` and without a fontOrigin.
   @Test func onlyCoresOwnDownloadNeedsTheBaseUrl() {

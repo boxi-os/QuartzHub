@@ -49,7 +49,8 @@ Je Befehl eine Zeile; was ein Skript genau tut, steht in seinem Kopf.
   Ausnahmen mit Grund in `<vault>/private/zitat-ausnahmen.txt`, eine veraltete Ausnahme ist ein Befund; dazu,
   dass jede Seite, auf die die App verweist (`Handbook.pages`), im Vault steht
 - `swift run --package-path Packages/QuartzHubCore qh-check quartz-facts <projekt>` — was QuartzHub aus dem Quartz des
-  Projekts liest (Standardwerte der eingebauten Verarbeitung, Layout-Bedingungen); Exit 3, wenn etwas nicht lesbar war
+  Projekts liest (Standardwerte der eingebauten Verarbeitung, Layout-Bedingungen); Exit 3, wenn etwas nicht lesbar war;
+  dazu QuartzHubs Abschrift von `fontOriginOf` gegen die des Projekts (ab 5.4.2, Exit 1 bei Abweichung)
 - `swift run --package-path Packages/QuartzHubCore qh-check inline-svg [projekt]` — der SVG-Bereiniger gegen
   WebKit, mit einem Projekt mit quartz-layout-box auch durch dessen Markdown-Kette (Exit 3 ohne)
 - `Runtime/node/bin/node scripts/cdn-build.mjs <build> <kopie>`, dann `… scripts/export-pages-golden.mjs <kopie> <chrome.json>`

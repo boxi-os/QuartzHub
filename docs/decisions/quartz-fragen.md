@@ -164,3 +164,19 @@ gegen `latest`, ein Pin über `latest` ist kein Update. Git- und lokale Einträg
 npm-Pins Fassungen statt gekürzter Commits. Gemessen am 5.4.2-Klon mit dem gepinnten Leaflet-Plugin: vorher
 „unbekannt“ (`git ls-remote` auf die Paketadresse), jetzt „aktuell, 1.1.0 → 1.1.0“. Kerntest mit Gegenprobe
 (`npmPinsAreComparedByVersion`; ohne `isNpmLockEntry` im Stellvertreter rot).
+
+## A1: Schriften nach Quartz 5.4.2 (2026-12-01)
+
+5.4.2 (#2741, gelesen in `builtins/fonts.ts`, `Head.tsx`, `componentResources.ts`): Ist das eingebaute Fonts an, lädt es
+alle Schriften und Quartz selbst keine (kein `<link>` im Kopf, kein Download beim Build); sein ungesetztes `fontOrigin`
+folgt `theme` (`local` → nichts, `cdnCaching: false` → beim Build geladen, sonst Google). QuartzHub erkennt das an der
+Deklaration `export function fontOriginOf(` (`QuartzFeatures.fontsFollowTheme`) und rechnet mit einer Abschrift
+(`FontDelivery.builtinOrigin`): Basis fragt sie bei jeder Änderung des Entwurfs, ein Helferaufruf je Tastendruck wäre zu
+teuer. Die Abschrift prüft `qh-check quartz-facts` gegen die Funktion des Projekts (36 Fälle, `QuartzCall.fontOrigins`),
+am 5.4.2-Klon alle gleich; Gegenprobe mit vertauschter `cdnCaching`-Regel: Exit 1, 4 Abweichungen.
+
+Folgen: `FontDelivery.loaders` zählt core nicht mehr, solange das eingebaute an ist; der Hinweis auf die fehlende
+Basis-URL unter Stile ▸ Basis kommt dann nicht mehr (core lädt nichts herunter); Konfiguration ▸ Verarbeitung zeigt die
+wirksame Quelle; QuartzHubs Rückfall-Standardwert `fontOrigin: googleFonts` gilt auf 5.4.2 nicht (Quartz' eigener ist leer,
+so liest ihn auch `quartz-facts`). Kerntests mit Gegenprobe gegen 5.2 (`onQuartz542TheBuiltInFollowsTheThemeAndLoadsAlone`).
+Nicht in der App angesehen: gui-test steht auf 5.3.1, dort ändert sich nichts; das kommt mit dem Heben auf 5.4.2.

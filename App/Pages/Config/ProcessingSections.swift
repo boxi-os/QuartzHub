@@ -139,7 +139,9 @@ struct ProcessingSections: View {
       }
       Group {
         LabeledContent(L10n.t("builtins.fonts.origin")) {
-          Text(Self.originText(planned.options["fontOrigin"]?.stringValue ?? "googleFonts"))
+          // Quartz 5.4.2: an unset origin follows `theme` (local, selfHosted without cdnCaching).
+          Text(Self.originText(FontDelivery.builtinOrigin(options: planned.options, theme: model.config?.theme ?? JSONObject(),
+                                                          features: model.features)))
         }
         FormField(hint: L10n.t("builtins.fonts.useThemeFontsHint")) {
           Toggle(L10n.t("builtins.fonts.useThemeFonts"), isOn: Binding(
