@@ -141,6 +141,19 @@ struct QuartzCallTests {
     ])
   }
 
+  /// Templates: a pinned npm plugin (Quartz 5.4) counts as installed, with its version, where Quartz
+  /// puts it; before, the template installed it again with npm into package.json.
+  @Test func aTemplateSeesAPinnedNpmPlugin() async throws {
+    try standInPluginData()
+    try write(".quartz/plugins/@someone/extra/package.json", #"{"name":"@someone/extra","version":"1.4.0"}"#)
+    let directories = await PluginDirectories.ask(project: project, sources: [.string("@someone/extra")], runtime: HelperRuntime.runtime)
+    #expect(TemplatePackage.hasNodeModule(project, "@someone/extra", directories))
+    #expect(TemplatePackage.installedVersion(project, "@someone/extra", directories) == .string("1.4.0"))
+    // Counter-check: the old rule looks under node_modules.
+    #expect(!TemplatePackage.hasNodeModule(project, "@someone/extra"))
+    #expect(TemplatePackage.installedVersion(project, "@someone/extra") == nil)
+  }
+
   @Test func pluginDirectoriesAreKeptUntilPackageJsonChanges() async throws {
     try standInPluginData()
     let extra = PluginSource(.string("@someone/extra"))!

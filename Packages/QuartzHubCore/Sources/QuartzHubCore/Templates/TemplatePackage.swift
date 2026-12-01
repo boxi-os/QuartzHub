@@ -480,14 +480,26 @@ public struct TemplatePackage: Sendable {
   func readConfig(_ project: String) async throws -> QuartzConfig { try await ConfigFile.read(project: project, runtime: runtime) }
   func writeConfig(_ config: QuartzConfig, _ project: String) async throws { try await ConfigFile.write(config, project: project, runtime: runtime) }
 
-  static func hasNodeModule(_ project: String, _ name: String) -> Bool {
-    FileManager.default.fileExists(atPath: NodePath.join(project, "node_modules", name, "package.json"))
+  /// `directories`: where Quartz puts each npm plugin (`PluginDirectories`); since 5.4 one that
+  /// package.json does not list is pinned under `.quartz/plugins/@scope/name`. Without an answer,
+  /// node_modules as before.
+  static func hasNodeModule(_ project: String, _ name: String, _ directories: PluginDirectories? = nil) -> Bool {
+    FileManager.default.fileExists(atPath: NodePath.join(packageDirectory(project, name, directories), "package.json"))
   }
 
-  static func installedVersion(_ project: String, _ name: String) -> JSONValue? {
-    guard let data = FileManager.default.contents(atPath: NodePath.join(project, "node_modules", name, "package.json")),
+  static func installedVersion(_ project: String, _ name: String, _ directories: PluginDirectories? = nil) -> JSONValue? {
+    guard let data = FileManager.default.contents(atPath: NodePath.join(packageDirectory(project, name, directories), "package.json")),
           let value = try? JSJSON.parse(data) else { return nil }
     return value["version"]
+  }
+
+  static func packageDirectory(_ project: String, _ name: String, _ directories: PluginDirectories?) -> String {
+    directories?.directory(for: .string(name)) ?? NodePath.join(project, "node_modules", name)
+  }
+
+  /// Quartz's folders for these npm packages.
+  func npmDirectories(_ project: String, _ names: [String]) async -> PluginDirectories {
+    await PluginDirectories.ask(project: project, sources: names.map { PluginSource.string($0) }, runtime: runtime)
   }
 
   static func stylesDir(_ project: String) -> String { NodePath.join(project, "quartz", "styles") }
@@ -1280,7 +1292,9 @@ public struct TemplatePackage: Sendable {
     let entries = config.plugins.enumerated().filter { $0.offset != themeIndex && !Self.isFrameEntry($0.element, frameIds) }.map(\.element)
     if entries.isEmpty { return nil }
     // A git source goes out as the project has it, without a pinned ref.
-    let requires = entries.compactMap { entry in Self.npmPackageName(entry.source).map { Dependency(name: $0, version: Self.installedVersion(project, $0)) } }
+    let names = entries.compactMap { Self.npmPackageName($0.source) }
+    let directories = await npmDirectories(project, names)
+    let requires = names.map { Dependency(name: $0, version: Self.installedVersion(project, $0, directories)) }
     return Collected(payload: .object(JSONObject([("entries", .array(entries.map { .object($0.object) }))])),
                      stats: JSONObject([("plugins", .number(Double(entries.count))), ("active", .number(Double(entries.filter(\.enabled).count)))]),
                      requires: requires)
@@ -1298,6 +1312,7 @@ public struct TemplatePackage: Sendable {
     let keys = try Self.instanceKeys(entries)
     var plan = PartPlan(id: "plugins")
     let countOf = { (name: String) in config.plugins.filter { (try? Self.entryName($0.object)) == name }.count }
+    let directories = await npmDirectories(run.project, entries.compactMap { Self.npmPackageName($0["source"]) })
     for (index, entry) in entries.enumerated() {
       let name = try Self.deriveName(entry["source"])
       if let at = existingKeys.firstIndex(of: keys[index]) {
@@ -1315,7 +1330,7 @@ public struct TemplatePackage: Sendable {
         plan.additions.append(.string(name))
       }
       if let npmName = Self.npmPackageName(entry["source"]) {
-        if !Self.hasNodeModule(run.project, npmName) { plan.missingPackages.append(Dependency(name: npmName)) }
+        if !Self.hasNodeModule(run.project, npmName, directories) { plan.missingPackages.append(Dependency(name: npmName)) }
       } else if entry["source"]?.stringValue != nil && !Self.exists(NodePath.join(run.project, ".quartz", "plugins", name)) {
         plan.notes.append("cliInstall:\(name)")
       }
@@ -1336,8 +1351,10 @@ public struct TemplatePackage: Sendable {
     // A plugin the project's Quartz has built in (quartz-fonts since 5.2) is not installed: Quartz
     // takes its entry over, and its package left Quartz's dependencies.
     let features = QuartzFeatures.read(project: project)
-    let missingNpm = entries.filter { BuiltinProcessing.absorbing(PluginEntry(object: $0), features: features) == nil }
-      .compactMap { Self.npmPackageName($0["source"]) }.filter { !Self.hasNodeModule(project, $0) }
+    var missingNpm = entries.filter { BuiltinProcessing.absorbing(PluginEntry(object: $0), features: features) == nil }
+      .compactMap { Self.npmPackageName($0["source"]) }
+    let npmFolders = await npmDirectories(project, missingNpm)
+    missingNpm = missingNpm.filter { !Self.hasNodeModule(project, $0, npmFolders) }
     if !missingNpm.isEmpty {
       run.progress(missingNpm.joined(separator: ", "))
       var unique: [String] = []

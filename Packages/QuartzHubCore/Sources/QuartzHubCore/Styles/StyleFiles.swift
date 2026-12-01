@@ -168,9 +168,18 @@ public enum StyleFiles {
 
   /// A CLI-installed plugin's own .scss files, read only, so the user sees the selectors they
   /// override; at most 20. Built-in plugins have no source on disk.
-  public static func references(plugin: String, project: String) throws -> [Reference] {
+  ///
+  /// `directory`: where Quartz puts the plugin (`PluginDirectories`); read only when it is under
+  /// `.quartz/plugins`, where Quartz 5.4 also installs an npm plugin package.json does not list
+  /// (`@scope/name`). Without it, `.quartz/plugins/<plugin>` as before.
+  public static func references(plugin: String, project: String, directory: String? = nil) throws -> [Reference] {
     guard !plugin.isEmpty, !JSText.includes(plugin, "/"), plugin != ".", plugin != ".." else { throw InvalidName(value: plugin) }
-    let dir = NodePath.join(project, ".quartz/plugins", plugin)
+    let installed = NodePath.join(project, ".quartz/plugins")
+    var dir = NodePath.join(installed, plugin)
+    if let directory {
+      guard directory.hasPrefix(installed + "/"), !directory.split(separator: "/").contains("..") else { return [] }
+      dir = directory
+    }
     guard FileManager.default.fileExists(atPath: dir) else { return [] }
     var found: [String] = []
     func walk(_ current: String, _ depth: Int) {

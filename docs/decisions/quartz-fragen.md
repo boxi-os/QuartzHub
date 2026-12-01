@@ -180,3 +180,16 @@ Basis-URL unter Stile ▸ Basis kommt dann nicht mehr (core lädt nichts herunte
 wirksame Quelle; QuartzHubs Rückfall-Standardwert `fontOrigin: googleFonts` gilt auf 5.4.2 nicht (Quartz' eigener ist leer,
 so liest ihn auch `quartz-facts`). Kerntests mit Gegenprobe gegen 5.2 (`onQuartz542TheBuiltInFollowsTheThemeAndLoadsAlone`).
 Nicht in der App angesehen: gui-test steht auf 5.3.1, dort ändert sich nichts; das kommt mit dem Heben auf 5.4.2.
+
+## A2: Rest der Plugin-Ordner (2026-12-01)
+
+- **Vorlagen** (`TemplatePackage.hasNodeModule`/`installedVersion`): Plan, Anwenden und Erstellen fragen Quartz'
+  Ordner. Am 5.4.2-Klon mit dem gepinnten Leaflet-Plugin vorher „fehlt“ (Anwenden hätte es mit `npm install` zusätzlich
+  in `package.json` geschrieben, wo es gewinnt) und ohne Fassung im Paket; jetzt installiert, 1.1.0.
+- **Stylesheets eines Plugins** (`StyleFiles.references`, Stile ▸ Eigenes CSS): liest Quartz' Ordner, solange er unter
+  `.quartz/plugins` liegt (auch `@scope/name`), wie bisher nichts aus `node_modules`. Kerntest mit Gegenprobe; Leaflet
+  bringt keine `.scss` mit, am Klon nicht messbar.
+- **`ProjectDependencies` bleibt**: Fehlende npm-Pins meldet es nicht, muss es aber nicht. QuartzHub ruft vor jedem
+  Plugin-Lauf `quartz plugin install` auf (`PluginCommands.installFromLock`), das seit 5.4 auch npm-Pins holt, und ein
+  Build installiert einen fehlenden Pin selbst (Release-Notes 5.4.0, `config-loader.ts`). Fehlende Git-Plugins meldet
+  es ebenso wenig, aus demselben Grund.

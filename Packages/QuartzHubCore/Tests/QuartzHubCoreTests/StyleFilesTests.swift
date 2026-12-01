@@ -189,6 +189,22 @@ import Testing
     #expect(throws: StyleFiles.InvalidName.self) { _ = try StyleFiles.references(plugin: "../x", project: project) }
   }
 
+  /// Quartz 5.4 installs an npm plugin package.json does not list under `.quartz/plugins/@scope/name`:
+  /// read there when Quartz says so, never outside `.quartz/plugins`.
+  @Test func referencesOfAScopedPluginComeFromQuartzsFolder() throws {
+    let project = "\(scratch.path)/scoped"
+    let dir = "\(project)/.quartz/plugins/@someone/extra"
+    try Posix.mkdirs("\(dir)/src")
+    try Posix.write("\(dir)/src/extra.scss", Data(".extra { color: red; }\n".utf8))
+    #expect(try StyleFiles.references(plugin: "extra", project: project).isEmpty, "the old rule looked at .quartz/plugins/extra")
+    let found = try StyleFiles.references(plugin: "extra", project: project, directory: dir)
+    #expect(found.map(\.label) == ["src/extra.scss"])
+    try Posix.mkdirs("\(project)/node_modules/@someone/extra")
+    try Posix.write("\(project)/node_modules/@someone/extra/a.scss", Data("a {}\n".utf8))
+    #expect(try StyleFiles.references(plugin: "extra", project: project, directory: "\(project)/node_modules/@someone/extra").isEmpty)
+    #expect(try StyleFiles.references(plugin: "extra", project: project, directory: "\(project)/.quartz/plugins/../../node_modules/@someone/extra").isEmpty)
+  }
+
   /// A snapshot that fails leaves no way back, and the run stops before anything moves.
   @Test func noConsolidationWithoutASnapshot() async throws {
     let golden = try JSJSON.parse(Data(contentsOf: Self.fixtures.appendingPathComponent("steps/consolidate-the-31.json")))

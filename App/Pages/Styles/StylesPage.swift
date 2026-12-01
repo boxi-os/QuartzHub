@@ -125,7 +125,13 @@ struct StylesPage: View {
     let plugin = ComponentSelectors.list(model.config?.plugins ?? []).first { $0.selector == cssComponent }?.plugin ?? ""
     guard !plugin.isEmpty else { cssReferences = []; return }
     let path = project.path
-    cssReferences = (try? await Task.detached { try StyleFiles.references(plugin: plugin, project: path) }.value) ?? []
+    // Where Quartz puts it: since 5.4 an npm plugin package.json does not list is under .quartz/plugins/@scope/name.
+    let source = (model.config?.plugins ?? []).first { $0.name == plugin }.flatMap { PluginSource($0.source) }
+    let directory: String? = if let source {
+      PluginSchemaReader.packageDirectory(project: path, source: source,
+                                          directories: await PluginDirectories.ask(project: path, sources: [source]))
+    } else { nil }
+    cssReferences = (try? await Task.detached { try StyleFiles.references(plugin: plugin, project: path, directory: directory) }.value) ?? []
   }
 
   private func openCssTab(_ tab: String) {
