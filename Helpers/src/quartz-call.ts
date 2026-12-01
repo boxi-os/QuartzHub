@@ -18,6 +18,8 @@
 //                                                    npm-plugins.js isNpmLockEntry, plugin-data.js getLockfilePath (5.4)
 //   npmLatest    { names: [name, …] }              → versions: [version | null, …] npm-plugins.js latestNpmVersionAsync (5.4)
 //   fontOrigin   { cases: [{ options, theme }, …] } → origins: [origin, …]          builtins/fonts.ts fontOriginOf (5.4.2)
+//   sources      { sources: [source, …] }          → read: [{ name, npm, local } | { error }, …]
+//                                                    plugin-data.js extractPluginName, parseGitSource (5.1)
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -106,6 +108,25 @@ async function fontOrigin(project: string, input: { cases?: unknown }): Promise<
   }
 }
 
+async function sources(project: string, input: { sources?: unknown }): Promise<Answer> {
+  const data = await cliModule(project, 'plugin-data.js')
+  if (typeof data?.extractPluginName !== 'function' || typeof data?.parseGitSource !== 'function') return missing
+  const name = data.extractPluginName as (source: unknown) => string
+  const parse = data.parseGitSource as (source: unknown) => { npmPackage?: boolean; local?: boolean }
+  const list = Array.isArray(input.sources) ? input.sources : []
+  return {
+    state: 'answered',
+    read: list.map((s) => {
+      try {
+        const parsed = parse(s)
+        return { name: name(s), npm: parsed.npmPackage === true, local: parsed.local === true }
+      } catch (error) {
+        return { error: error instanceof Error ? error.message.split('\n')[0] : String(error) }
+      }
+    }),
+  }
+}
+
 runHelper(async (request) => {
   const r = request as { project?: unknown; offline?: unknown; ask?: unknown }
   if (typeof r.project !== 'string') throw new Error('project missing')
@@ -123,6 +144,7 @@ runHelper(async (request) => {
         case 'lockEntries': answers[question] = await lockEntries(project); break
         case 'npmLatest': answers[question] = await npmLatest(project, input ?? {}, offline); break
         case 'fontOrigin': answers[question] = await fontOrigin(project, input ?? {}); break
+        case 'sources': answers[question] = await sources(project, input ?? {}); break
         default: answers[question] = failed(`unknown question ${question}`)
       }
     } catch (error) {

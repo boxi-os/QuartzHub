@@ -74,24 +74,42 @@ public enum PluginSource: Equatable, Sendable {
       if let match = url.firstMatch(of: Self.lastSegment) { return String(match.output.1) }
       return source
     }
+    // `owner/repo[#ref]` is GitHub (Quartz's `isGithubShorthand`, cli/plugin-data.js, since 2026-11-07).
+    if isGithubShorthand(source) {
+      let repoPath = source.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? ""
+      return repoPath.split(separator: "/", omittingEmptySubsequences: false).dropFirst().first.map(String.init) ?? ""
+    }
     return source
   }
 
-  /// quartz's `isLocalSource` (plugins/loader/gitLoader.ts), with its Windows drive letter.
-  static func isLocal(_ source: String) -> Bool {
-    source.firstMatch(of: Self.driveLetter) != nil || source.hasPrefix("./") || source.hasPrefix("../") || source.hasPrefix("/")
+  /// Quartz's `isGithubShorthand` (cli/plugin-data.js): "owner/repo" or "owner/repo#ref".
+  static func isGithubShorthand(_ source: String) -> Bool {
+    source.firstMatch(of: Self.shorthand) != nil && !source.hasPrefix(".")
   }
 
-  /// quartz's `parsePluginSource`: what is not a local path, `github:`, `git+` or `https://` is an
-  /// npm package, and quartz looks for it under node_modules.
-  var isNpm: Bool {
-    let repo = repo
-    return !Self.isLocal(repo) && !repo.hasPrefix("github:") && !repo.hasPrefix("git+") && !repo.hasPrefix("https://")
+  /// quartz's `isLocalSource` (plugins/loader/gitLoader.ts, cli/plugin-data.js), with Windows' drive
+  /// letter and `.\`, `..\`.
+  static func isLocal(_ source: String) -> Bool {
+    source.firstMatch(of: Self.driveLetter) != nil || source.hasPrefix("./") || source.hasPrefix("../") || source.hasPrefix("/")
+      || source.hasPrefix(".\\") || source.hasPrefix("..\\")
+  }
+
+  /// quartz's `parsePluginSource`/`parseGitSource`: what is not a local path, `github:`, `git+`,
+  /// `https://` or `owner/repo[#ref]` (GitHub, Quartz since 2026-11-07) is an npm package, and quartz
+  /// looks for it under node_modules (since 5.4 maybe under .quartz/plugins/@scope/name). An unscoped
+  /// name Quartz cannot parse at all; it stays npm here, as in QuartzControl. Checked against
+  /// Quartz by `qh-check quartz-facts`.
+  var isNpm: Bool { Self.isNpm(repo) }
+
+  static func isNpm(_ source: String) -> Bool {
+    !isLocal(source) && !source.hasPrefix("github:") && !source.hasPrefix("git+") && !source.hasPrefix("https://")
+      && !isGithubShorthand(source)
   }
 
   // Unicode scalars, as JavaScript's regular expressions without the `v` flag see a string (no
   // grapheme clusters: "\r\n" is two characters there).
   nonisolated(unsafe) private static let driveLetter = #/^[A-Za-z]:[\\/]/#.matchingSemantics(.unicodeScalar)
+  nonisolated(unsafe) private static let shorthand = #/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(#.+)?$/#.matchingSemantics(.unicodeScalar)
   nonisolated(unsafe) private static let lastSegment = #/\/([^\/]+?)(?:\.git)?(?:#|$)/#.matchingSemantics(.unicodeScalar)
 }
 

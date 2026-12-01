@@ -89,6 +89,25 @@ public enum QuartzCall {
     }
   }
 
+  public struct SourceReading: Sendable, Equatable {
+    public var name: String
+    public var npm: Bool
+    public var local: Bool
+  }
+
+  /// `extractPluginName` and `parseGitSource` for each source (Quartz 5.1+); nil where Quartz
+  /// cannot parse it. Used by `qh-check quartz-facts` to compare `PluginSource`'s copy with Quartz.
+  public static func sources(project: String, _ sources: [JSONValue], runtime: RuntimeLocation = .current) async -> Reply<[SourceReading?]> {
+    let result = await ask(project: project, [("sources", JSONObject([("sources", .array(sources))]))], runtime: runtime)
+    return reply(result, "sources") { answer in
+      guard case .array(let read)? = answer["read"], read.count == sources.count else { return nil }
+      return read.map { item in
+        guard let name = item["name"]?.stringValue else { return nil }
+        return SourceReading(name: name, npm: item["npm"] == .bool(true), local: item["local"] == .bool(true))
+      }
+    }
+  }
+
   /// Quartz 5.4.2's `fontOriginOf(options, theme)` for each case: where the Fonts built-in loads
   /// fonts from. Used by `qh-check quartz-facts` to compare `FontDelivery`'s copy with Quartz.
   public static func fontOrigins(project: String, cases: [(options: JSONObject, theme: JSONObject)],

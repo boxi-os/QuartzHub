@@ -46,8 +46,8 @@ func usage() -> Never {
     quartz-facts <projekt>            was QuartzHub aus dem Quartz des Projekts liest: Standardwerte
                                       der eingebauten Verarbeitung, Layout-Bedingungen; Exit 3,
                                       wenn etwas davon nicht lesbar war (dann gelten QuartzHubs eigene);
-                                      dazu QuartzHubs Abschrift von fontOriginOf gegen Quartz' eigene
-                                      (Exit 1 bei Abweichung)
+                                      dazu QuartzHubs Abschriften von fontOriginOf und dem Lesen der
+                                      Plugin-Quellen gegen Quartz' eigene (Exit 1 bei Abweichung)
     inline-svg [projekt]              der SVG-Bereiniger gegen WebKit: jedes Ergebnis als HTML
                                       und, mit einem Projekt mit quartz-layout-box, durch dessen
                                       Markdown-Kette; Exit 3, wenn Lagen ausgelassen wurden
@@ -199,8 +199,10 @@ case "quartz-facts":
     print(QuartzFactsReport.text(facts), terminator: "")
     let fonts = await QuartzFactsReport.fontOrigin(project: positional[0])
     print(fonts.lines.joined(separator: "\n"))
-    if fonts.mismatches > 0 { return 1 }
-    return facts.problems.isEmpty && !fonts.unreadable ? 0 : 3
+    let sources = await QuartzFactsReport.sources(project: positional[0])
+    print(sources.lines.joined(separator: "\n"))
+    if fonts.mismatches > 0 || sources.mismatches > 0 { return 1 }
+    return facts.problems.isEmpty && !fonts.unreadable && !sources.unreadable ? 0 : 3
   }
 case "export-window":
   // WebKit wants the main run loop turning (see runAndExit).

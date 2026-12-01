@@ -12,6 +12,8 @@ import Testing
     let cases = try JSJSON.parse(Data(contentsOf: Self.fixture)).arrayValue ?? []
     #expect(cases.count >= 40, "scripts/option-schema-golden.mjs")
     for entry in cases {
+      // Quartz reads `owner/repo` as GitHub since 2026-11-07 (QuartzControl did not): `githubShorthand` below.
+      if case .string(let source)? = entry["source"], PluginSource.isGithubShorthand(source) { continue }
       let expected = entry["name"]?.stringValue
       // Built directly, not through init?: QuartzControl's function answers for sources its
       // channel would have refused ("", "-x", a name of ""), and so does this one.
@@ -39,6 +41,17 @@ import Testing
                                 .object(JSONObject([("repo", .string("r")), ("subdir", .bool(true))]))] {
       #expect(PluginSource(refused) == nil, "\(String(describing: refused))")
     }
+  }
+
+  /// Quartz's `isGithubShorthand` (cli/plugin-data.js, since 2026-11-07): `owner/repo[#ref]` is a
+  /// GitHub plugin named after its repo; QuartzControl took it for an npm package.
+  @Test func githubShorthand() {
+    #expect(PluginSource.quartzName("a/b") == "b")
+    #expect(PluginSource.quartzName("boxi-os/quartz-forms#v0.6.1") == "quartz-forms")
+    #expect(!PluginSource.string("boxi-os/quartz-forms").isNpm)
+    #expect(PluginSource.string("@scope/name").isNpm, "a scope is no owner")
+    #expect(PluginSource.string("./a/b").isNpm == false)
+    #expect(PluginSource.isLocal(".\\plugin") && PluginSource.isLocal("..\\plugin"))
   }
 
   @Test func npmOrNot() {

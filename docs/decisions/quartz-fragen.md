@@ -193,3 +193,16 @@ Nicht in der App angesehen: gui-test steht auf 5.3.1, dort ändert sich nichts; 
   Plugin-Lauf `quartz plugin install` auf (`PluginCommands.installFromLock`), das seit 5.4 auch npm-Pins holt, und ein
   Build installiert einen fehlenden Pin selbst (Release-Notes 5.4.0, `config-loader.ts`). Fehlende Git-Plugins meldet
   es ebenso wenig, aus demselben Grund.
+
+## A2: Plugin-Quellen lesen (2026-12-01)
+
+`PluginSource` (31 Aufrufer, alle synchron) bleibt eine Abschrift, jetzt von Quartz statt von QuartzControl:
+`owner/repo[#ref]` ist GitHub (`isGithubShorthand`, Quartz seit 2026-11-07), heißt nach dem Repo und ist kein npm-Paket
+mehr; `.\` und `..\` sind lokal. Ein Name ohne Scope (`plain`) bleibt npm wie in QuartzControl: Quartz kann ihn gar nicht
+lesen (`parseGitSource` wirft), QuartzHubs Antwort schadet dort nicht, und die Goldens aus QuartzControl bleiben gültig
+(nur deren `a/b` weicht jetzt gewollt ab, `PluginSourceTests.githubShorthand`).
+
+`qh-check quartz-facts` vergleicht Name, npm und lokal mit `extractPluginName` und `parseGitSource` des Projekts (neue Frage
+`sources` in `quartz-call`) über 23 Quellen aller Formen aus Quartz' `SOURCE_FORMATS_HELP`: am 5.4.2-Klon und an gui-test
+(5.3.1) 21 von Quartz gelesen, alle gleich. Gegenprobe mit der alten npm-Regel: Exit 1, 4 Abweichungen (`owner/repo`,
+mit Ref, mit Punkt im Namen, als Objekt).

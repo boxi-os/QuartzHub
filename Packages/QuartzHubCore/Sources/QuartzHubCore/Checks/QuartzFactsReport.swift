@@ -87,3 +87,50 @@ extension QuartzFactsReport {
     }
   }
 }
+
+extension QuartzFactsReport {
+  /// The plugin sources `PluginSource` must read as Quartz does: every form Quartz names in its
+  /// `SOURCE_FORMATS_HELP`, with and without a ref, and the edges of each.
+  static let sourceCases: [JSONValue] = [
+    "@quartz-community/explorer", "@scope/name", "github:boxi-os/quartz-forms", "github:boxi-os/quartz-forms#v0.6.1",
+    "boxi-os/quartz-forms", "boxi-os/quartz-forms#v0.6.1", "a.b/c_d-e", "https://github.com/a/b.git",
+    "https://github.com/a/b.git#v2", "https://gitlab.com/a/b", "git+https://github.com/a/b.git#main", "./frames/x",
+    "../up/plugin/", "/abs/plugin", ".\\plugin", "..\\plugin", "C:\\plugins\\x", "c:/plugins/x", "plain", ".hidden/x",
+  ].map(JSONValue.string) + [
+    .object(JSONObject([("repo", .string("github:a/b")), ("name", .string("own"))])),
+    .object(JSONObject([("repo", .string("a/b"))])),
+    .object(JSONObject([("repo", .string("./x")), ("name", .string("y"))])),
+  ]
+
+  public struct SourceCheck: Sendable {
+    public var lines: [String]
+    public var mismatches: Int
+    public var unreadable: Bool
+  }
+
+  /// `PluginSource.quartzName`, `isNpm` and `isLocal` against the project's `extractPluginName` and
+  /// `parseGitSource`; a source Quartz cannot parse is not compared (Quartz refuses it anyway).
+  public static func sources(project: String, runtime: RuntimeLocation = .current) async -> SourceCheck {
+    switch await QuartzCall.sources(project: project, sourceCases, runtime: runtime) {
+    case .answered(let readings):
+      var lines: [String] = []
+      var compared = 0
+      for (value, reading) in zip(sourceCases, readings) {
+        guard let reading, let source = PluginSource(value) else { continue }
+        compared += 1
+        let ours = (source.quartzName, source.isNpm, PluginSource.isLocal(source.repo))
+        if ours != (reading.name, reading.npm, reading.local) {
+          lines.append("  abweichend: \(JSJSON.compact(value)): Quartz \(reading.name), npm \(reading.npm), lokal \(reading.local); "
+                       + "QuartzHub \(ours.0), npm \(ours.1), lokal \(ours.2)")
+        }
+      }
+      let head = "Plugin-Quellen (extractPluginName, parseGitSource): \(compared) von \(sourceCases.count) Fällen von Quartz gelesen, "
+        + (lines.isEmpty ? "alle wie Quartz" : "\(lines.count) abweichend (Exit 1)")
+      return SourceCheck(lines: [head] + lines, mismatches: lines.count, unreadable: false)
+    case .missing:
+      return SourceCheck(lines: ["Plugin-Quellen: kein extractPluginName (vor Quartz 5.1)"], mismatches: 0, unreadable: false)
+    case .failed(let error):
+      return SourceCheck(lines: ["Plugin-Quellen: nicht gefragt (Exit 3): \(error)"], mismatches: 0, unreadable: true)
+    }
+  }
+}
