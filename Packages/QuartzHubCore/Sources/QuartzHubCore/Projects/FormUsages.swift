@@ -67,7 +67,8 @@ public enum FormUsages {
 
   // MARK: Slugs
 
-  /// Quartz's `slugifyFilePath` (@quartz-community/utils 1.0.1), for a content-relative path.
+  /// Quartz's `slugifyFilePath` (@quartz-community/utils 1.0.1), for a content-relative path: the fallback when
+  /// the project's Quartz cannot be asked (`QuartzCall.slugs`, which also knows NFC, `configuration.slugs` and `permalink`).
   public static func slug(_ filePath: String) -> String {
     var fp = JSText.replaceAll(JSText.replaceAll(filePath, #"\A/+"#, with: ""), #"/+\z"#, with: "")
     let ext = JSText.firstMatch(fp, #"\.[A-Za-z0-9]+\z"#)?.groups[0]
@@ -205,9 +206,11 @@ public enum FormUsages {
     // The two filters of Quartz that leave a page out by its frontmatter, when they are on.
     var removeDraft = false
     var explicitPublish = false
+    var slugOptions: JSONValue?
     // An unreadable config still leaves hidden entries out.
     if let config = try? await ConfigFile.read(project: project, runtime: runtime) {
       if case .array(let items)? = config.configuration["ignorePatterns"] { patterns = items.compactMap(\.stringValue) }
+      slugOptions = config.configuration["slugs"]
       let on = { (name: String) in config.plugins.contains { $0.enabled && $0.name == name } }
       // Since Quartz 5.1 drafts are left out by Quartz itself unless `configuration.drafts` says
       // otherwise; a remove-draft entry still counts, as Quartz reads it (`BuiltinProcessing`).
@@ -258,13 +261,23 @@ public enum FormUsages {
       for (yaml, value) in zip(yamls, values) { parsed[Array(yaml.utf16)] = value }
     }
 
+    // Each page's address as the project's Quartz gives it (NFC, lower case, `configuration.slugs`,
+    // `permalink`); without an answer QuartzHub's copy of utils 1.0.1, which knows none of these.
+    var addresses: [String: String] = [:]
+    let permalinks = texts.map { item in frontmatter(item.text).flatMap { parsed[Array($0.yaml.utf16)]?["permalink"] } }
+    if case .answered(let quartz) = await QuartzCall.slugs(project: project, files: texts.map(\.file), permalinks: permalinks,
+                                                           slugOptions: slugOptions, runtime: runtime) {
+      for (item, address) in zip(texts, quartz) { addresses[item.file] = address }
+    }
+    let address = { (file: String) in addresses[file] ?? slug(file) }
+
     var pages: [Page] = []
     for (file, text) in texts {
       let found = use(text, codeBlockLang: codeBlockLang.isEmpty ? "quartz-form" : codeBlockLang,
                       frontmatterKey: frontmatterKey.isEmpty ? "form" : frontmatterKey) { parsed[Array($0.utf16)] }
       if found.forms.isEmpty && !found.hidesLayout { continue }
       let unbuilt: Unbuilt? = removeDraft && found.draft ? .draft : explicitPublish && !found.publish ? .unpublished : nil
-      pages.append(Page(file: file, slug: slug(file), title: found.title, forms: found.forms, hidesLayout: found.hidesLayout, unbuilt: unbuilt))
+      pages.append(Page(file: file, slug: address(file), title: found.title, forms: found.forms, hidesLayout: found.hidesLayout, unbuilt: unbuilt))
     }
     // `localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })`.
     let order = { (a: String, b: String) in JS.collate(a, b, locale: "", numeric: true, base: true) }
@@ -272,7 +285,7 @@ public enum FormUsages {
     var slugs: [String] = []
     var known = Set<[UInt16]>()
     for file in markdown {
-      let s = slug(file)
+      let s = address(file)
       if known.insert(Array(s.utf16)).inserted { slugs.append(s) }
     }
     JS.sort(&slugs, by: order)

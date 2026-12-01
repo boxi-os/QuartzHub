@@ -110,6 +110,37 @@ struct QuartzCallTests {
     #expect(try TestFolder.listing(project) == before, "nothing written into the project")
   }
 
+  /// Slugs: Quartz's `slugifyFilePath` and, where the project has it, `collectPermalinks`; options
+  /// go through `setSlugOptions` first. The stand-in strips "ü" only when asked.
+  @Test func slugsAreQuartzsWithPermalinks() async throws {
+    try write("quartz/util/path.ts", """
+    let strip = false
+    export function setSlugOptions(o: { stripDiacritics?: boolean }) { strip = !!o.stripDiacritics }
+    export function slugifyFilePath(fp: string): string {
+      const s = fp.normalize("NFC").replace(/\\.md$/, "").replace(/ /g, "-").toLowerCase()
+      return strip ? s.replace(/ü/g, "u") : s
+    }
+    """)
+    try write("quartz/util/permalinks.ts", """
+    import { slugifyFilePath } from "./path"
+    export function collectPermalinks(o: { files: string[]; permalinkOf: (f: string) => unknown }) {
+      const out: Record<string, string> = {}
+      for (const f of o.files) { const p = o.permalinkOf(f); if (p) out[f] = slugifyFilePath(String(p) + ".md") }
+      return out
+    }
+    export function slugForFile(file: string, p: Record<string, string>) { return p[file] ?? slugifyFilePath(file) }
+    """)
+    try Posix.mkdirs("\(project)/node_modules")
+    try Posix.symlink(HelperRuntime.helpersNodeModules + "/esbuild", "\(project)/node_modules/esbuild")
+    let files = ["U\u{308}ber Uns.md", "perma.md"]
+    let plain = await QuartzCall.slugs(project: project, files: files, permalinks: [nil, .string("x/Front")], slugOptions: nil,
+                                       runtime: HelperRuntime.runtime)
+    #expect(plain == .answered(["\u{FC}ber-uns", "x/front"]))
+    let stripped = await QuartzCall.slugs(project: project, files: files, permalinks: [nil, nil],
+                                          slugOptions: .object(JSONObject([("stripDiacritics", .bool(true))])), runtime: HelperRuntime.runtime)
+    #expect(stripped == .answered(["uber-uns", "perma"]))
+  }
+
   @Test func fontOriginIsMissingWithoutTheFunction() async throws {
     try write("quartz/plugins/builtins/fonts.ts", "export const fontsDefaults = {}\n")
     #expect(await QuartzCall.fontOrigins(project: project, cases: [(JSONObject(), JSONObject())], runtime: HelperRuntime.runtime) == .missing)

@@ -89,6 +89,21 @@ public enum QuartzCall {
     }
   }
 
+  /// Each content file's address as the project's Quartz gives it: `slugifyFilePath` (NFC, lower
+  /// case, `configuration.slugs`), and a frontmatter `permalink` where Quartz takes it
+  /// (`collectPermalinks`, `slugForFile`; since 5.3). `permalinks[i]` is the file's raw value.
+  public static func slugs(project: String, files: [String], permalinks: [JSONValue?], slugOptions: JSONValue?,
+                           runtime: RuntimeLocation = .current) async -> Reply<[String]> {
+    let input = JSONObject([("files", .array(files.map(JSONValue.string))), ("permalinks", .array(permalinks.map { $0 ?? .null })),
+                            ("slugOptions", slugOptions ?? .null)])
+    let result = await ask(project: project, [("slugs", input)], runtime: runtime, timeout: .seconds(60))
+    return reply(result, "slugs") { answer in
+      guard case .array(let slugs)? = answer["slugs"], slugs.count == files.count else { return nil }
+      let strings = slugs.compactMap(\.stringValue)
+      return strings.count == files.count ? strings : nil
+    }
+  }
+
   public struct SourceReading: Sendable, Equatable {
     public var name: String
     public var npm: Bool

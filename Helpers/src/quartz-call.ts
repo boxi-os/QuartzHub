@@ -18,6 +18,9 @@
 //                                                    npm-plugins.js isNpmLockEntry, plugin-data.js getLockfilePath (5.4)
 //   npmLatest    { names: [name, …] }              → versions: [version | null, …] npm-plugins.js latestNpmVersionAsync (5.4)
 //   fontOrigin   { cases: [{ options, theme }, …] } → origins: [origin, …]          builtins/fonts.ts fontOriginOf (5.4.2)
+//   slugs        { files: [path, …], permalinks: [value | null, …], slugOptions: object | null }
+//                                                  → slugs: [slug, …]   util/path.ts slugifyFilePath, setSlugOptions,
+//                                                    util/permalinks.ts collectPermalinks, slugForFile (where there)
 //   sources      { sources: [source, …] }          → read: [{ name, npm, local } | { error }, …]
 //                                                    plugin-data.js extractPluginName, parseGitSource (5.1)
 import { existsSync, readFileSync } from 'node:fs'
@@ -39,13 +42,14 @@ async function cliModule(project: string, file: string): Promise<Module | undefi
   return (await import(pathToFileURL(path).href)) as Module
 }
 
-/** A TypeScript module of the project's Quartz, bundled with its own esbuild into memory. */
-async function tsModule(project: string, relative: string): Promise<Module> {
+/** A TypeScript module of the project's Quartz, bundled with its own esbuild into memory; `contents`
+ *  is an entry of its own, resolved from the project's folder. */
+async function tsModule(project: string, relative: string, contents?: string): Promise<Module> {
   const esbuild = createRequire(join(project, 'package.json'))('esbuild') as {
     build(options: Record<string, unknown>): Promise<{ outputFiles: { text: string }[] }>
   }
   const out = await esbuild.build({
-    entryPoints: [join(project, relative)],
+    ...(contents === undefined ? { entryPoints: [join(project, relative)] } : { stdin: { contents, resolveDir: project, loader: 'ts' } }),
     bundle: true,
     platform: 'node',
     format: 'esm',
@@ -108,6 +112,28 @@ async function fontOrigin(project: string, input: { cases?: unknown }): Promise<
   }
 }
 
+async function slugs(project: string, input: { files?: unknown; permalinks?: unknown; slugOptions?: unknown }): Promise<Answer> {
+  const path = 'quartz/util/path.ts'
+  if (!declares(project, path, 'slugifyFilePath')) return missing
+  const lines = ['export { slugifyFilePath } from "./quartz/util/path"']
+  const options = declares(project, path, 'setSlugOptions')
+  if (options) lines.push('export { setSlugOptions } from "./quartz/util/path"')
+  const permalinks = declares(project, 'quartz/util/permalinks.ts', 'export function collectPermalinks')
+  if (permalinks) lines.push('export { collectPermalinks, slugForFile } from "./quartz/util/permalinks"')
+  const quartz = await tsModule(project, path, lines.join('\n'))
+  if (options && input.slugOptions && typeof input.slugOptions === 'object') {
+    ;(quartz.setSlugOptions as (o: unknown) => void)(input.slugOptions)
+  }
+  const files = Array.isArray(input.files) ? input.files.filter((f): f is string => typeof f === 'string') : []
+  const values = Array.isArray(input.permalinks) ? input.permalinks : []
+  const slugify = quartz.slugifyFilePath as (fp: string) => string
+  if (!permalinks) return { state: 'answered', slugs: files.map((f) => slugify(f)) }
+  const byFile = new Map(files.map((f, i) => [f, values[i] ?? undefined]))
+  const collected = (quartz.collectPermalinks as (o: unknown) => unknown)({ files, permalinkOf: (f: string) => byFile.get(f) })
+  const slugFor = quartz.slugForFile as (f: string, p: unknown) => string
+  return { state: 'answered', slugs: files.map((f) => slugFor(f, collected)) }
+}
+
 async function sources(project: string, input: { sources?: unknown }): Promise<Answer> {
   const data = await cliModule(project, 'plugin-data.js')
   if (typeof data?.extractPluginName !== 'function' || typeof data?.parseGitSource !== 'function') return missing
@@ -145,6 +171,7 @@ runHelper(async (request) => {
         case 'npmLatest': answers[question] = await npmLatest(project, input ?? {}, offline); break
         case 'fontOrigin': answers[question] = await fontOrigin(project, input ?? {}); break
         case 'sources': answers[question] = await sources(project, input ?? {}); break
+        case 'slugs': answers[question] = await slugs(project, input ?? {}); break
         default: answers[question] = failed(`unknown question ${question}`)
       }
     } catch (error) {

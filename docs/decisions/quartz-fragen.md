@@ -240,3 +240,17 @@ Gemessen am 5.4.2-Klon mit Quartz' Standard-Config: Die Übersicht zeigt `reader
 ausgeblendet; der Build (`-d docs`) hat `.readermode` auf `index.html`, nicht auf `features/index.html` und `tags/index.html`.
 Die Goldens aus QuartzControl (`layout-board-golden.mjs`) weichen für die Seitentypen mit kurzem Ausschluss gewollt ab;
 `LayoutBoardTests` lässt genau diese (1 bis 4) aus und prüft Quartz' Regel in `excludesByAlias`. Dasselbe in `GroupLayouts.candidates` (welche Reihenfolge der Gruppen ein Frame je Seitentyp sieht); im Golden-Fall „exclude by quartz name“ steht damit Seitentyp `a` dort, wo QuartzControl `b` führte.
+
+## A2: Seitenadressen der Formular-Seiten (2026-12-01)
+
+`FormUsages` (Plugins ▸ Formulare: welche Seiten ein Formular nutzen, „In der Vorschau zeigen“, die Ziel-Liste für
+Weiterleitungen) bildete Slugs mit einer Abschrift von `@quartz-community/utils` 1.0.1. Quartz 5.4.2 (utils 1.3.5)
+normalisiert auf NFC, kann Diakritika entfernen (`configuration.slugs.stripDiacritics`, über `setSlugOptions`) und nimmt
+ein Frontmatter-`permalink` als Adresse (`collectPermalinks`, `slugForFile`, seit 5.3). `scan` ist asynchron und fragt jetzt
+Quartz (Frage `slugs` in `quartz-call`, die Quartz-Dateien gebündelt; ohne `permalinks.ts` nur `slugifyFilePath`); die
+Abschrift bleibt der Rückfall.
+
+Gemessen am 5.4.2-Klon mit drei Notizen: `Über Uns.md` mit NFD-Namen (wie macOS ihn oft anlegt) hatte bei QuartzHub den
+Slug `über-uns` in NFD (10 Bytes), Quartz schreibt `über-uns.html` in NFC (9 Bytes), jetzt gleich; `perma.md` mit
+`permalink: x/Front` war `perma`, Quartz schreibt `x/front.html`, jetzt gleich; `Groß Klein.md` war und ist `groß-klein`.
+An gui-test (127 Notizen) keine Abweichung. Kerntest mit Stellvertreter (`slugsAreQuartzsWithPermalinks`).
