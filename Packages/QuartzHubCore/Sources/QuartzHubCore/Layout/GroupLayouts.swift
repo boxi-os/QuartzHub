@@ -42,7 +42,9 @@ public enum GroupLayouts {
       let excluded = try members(override[safe: "exclude"])
       let kept = try excluded.isEmpty ? plugins : plugins.filter { plugin in
         let name = try quartzName(plugin["source"])
-        return !excluded.contains(name)
+        // Quartz's `layoutNameAliases`: a scoped npm plugin also by the part after its scope.
+        guard case .string(let text) = name else { return !excluded.contains(name) }
+        return !PageTypeOverride.aliases(text).contains { excluded.contains(.string($0)) }
       }
       var order = orderByPosition(plugins: kept, layout: layout)
       // A position cleared with `[]` renders nothing for this page type; dropped, not emptied, so

@@ -239,4 +239,4 @@ Quartz: ausgeschlossen über jede Schreibweise, nicht tot, beim Wieder-Einblende
 Gemessen am 5.4.2-Klon mit Quartz' Standard-Config: Die Übersicht zeigt `reader-mode` auf Ordner- und Tag-Seiten
 ausgeblendet; der Build (`-d docs`) hat `.readermode` auf `index.html`, nicht auf `features/index.html` und `tags/index.html`.
 Die Goldens aus QuartzControl (`layout-board-golden.mjs`) weichen für die Seitentypen mit kurzem Ausschluss gewollt ab;
-`LayoutBoardTests` lässt genau diese (1 bis 4) aus und prüft Quartz' Regel in `excludesByAlias`.
+`LayoutBoardTests` lässt genau diese (1 bis 4) aus und prüft Quartz' Regel in `excludesByAlias`. Dasselbe in `GroupLayouts.candidates` (welche Reihenfolge der Gruppen ein Frame je Seitentyp sieht); im Golden-Fall „exclude by quartz name“ steht damit Seitentyp `a` dort, wo QuartzControl `b` führte.

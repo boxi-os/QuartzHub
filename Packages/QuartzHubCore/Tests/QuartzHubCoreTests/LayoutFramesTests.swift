@@ -180,7 +180,18 @@ import Testing
       let config = entry["config"]!
       let plugins = (config["plugins"]?.arrayValue ?? []).compactMap(\.objectValue)
       let found = try GroupLayouts.candidates(plugins: plugins, layout: config["layout"]?.objectValue, frameName: entry["frameName"])
-      #expect(JSONValue.array(found.map(\.json)) == entry["candidates"], "\(entry["label"]!)")
+      var expected = entry["candidates"]
+      // Quartz excludes `@quartz-community/explorer` by `explorer` too (`layoutNameAliases`, since
+      // 2026-11-07); QuartzControl did not. So page type "a" now has the order "b" had in its golden,
+      // and "b", the same order, is the duplicate left out.
+      if entry["label"] == .string("exclude by quartz name"), case .array(let list)? = expected {
+        expected = .array(list.map { candidate in
+          guard candidate["pageType"] == .string("b"), case .object(var object) = candidate else { return candidate }
+          object["pageType"] = .string("a")
+          return .object(object)
+        })
+      }
+      #expect(JSONValue.array(found.map(\.json)) == expected, "\(entry["label"]!)")
     }
   }
 
