@@ -295,3 +295,20 @@ lässt Quartz' Writer eine einzeilige Datei schreiben und nimmt, was davor steht
 `plugin-data.js` gleich bleibt); `yaml-edit` setzt diese Zeile unter Quartz' Bedingung davor. Ohne Antwort wie bisher.
 Gemessen am 5.4.2-Klon: Config ohne Kopf → nach einem Speichern genau eine Kopfzeile, Datei byte-gleich mit dem Original;
 ein zweites Speichern fügt keine zweite hinzu.
+
+## A3, Schritt 1: `extends` gemessen (2026-12-02)
+
+Am 5.4.2-Klon, eine Config mit `extends: default`, `pageTitle` und zwei Plugin-Einträgen (graph aus, explorer mit einer Option):
+
+- **Quartz** (`resolveEffectiveConfig` aus `cli/plugin-data.js`): 40 Plugins, das Theme aus dem Standard, graph aus. Aus
+  dem Helfer aufrufbar wie die übrigen CLI-Funktionen (lädt `config-extends.ts` selbst über tsx): Import 17 ms, Auflösen
+  26 ms, Node-Lauf 70 ms. Eine lokale Kette (Config → `presets/basis.yaml` → `default`) ergibt ebenso 40 Plugins mit den
+  Werten beider Ebenen; `extendedConfigFiles` nennt beide Dateien.
+- **QuartzHub** (`ConfigFile.read`): 2 Plugins, kein Theme, kein Layout. Jede Seite zeigt also nur die Abweichungen als ganze Config.
+- **Speichern ist schädlich:** `ConfigFile.read` macht aus jedem fehlenden `enabled` ein `false` (richtig für eine ganze
+  Config, wo Quartz' Build nur ein wahres `enabled` baut). In einem Overlay heißt ein fehlendes `enabled` „wie geerbt“;
+  nach einem Speichern ohne jede Änderung am Explorer stand dort `enabled: false`, und Quartz schaltete den Explorer ab
+  (vorher an). Die übrigen Änderungen (Titel, graph an) landeten richtig in der eigenen Datei, `extends` blieb stehen.
+- `quartz create` legt keine Config mit `extends` an; betroffen ist, wer sie selbst schreibt.
+
+Offen für Schritt 2 ff.: wie die Seiten die geltenden Werte zeigen und nur Abweichungen schreiben.
