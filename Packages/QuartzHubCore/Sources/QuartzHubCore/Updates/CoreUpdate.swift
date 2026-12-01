@@ -34,7 +34,7 @@ public final class CoreUpdate: Sendable {
   /// The newest Quartz release QuartzHub has been checked against, raised with each QuartzHub
   /// release that was measured on a newer one (docs/release.md). Updates and new projects go no
   /// further (decision of the user, 2026-12-01; until then a newer release was offered with a hint).
-  public static let testedQuartz = "5.3.1"
+  public static let testedQuartz = "5.4.2"
 
   /// The highest version an update may go to without being asked: `tested` within its own major
   /// version. A project of another major version was never checked at all, and nothing caps it.

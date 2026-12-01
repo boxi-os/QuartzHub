@@ -3629,3 +3629,39 @@ Anlass: Quartz 5.4.0 bis 5.4.2 in zwei Tagen, drei Stellen in QuartzHub dadurch 
   App an einer Kopie von gui-test (5.3.1, Quartz' neuestes 5.4.2): „Aktuell“, Hinweis auf 5.4.2, „Update
   durchführen“ aus, „Trotzdem auf 5.4.2 aktualisieren“ mit Frage, abgebrochen; die Zeile hieß zuerst noch
   „Neuestes Release: 5.3.1“ und sagt jetzt „Neuestes geprüftes Release“.
+
+## Quartz 5.4 (2026-12-01)
+
+Quartz 5.4.0 (2026-11-30), 5.4.1 und 5.4.2 (2026-12-01) gegen QuartzHub gelesen, zuerst mit `testedQuartz` 5.3.1
+(Updates boten sie nur mit „Trotzdem auf …“ an, siehe oben). Was QuartzHub betraf, ist im Plan „Weniger nachziehen“
+als A1 umgesetzt: QuartzHub fragt Quartz' eigene Funktionen (Helfer `quartz-call`, decisions/quartz-fragen.md, mit
+den Messungen je Schritt).
+
+- **npm-Plugins außerhalb von `package.json`** (5.4.0) liegen in `.quartz/plugins/@scope/name` und stehen mit
+  `version` und Paketadresse, ohne `commit`, in `quartz.lock.json`. Optionen, Seitentyp-Frames, Plugin-Variablen und
+  Fähigkeiten fanden sie nicht; Updates zeigte sie als „unbekannt“. Jetzt aus `resolvePluginDir`, `isNpmLockEntry`,
+  `latestNpmVersionAsync`. Noch nach der alten Regel (A2): `TemplatePackage`, `StyleFiles.references`,
+  `ProjectDependencies`.
+- **Schriften** (5.4.2): Das eingebaute Fonts lädt allein, sein ungesetztes `fontOrigin` folgt `theme`
+  (`fontOriginOf`, Abschrift `FontDelivery.builtinOrigin`, geprüft von `qh-check quartz-facts`).
+- **Ohne Folgen für QuartzHub:** `extends` stabil (bleibt offen, Plan A3); Lockfile neben der Config (QuartzHubs
+  Projekte haben die Config in Quartz' Ordner, `QUARTZ_CONFIG_PATH` erben die Kindprozesse nicht); Links wie in
+  Obsidian (Pfade vor Permalinks und Aliassen; der Export nimmt die gebauten Seiten); Schema für `null` mit `extends`
+  und `configuration.fonts` („Weitere Einstellungen“ unverändert); `--baseDir` unter `--serve`; og-image 1.2.0;
+  Popover mit quartz-themes.
+
+**Gemessen** an einer Wegwerf-Kopie von gui-test, über die Seite Updates mit „Trotzdem auf 5.4.2 aktualisieren“
+von 5.3.1 gehoben (Merge „Merge Quartz 5.4.2 (via QuartzHub)“, Konflikte in `package.json` und `package-lock.json`
+löste das Kern-Update wie vorgesehen, die eigenen Änderungen der Kopie kamen aus dem Stash zurück, `npm install`):
+`npx quartz build` Exit 0, 586 Dateien wie unter 5.3.1, keine Google-Fonts-Adresse (`theme` und `fonts` lokal);
+`qh-check quartz-facts` Exit 0, `fontOriginOf` in 36 Fällen wie die Abschrift; `qh-check option-schema` gleich
+wie gui-test auf 5.3.1 (58 Plugins, 329 Optionen, 0 unsichtbar); `qh-check export-book --pdf` gegen den Export des
+5.3.1-Builds: `content.json` bis auf `refused` gleich (der alte Build war unter dem Dev-Server entstanden, sein
+WebSocket wurde gesperrt), `book.html` byteweise gleich, PDF 17 Seiten.
+
+`plugin doctor` meldet nach dem Update neu `@quartz-community/hard-line-breaks` als veraltet (ObsidianFlavoredMarkdown
+2.0 bricht Zeilen selbst um); die doppelten layout-box- und navigations-Einträge meldete schon 5.2.2. Aufgefallen
+beim Ansehen: Über der geprüften Fassung nannte die Seite Updates den Commit der geprüften als den installierten
+(„Quartz 5.4.2 (5a740b3)“), behoben in `updates.core.versionsAbove`.
+
+Danach `CoreUpdate.testedQuartz` auf 5.4.2.
