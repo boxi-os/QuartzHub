@@ -1,0 +1,130 @@
+import Foundation
+import Testing
+@testable import QuartzHubCore
+
+/// The helper `quartz-call` against a stand-in Quartz written per test: `quartz/cli/*.js` as plain
+/// ESM and `quartz/plugins/builtins/fonts.ts` with an import without extension, as Quartz writes them,
+/// bundled with an esbuild linked into the project (the Helpers' own). Against Quartz 5.4.2 and 5.3.1
+/// it was run by hand (decisions/quartz-fragen.md).
+@Suite(.enabled(if: HelperRuntime.available, "Runtime/ oder Helpers/dist fehlt: scripts/fetch-runtime.sh, scripts/build-helpers.sh"))
+struct QuartzCallTests {
+  let scratch: HostPathTests.Scratch
+  var project: String { scratch.path }
+
+  init() throws {
+    scratch = try HostPathTests.Scratch(umlaut: true)
+    try Posix.write("\(project)/package.json", Data(#"{"name":"@jackyzha0/quartz","version":"5.4.2","dependencies":{"@quartz-community/explorer":"^1"}}"#.utf8))
+  }
+
+  var realProject: String {
+    guard let resolved = realpath(project, nil) else { return project }
+    defer { free(resolved) }
+    return String(cString: resolved)
+  }
+
+  func write(_ relative: String, _ text: String) throws {
+    try Posix.mkdirs(NodePath.dirname("\(project)/\(relative)"))
+    try Posix.write("\(project)/\(relative)", Data(text.utf8))
+  }
+
+  /// Quartz 5.4's rule in miniature: npm sources in package.json under node_modules, other npm
+  /// sources under .quartz/plugins/@scope/name, the rest under .quartz/plugins/<last segment>.
+  func standInPluginData() throws {
+    try write("quartz/cli/plugin-data.js", """
+    import fs from "node:fs"
+    import path from "node:path"
+    const host = Object.keys(JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf-8")).dependencies ?? {})
+    export function resolvePluginDir(source) {
+      const url = typeof source === "string" ? source : source.repo
+      if (url.startsWith("@")) return host.includes(url) ? path.join(process.cwd(), "node_modules", url) : path.join(process.cwd(), ".quartz", "plugins", url)
+      return path.join(process.cwd(), ".quartz", "plugins", typeof source === "object" && source.name ? source.name : url.split("/").pop())
+    }
+    export function getLockfilePath() { return path.join(process.cwd(), "quartz.lock.json") }
+    export function readLockfile() { return JSON.parse(fs.readFileSync(getLockfilePath(), "utf-8")) }
+    """)
+  }
+
+  @Test func pluginDirsAreQuartzsAnswerInTheProjectFolder() async throws {
+    try standInPluginData()
+    let sources: [JSONValue] = [.string("@quartz-community/explorer"), .string("@someone/extra"), .string("github:boxi-os/quartz-forms"),
+                                .object(JSONObject([("repo", .string("github:x/y")), ("name", .string("z"))]))]
+    let reply = await QuartzCall.pluginDirs(project: project, sources: sources, runtime: HelperRuntime.runtime)
+    #expect(reply == .answered(["\(realProject)/node_modules/@quartz-community/explorer", "\(realProject)/.quartz/plugins/@someone/extra",
+                                "\(realProject)/.quartz/plugins/quartz-forms", "\(realProject)/.quartz/plugins/z"]))
+  }
+
+  @Test func withoutTheFunctionItIsMissingAndAThrowIsFailed() async throws {
+    #expect(await QuartzCall.pluginDirs(project: project, sources: [.string("a")], runtime: HelperRuntime.runtime) == .missing)
+    try write("quartz/cli/plugin-data.js", "export const other = 1\n")
+    #expect(await QuartzCall.pluginDirs(project: project, sources: [.string("a")], runtime: HelperRuntime.runtime) == .missing)
+    try write("quartz/cli/plugin-data.js", "import \"yaml\"\nexport function resolvePluginDir() {}\n")
+    guard case .failed(let error) = await QuartzCall.pluginDirs(project: project, sources: [.string("a")], runtime: HelperRuntime.runtime) else {
+      Issue.record("not failed"); return
+    }
+    #expect(error.contains("yaml"), "\(error)")
+  }
+
+  @Test func lockEntriesAreQuartzsKinds() async throws {
+    try standInPluginData()
+    try write("quartz/cli/npm-plugins.js", "export function isNpmLockEntry(e) { return !!e && e.commit === undefined && typeof e.version === \"string\" }\n")
+    try write("quartz.lock.json", #"{"version":"1.0.0","plugins":{"@x/pinned":{"source":"@x/pinned","version":"1.2.0","resolved":"https://registry.npmjs.org/@x/pinned/-/pinned-1.2.0.tgz"},"forms":{"source":"github:a/forms","resolved":"https://github.com/a/forms.git","commit":"abc"}}}"#)
+    let reply = await QuartzCall.lockEntries(project: project, runtime: HelperRuntime.runtime)
+    #expect(reply == .answered(.init(lockfile: "\(realProject)/quartz.lock.json", kinds: ["@x/pinned": "npm", "forms": "git"])))
+  }
+
+  @Test func npmLatestIsMissingBefore54() async throws {
+    try standInPluginData()
+    let environment = await ToolEnvironment.resolve(runtime: HelperRuntime.runtime, nodeMode: .embedded)
+    #expect(await QuartzCall.npmLatest(project: project, names: ["@x/y"], environment: environment) == .missing)
+  }
+
+  @Test func npmLatestAsksQuartzsFunction() async throws {
+    try write("quartz/cli/npm-plugins.js", "export async function latestNpmVersionAsync(name) { if (name === \"@x/gone\") throw new Error(\"404\"); return name + \"@9.9.9\" }\n")
+    let environment = await ToolEnvironment.resolve(runtime: HelperRuntime.runtime, nodeMode: .embedded)
+    #expect(await QuartzCall.npmLatest(project: project, names: ["@x/y", "@x/gone"], environment: environment) == .answered(["@x/y@9.9.9", nil]))
+  }
+
+  /// A TypeScript module with an import without extension, as Quartz writes them: bundled with the
+  /// project's esbuild in memory, nothing written into the project.
+  @Test func fontOriginsComeFromTheBundledTypeScript() async throws {
+    try write("quartz/cfg.ts", "export const LOCAL: string = \"local\"\n")
+    try write("quartz/plugins/builtins/fonts.ts", """
+    import { LOCAL } from "../../cfg"
+    type Theme = { fontOrigin?: string; cdnCaching?: boolean } | undefined
+    export function fontOriginOf(options: { fontOrigin?: string }, theme: Theme): string {
+      if (options.fontOrigin) return options.fontOrigin
+      if (theme?.fontOrigin === "local") return LOCAL
+      if (theme?.cdnCaching === false) return "selfHosted"
+      return "googleFonts"
+    }
+    """)
+    try Posix.mkdirs("\(project)/node_modules")
+    try Posix.symlink(HelperRuntime.helpersNodeModules + "/esbuild", "\(project)/node_modules/esbuild")
+    let before = try TestFolder.listing(project)
+    let reply = await QuartzCall.fontOrigins(project: project, cases: [
+      (JSONObject(), JSONObject([("fontOrigin", .string("googleFonts")), ("cdnCaching", .bool(false))])),
+      (JSONObject(), JSONObject([("fontOrigin", .string("local"))])),
+      (JSONObject([("fontOrigin", .string("selfHosted"))]), JSONObject([("fontOrigin", .string("local"))])),
+    ], runtime: HelperRuntime.runtime)
+    #expect(reply == .answered(["selfHosted", "local", "selfHosted"]))
+    #expect(try TestFolder.listing(project) == before, "nothing written into the project")
+  }
+
+  @Test func fontOriginIsMissingWithoutTheFunction() async throws {
+    try write("quartz/plugins/builtins/fonts.ts", "export const fontsDefaults = {}\n")
+    #expect(await QuartzCall.fontOrigins(project: project, cases: [(JSONObject(), JSONObject())], runtime: HelperRuntime.runtime) == .missing)
+  }
+
+  @Test func pluginDirectoriesAreKeptUntilPackageJsonChanges() async throws {
+    try standInPluginData()
+    let extra = PluginSource(.string("@someone/extra"))!
+    let first = await PluginDirectories.ask(project: project, sources: [extra], runtime: HelperRuntime.runtime)
+    #expect(first.directory(for: extra) == "\(project)/.quartz/plugins/@someone/extra", "in the project's path as QuartzHub has it")
+    #expect(PluginSchemaReader.packageDirectory(project: project, source: extra, directories: first) == "\(project)/.quartz/plugins/@someone/extra")
+    // Counter-check: without Quartz's answer, QuartzHub's own rule (5.1 to 5.3) says node_modules.
+    #expect(PluginSchemaReader.packageDirectory(project: project, source: extra) == "\(project)/node_modules/@someone/extra")
+    try Posix.write("\(project)/package.json", Data(#"{"name":"@jackyzha0/quartz","version":"5.4.2","dependencies":{"@someone/extra":"^1"}}"#.utf8))
+    let second = await PluginDirectories.ask(project: project, sources: [extra], runtime: HelperRuntime.runtime)
+    #expect(second.directory(for: extra) == "\(project)/node_modules/@someone/extra", "asked again after package.json changed")
+  }
+}

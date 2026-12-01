@@ -46,7 +46,11 @@ public final class PluginSchemaReader: Sendable {
   /// others under `.quartz/plugins/<quartzName>`. Nil if that would leave its base, or for an empty
   /// name. As Node's `path.relative`: a first segment that starts with ".." (a folder "..x") counts
   /// as leaving.
-  public static func packageDirectory(project: String, source: PluginSource) -> String? {
+  ///
+  /// `directories`: Quartz's own answer (`PluginDirectories`, asked of the project's Quartz), which
+  /// wins; this rule is Quartz 5.1 to 5.3's and applies where Quartz did not answer.
+  public static func packageDirectory(project: String, source: PluginSource, directories: PluginDirectories? = nil) -> String? {
+    if let asked = directories?.directory(for: source) { return asked }
     let name = source.quartzName
     let base = FramePaths.resolve(project + (source.isNpm ? "/node_modules" : "/.quartz/plugins"))
     let dir = FramePaths.resolve(name.hasPrefix("/") ? name : base + "/" + name)

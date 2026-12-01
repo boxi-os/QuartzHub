@@ -27,11 +27,14 @@ public enum Helper {
     _ name: String,
     _ request: JSONObject,
     runtime: RuntimeLocation = .current,
-    timeout: Duration = .seconds(30)
+    timeout: Duration = .seconds(30),
+    pathPrefix: String? = nil
   ) async throws(Failure) -> JSONObject {
     let script = "\(runtime.helpers)/\(name).cjs"
+    // `pathPrefix`: a folder whose programs the helper may start, for `quartz-call`'s `npm view`
+    // the Node the project's Quartz commands run with; nothing else from the app's PATH.
     let command = Command("\(runtime.nodeBin)/node", [script],
-                          environment: ["HOME": NSHomeDirectory(), "PATH": "/usr/bin:/bin"],
+                          environment: ["HOME": NSHomeDirectory(), "PATH": (pathPrefix.map { "\($0):" } ?? "") + "/usr/bin:/bin"],
                           input: Data(JSJSON.stringify(.object(request)).utf8), timeout: timeout)
     let result = await ProcessRunner.run(command)
     guard result.success, case .object(let answer)? = try? JSJSON.parse(result.stdout) else {

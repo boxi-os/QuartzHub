@@ -9,6 +9,8 @@ enum HelperRuntime {
   static let runtime = RuntimeLocation.repository
   static let available = ToolEnvironmentTests.hasRuntime
     && FileManager.default.fileExists(atPath: "\(runtime.helpers)/yaml-edit.cjs")
+  /// The Helpers' own node_modules (esbuild for a stand-in Quartz).
+  static let helpersNodeModules = NodePath.join(NodePath.dirname(runtime.helpers), "node_modules")
 }
 
 @Suite(.enabled(if: HelperRuntime.available, "Runtime/ oder Helpers/dist fehlt: scripts/fetch-runtime.sh, scripts/build-helpers.sh"))

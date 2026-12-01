@@ -15,6 +15,18 @@ enum TestFolder {
   }
 
   /// A fixture (a folder or a file) copied to a string path, names kept as they are.
+  /// Every path under `root` with its size and modification time, to show nothing was written.
+  static func listing(_ root: String) throws -> [String] {
+    var out: [String] = []
+    let enumerator = FileManager.default.enumerator(atPath: root)
+    while let relative = enumerator?.nextObject() as? String {
+      var info = stat()
+      lstat("\(root)/\(relative)", &info)
+      out.append("\(relative):\(info.st_size):\(info.st_mtimespec.tv_sec).\(info.st_mtimespec.tv_nsec)")
+    }
+    return out.sorted()
+  }
+
   static func copy(_ fixture: URL, to target: String) throws {
     if Posix.kind(fixture.path) == .directory {
       try Posix.mkdirs(target)

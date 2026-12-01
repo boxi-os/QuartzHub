@@ -1,0 +1,133 @@
+// quartz-call: asks the project's own Quartz, by running its code, the questions QuartzHub used to
+// answer with copies of Quartz's rules (docs/decisions/quartz-fragen.md; plan "Weniger nachziehen", A).
+// Unlike quartz-facts, which reads Quartz's source without running it, this loads it: `quartz/cli/*.js`
+// is plain ESM and is imported as it is; a `.ts` file is bundled in memory with the project's own
+// esbuild (Quartz depends on it since 5.1) and imported from a data: address, so nothing is written
+// into the project. QuartzHub runs the project's code with `npx quartz build` anyway.
+//
+// Request on stdin: { "project": "<path>", "offline": bool, "ask": { <question>: <input>, … } }
+// Answer on stdout: { "ok": true, "answers": { <question>: Answer, … } }, one per question asked:
+//   { "state": "answered", … }  Quartz answered
+//   { "state": "missing" }      this Quartz has no such function (an older release): QuartzHub's own
+//                               rule, which was right for it, applies
+//   { "state": "failed", "error": "…" }  it has one, and it did not answer (no node_modules, a throw)
+//
+// Questions, a fixed set (never a function name from the request):
+//   pluginDirs   { sources: [source, …] }          → dirs: [path | null, …]       plugin-data.js resolvePluginDir (5.1)
+//   lockEntries  {}                                → lockfile: path, entries: { name: "npm" | "git" }
+//                                                    npm-plugins.js isNpmLockEntry, plugin-data.js getLockfilePath (5.4)
+//   npmLatest    { names: [name, …] }              → versions: [version | null, …] npm-plugins.js latestNpmVersionAsync (5.4)
+//   fontOrigin   { cases: [{ options, theme }, …] } → origins: [origin, …]          builtins/fonts.ts fontOriginOf (5.4.2)
+import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { runHelper } from './protocol'
+
+type Answer = Record<string, unknown>
+type Module = Record<string, unknown>
+
+const missing: Answer = { state: 'missing' }
+const failed = (error: unknown): Answer => ({ state: 'failed', error: error instanceof Error ? error.message : String(error) })
+
+/** A plain-JS module of the project's Quartz, or undefined when the file is not there. */
+async function cliModule(project: string, file: string): Promise<Module | undefined> {
+  const path = join(project, 'quartz', 'cli', file)
+  if (!existsSync(path)) return undefined
+  return (await import(pathToFileURL(path).href)) as Module
+}
+
+/** A TypeScript module of the project's Quartz, bundled with its own esbuild into memory. */
+async function tsModule(project: string, relative: string): Promise<Module> {
+  const esbuild = createRequire(join(project, 'package.json'))('esbuild') as {
+    build(options: Record<string, unknown>): Promise<{ outputFiles: { text: string }[] }>
+  }
+  const out = await esbuild.build({
+    entryPoints: [join(project, relative)],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    write: false,
+    absWorkingDir: project,
+    logLevel: 'silent',
+    jsx: 'automatic',
+    jsxImportSource: 'preact',
+  })
+  return (await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'))) as Module
+}
+
+const declares = (project: string, relative: string, text: string): boolean => {
+  const path = join(project, relative)
+  return existsSync(path) && readFileSync(path, 'utf-8').includes(text)
+}
+
+async function pluginDirs(project: string, input: { sources?: unknown }): Promise<Answer> {
+  const data = await cliModule(project, 'plugin-data.js')
+  if (typeof data?.resolvePluginDir !== 'function') return missing
+  const resolve = data.resolvePluginDir as (source: unknown) => string | null
+  const sources = Array.isArray(input.sources) ? input.sources : []
+  return { state: 'answered', dirs: sources.map((s) => { try { return resolve(s) ?? null } catch { return null } }) }
+}
+
+async function lockEntries(project: string): Promise<Answer> {
+  const data = await cliModule(project, 'plugin-data.js')
+  const npm = await cliModule(project, 'npm-plugins.js')
+  if (typeof npm?.isNpmLockEntry !== 'function' || typeof data?.getLockfilePath !== 'function') return missing
+  const lockfile = (data.getLockfilePath as () => string)()
+  const read = data.readLockfile as () => { plugins?: Record<string, unknown> } | null
+  const isNpm = npm.isNpmLockEntry as (entry: unknown) => boolean
+  const entries: Record<string, string> = {}
+  for (const [name, entry] of Object.entries(read()?.plugins ?? {})) entries[name] = isNpm(entry) ? 'npm' : 'git'
+  return { state: 'answered', lockfile, entries }
+}
+
+async function npmLatest(project: string, input: { names?: unknown }, offline: boolean): Promise<Answer> {
+  const npm = await cliModule(project, 'npm-plugins.js')
+  if (typeof npm?.latestNpmVersionAsync !== 'function') return missing
+  if (offline) return failed('offline')
+  const latest = npm.latestNpmVersionAsync as (name: string) => Promise<string>
+  const names = Array.isArray(input.names) ? input.names.filter((n): n is string => typeof n === 'string') : []
+  const versions = await Promise.all(names.map((n) => latest(n).then((v) => v ?? null, () => null)))
+  return { state: 'answered', versions }
+}
+
+async function fontOrigin(project: string, input: { cases?: unknown }): Promise<Answer> {
+  const file = 'quartz/plugins/builtins/fonts.ts'
+  if (!declares(project, file, 'export function fontOriginOf')) return missing
+  const fonts = await tsModule(project, file)
+  const of = fonts.fontOriginOf as (options: unknown, theme: unknown) => string
+  const cases = Array.isArray(input.cases) ? input.cases : []
+  return {
+    state: 'answered',
+    origins: cases.map((c) => {
+      const { options, theme } = (c ?? {}) as { options?: unknown; theme?: unknown }
+      return of(options ?? {}, theme)
+    }),
+  }
+}
+
+runHelper(async (request) => {
+  const r = request as { project?: unknown; offline?: unknown; ask?: unknown }
+  if (typeof r.project !== 'string') throw new Error('project missing')
+  if (!r.ask || typeof r.ask !== 'object') throw new Error('ask missing')
+  const project = r.project
+  const offline = r.offline === true
+  // plugin-data.js reads its paths from the working folder, as Quartz's CLI does.
+  process.chdir(project)
+  const ask = r.ask as Record<string, Record<string, unknown>>
+  const answers: Record<string, Answer> = {}
+  for (const [question, input] of Object.entries(ask)) {
+    try {
+      switch (question) {
+        case 'pluginDirs': answers[question] = await pluginDirs(project, input ?? {}); break
+        case 'lockEntries': answers[question] = await lockEntries(project); break
+        case 'npmLatest': answers[question] = await npmLatest(project, input ?? {}, offline); break
+        case 'fontOrigin': answers[question] = await fontOrigin(project, input ?? {}); break
+        default: answers[question] = failed(`unknown question ${question}`)
+      }
+    } catch (error) {
+      answers[question] = failed(error)
+    }
+  }
+  return { answers }
+})
