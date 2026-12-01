@@ -117,6 +117,8 @@ Review) stehen dort in `../QuartzControl/docs/decisions/conventions-full.md` unt
   Entscheidungen, macOS 26, Verlauf, Seitentypen, Bewegung
 - [`randmenue-und-volle-breite.md`](docs/decisions/randmenue-und-volle-breite.md) — die Rail von quartz-navigations
   in QuartzHub und Frame-Bereiche über die volle Fensterbreite (`fullWidth`, QuartzHubs erste Erweiterung des Frame-Formats)
+- [`quartz-fragen.md`](docs/decisions/quartz-fragen.md) — Quartz' eigene Funktionen aus einem Helfer aufrufen (gemessen) und jede Stelle,
+  an der QuartzHub eine Quartz-Regel nachbaut (Bestandsaufnahme vom 2026-12-01, Plan A)
 - `~/Development/macos-ui-leitfaden` (eigenes Repo, außerhalb von QuartzHub) — die Regeln der
   Oberfläche verallgemeinert für alle macOS-Apps des Nutzers (Regeln L1–L61, Prüfliste, Methode,
   Bausteine aus `Design.swift`). Quelle der Messungen bleiben hier `docs/conventions.md` und

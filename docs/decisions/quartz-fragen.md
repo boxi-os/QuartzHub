@@ -1,0 +1,144 @@
+# Quartz fragen statt nachbauen (A0, 2026-12-01)
+
+Teil A von [`plan-weniger-nachziehen.md`](../plan-weniger-nachziehen.md). Anlass: Mit Quartz 5.4.0 bis 5.4.2
+wurden drei Stellen in QuartzHub falsch, alle drei, weil QuartzHub eine Regel von Quartz in Swift
+nachbaut. Hier steht, wie QuartzHub Quartz stattdessen fragen kann (gemessen) und wo es heute nachbaut
+(Bestandsaufnahme).
+
+## Technik: Quartz' eigenen Code aus einem Helfer aufrufen
+
+Gemessen mit dem Node aus `Runtime/` (v24.22.2) an einem Wegwerf-Klon von Quartz 5.4.2 (mit `npm ci`) und
+an gui-test (5.3.1), Arbeitsordner jeweils das Projekt, Skripte außerhalb des Projekts.
+
+**`quartz/cli/*.js` (reines ESM) lässt sich direkt laden.** `import()` von `quartz/cli/plugin-data.js` und
+`npm-plugins.js` über ihre `file://`-Adresse: 34 ms (5.4.2) bzw. 25 ms (5.3.1), der ganze Aufruf mit
+Node-Start 70 ms. Beim Laden läuft nur das Anlegen von Konstanten aus `process.cwd()`; `git status` beider
+Projekte war davor und danach leer. Gerufen und plausibel:
+- `resolvePluginDir(source)`: 5.4.2 legt `@quartz-community/explorer` (in `package.json`) nach
+  `node_modules/…`, `@someone/not-in-package` nach `.quartz/plugins/@someone/not-in-package`, Git- und lokale
+  Quellen nach `.quartz/plugins/<name>`; an gui-test (5.3.1) für alle 58 Einträge dieselben Ordner, die
+  QuartzHub heute selbst ausrechnet.
+- `isHostDependency`, `isNpmLockEntry` (5.4.0+), `readPluginsJson`, `resolveEffectiveConfig` (an einer Config
+  ohne `extends`: dieselben drei Schlüssel, 0 ms).
+
+**TypeScript-Dateien von Quartz (`.ts`, `.tsx`) lassen sich nicht direkt laden.** Node 24 entfernt zwar Typen,
+scheitert aber an Quartz' Importen ohne Dateiendung (`../../cfg`, `ERR_MODULE_NOT_FOUND`). **Mit dem esbuild
+des Projekts gebündelt geht es:** `esbuild.build({ bundle: true, platform: "node", format: "esm", write: false })`
+für `quartz/plugins/builtins/fonts.ts` dauerte 21 ms (71 KB, Pakete eingebündelt), `import()` als
+`data:`-Adresse 6 ms. Mit `packages: "external"` (12 KB) scheitert der `data:`-Import, weil von dort kein
+Paket des Projekts auflösbar ist; also einbündeln, dann schreibt der Helfer nichts ins Projekt.
+`fontOriginOf({}, {fontOrigin: "googleFonts", cdnCaching: false})` ergab `selfHosted`, mit `local` `local`,
+mit `cdnCaching: true` `googleFonts`, ein gesetztes `fontOrigin` gewinnt: wie die Release-Notes von 5.4.2.
+esbuild steht in jeder Fassung seit 5.1 in Quartz' `package.json` (`^0.28.2`).
+
+**Was es je Fassung gibt** (aus den Tags, `export` gesucht):
+
+| Funktion | Datei | seit |
+|---|---|---|
+| `resolvePluginDir`, `readPluginsJson`, `parseGitSource`, `extractPluginName` | `quartz/cli/plugin-data.js` | 5.1.0 |
+| `resolveEffectiveConfig` | `quartz/cli/plugin-data.js` | 5.3.x |
+| `isHostDependency`, `isNpmLockEntry`, `npmPackageName`, `latestNpmVersion` | `quartz/cli/npm-plugins.js` | 5.4.0 |
+| `getLockfilePath` | `quartz/cli/plugin-data.js` | 5.4.0 |
+| `fontOriginOf` | `quartz/plugins/builtins/fonts.ts` | 5.4.2 |
+
+**Folgerung für die Umsetzung (A1):**
+- Ein Helfer `quartz-call` nach der Regel „ein Helfer ist ein Aufruf“: JSON auf stdin mit dem Projekt und
+  einer Liste von Fragen aus einer festen Auswahl (keine freien Funktionsnamen), JSON auf stdout, Frist.
+  Fehlt eine Funktion in der Fassung des Projekts, antwortet er für diese Frage `missing`; QuartzHub nimmt dann
+  die Regel dieser älteren Fassung, die es heute schon hat (sie war für diese Fassungen richtig).
+- `.js` lädt er direkt, `.ts` bündelt er mit dem esbuild des Projekts in den Speicher.
+- Vertrauen: Der Helfer führt Code des Projekts aus. Das tut QuartzHub mit `npx quartz build` ohnehin; neu ist
+  nur, dass es dafür nicht erst bauen muss.
+- Wo eine Regel nicht in einer exportierten Funktion steckt (wer Schriften lädt, verteilt auf `Head.tsx`,
+  `componentResources.ts` und `fonts.ts`), bleibt eine Abschrift mit Feature-Erkennung und einer Gegenprobe
+  gegen gebaute Seiten.
+
+## Bestandsaufnahme
+
+Gesammelt von einem Such-Agenten über `Sources/QuartzHubCore` und `Helpers/src` gegen Quartz 5.4.2 und
+`@quartz-themes/core` 3.2.1 (51 Stellen); stichprobenartig nachgelesen (markiert mit ✓), dabei die Zeitangaben
+korrigiert. **Stand:** *5.4* = durch 5.4.x falsch geworden; *alt* = weicht schon länger ab (Quartz-Code vor 5.1
+oder aus 5.1–5.3); *stimmt* = deckt sich mit 5.4.2. **Fragt** = QuartzHub fragt das Projekt schon (Helfer oder
+Datei des Projekts). Die Quartz-Datei ist relativ zu Quartz' Wurzel.
+
+### Plugins und Lockfile
+
+| QuartzHub | Regel von Quartz | Stand | Antwort aus Quartz | Risiko |
+|---|---|---|---|---|
+| `PluginSchemaReader.packageDirectory`, `BuiltinProcessing.providedCapabilities` | Ordner eines Plugins (`cli/plugin-data.js` `resolvePluginDir`) | 5.4 ✓ | `resolvePluginDir` (seit 5.1) | hoch |
+| `PluginSchemaReader.pageTypeEntry`/`entryPath` | Einstieg eines Plugins (`loader/gitLoader.ts` `getPluginEntryPoint`, mit Rückfällen auf `module`, `dist/index.js`) | 5.4 (Ordner) ✓, alt (Rückfälle) | `getPluginEntryPoint` (TS) | hoch |
+| `TemplatePackage` (`.quartz/plugins/<name>` vorhanden?), `StyleFiles.references`, `SiteFonts` (eine Ebene unter `.quartz/plugins`) | dieselbe Ordnerregel | 5.4 ✓ | `resolvePluginDir` | mittel |
+| `PluginSource.quartzName`/`isLocal`/`isNpm` | Quellen lesen (`parseGitSource`, `extractPluginName`, `isLocalSource`): auch `owner/repo[#ref]` als GitHub, `.\`/`..\` als lokal | alt ✓ (`isGithubShorthand` seit 2026-11-07): `owner/repo` hält QuartzHub für npm | `parseGitSource`, `extractPluginName` (seit 5.1) | hoch |
+| `PluginUpdates.check` | Lockfile-Eintrag: npm-Pins ohne `commit`, `resolved` = Paketdatei | 5.4 ✓ | `isNpmLockEntry`, `latestNpmVersionAsync` (5.4) | hoch |
+| `PluginCommands.readLockfile`, `SnapshotStore+Restore`, `ProjectPaths.rewriteLockfile` | Ort und Form von `quartz.lock.json` (`getLockfilePath`, `writeLockfile` sortiert die Schlüssel) | stimmt für die Config im Projektordner; sortiert nicht | `getLockfilePath`, `readLockfile`/`writeLockfile` | mittel |
+| `ProjectDependencies.missingDependencies` | was fehlt (nur `node_modules`) | 5.4: npm-Pins und fehlende Git-Plugins sieht es nicht | `isPinnedNpmPluginInstalled` | mittel |
+| `PluginDoctorReport.parse`, Fehlersuche nach `plugin install` | Text der Ausgabe (`✗`/`⚠`, englische Sätze) | stimmt | kein `--json`; bleibt | mittel |
+| `BuiltinProcessing` (`absorbing`, `pendingMigrations`, `replacedBy`, `markdownOrderProblem`) | eingebaute Verarbeitung (`builtins/index.ts` `planBuiltins`, `cli/builtin-migration.js`) | alt ✓: `absorbs` liest `quartz-facts` schon, benutzt wird die Konstante | `absorbs` aus den Facts; `findBuiltinMigrations` (JS) | hoch |
+| `BuiltinProcessing.Builtin.defaults` | Standardwerte | Rückfall veraltet (`disableBrokenWikilinks`, `fontOrigin`), gefragt wird `quartz-facts` | fragt | niedrig |
+| `QuartzFeatures.read` | was die Fassung kann, per Textsuche in `cfg.ts`, `fonts.ts`, core's `index.d.ts` | stimmt, bricht bei Umformatierung | Funktionen gibt es nicht; `export`-Suche wie hier | mittel |
+| CLI-Argumente (`plugin install --latest`, `create`, `sync`) | `cli/args.js` | stimmt | – | niedrig |
+
+### Config
+
+| QuartzHub | Regel von Quartz | Stand | Antwort aus Quartz | Risiko |
+|---|---|---|---|---|
+| `ConfigFile`, `QuartzConfig` | was gilt: `extends`, `QUARTZ_CONFIG_PATH`, Rückfall auf `quartz.config.default.yaml` | 5.4 (`extends` stabil) | `resolveEffectiveConfig` (5.3), `readEffectivePluginsJson` → **A3** | hoch |
+| `yaml-edit.ts` | Schreiben wie `stringifyConfigYaml`, ohne den Kopf `yaml-language-server` | alt ✓ (betrifft nur Dateien ohne Kopf) | `stringifyConfigYaml` (exportiert) | mittel |
+| `QuartzConfigSchema` | Schema des Projekts | fragt (gemessen: 5.4.2 liest gleich) | fragt | niedrig |
+| `ToolEnvironment.withheld` | Umgebungsvariablen | stimmt | – | niedrig |
+
+### Schriften und Theme
+
+| QuartzHub | Regel von Quartz | Stand | Antwort aus Quartz | Risiko |
+|---|---|---|---|---|
+| `FontDelivery` (`loaders`, `coreDownloadsGoogleFonts`, `themeFontsAsQuartzReadsIt`, `withBuiltinFontOrigin`) | wer Schriften lädt (`Head.tsx`, `componentResources.ts`, `builtins/fonts.ts`) | 5.4 ✓ (5.4.2, #2741) | `fontOriginOf` (5.4.2, TS) für den eingebauten Teil; der Rest Abschrift mit Feature-Erkennung | hoch |
+| `GoogleFontRequest` | Google-Adresse, Gewichte, Kursiv je Rolle (`resolveFontSpecs`, `googleFontHref`) | stimmt; `fonts.ts` änderte sich im November dreimal | `resolveFontSpecs` + `googleFontHref` (TS) | hoch |
+| `FontDelivery.withFontsOnAsBefore` | Basis-CSS (`--font-interface: var(--bodyFont)`) | stimmt | – | mittel |
+| `CssVariables`, `StyleSettingsValues.hslToHex` | `joinStyles` (`util/theme.ts`), Callout-Farben | stimmt | **B** (eigenes Theme) | niedrig |
+| `SiteFonts`, `PluginVariables`, `VariableGraph`, `ThemeSelector` | Namen und Form der Build-Ausgabe, core's Selektoren | stimmt | – (Ausgabe lesen bleibt) | mittel |
+| `StyleSettingsSchema`/`StyleSettingsValues`, `ThemeLegacy`, `ThemeCatalog`, `ThemeBuildLog` | core's Style-Settings-Regeln, alte Optionen, Theme-Liste (1 Tag Cache), Logzeile | stimmt | core exportiert `parseStyleSettings`, `getRegistry` | mittel |
+| `ThemeFetch` (`theme-fetch.ts`) | was ein Theme-Eintrag lädt | fragt | fragt | niedrig |
+
+### Layout
+
+| QuartzHub | Regel von Quartz | Stand | Antwort aus Quartz | Risiko |
+|---|---|---|---|---|
+| `LayoutEntries` (Position, Priorität) | `buildLayoutForEntries`: ohne `layout:` gelten `defaultPosition`/`defaultPriority` des Plugins, dann 50 | alt ✓ (seit 2026-07): QuartzHub braucht einen `layout:`-Block | `buildLayoutForEntries` (TS, `@internal`) | hoch |
+| `PageTypeOverride`, `GroupLayouts.candidates` | `buildQuartzLayout`, `resolveGroups`, `isExcluded` (auch der kurze Name eines npm-Pakets) | alt ✓ (`layoutNameAliases` seit 2026-11-07) | `buildQuartzLayout`, `resolveGroups` (TS) | hoch |
+| `LayoutBoard.builtinConditions` | Bedingungen | fragt (`quartz-facts`) | fragt | niedrig |
+| `LayoutBoard` (Frame-Plätze, `Flex`-Standards, Seitentypen) | `frames/*.tsx`, `Flex.tsx` | stimmt | – | niedrig–mittel |
+| `FrameEditing.quartzMeasures` | Rückfall der Spaltenmaße; gefragt wird Sass (`ScssCheck.frameMeasures`) | Rückfall veraltet ✓ (`minmax(0, 1fr)`) | fragt | niedrig |
+| `ScssCheck.frameMeasures` | Variablennamen `$desktopGrid` usw. | stimmt | – | mittel |
+| `LayoutFrames` (`FrameModule`, `GridFrameCss`) | wie ein Frame-Plugin aussieht und rendert (`frameLoader.ts`, `.page[data-frame]`) | stimmt | – (eigene Plugins, innere Details) | hoch |
+
+### Inhalt und Pfade
+
+| QuartzHub | Regel von Quartz | Stand | Antwort aus Quartz | Risiko |
+|---|---|---|---|---|
+| `FormUsages.slug` | Slug einer Notiz (`slugifyFilePath`, `slugs.stripDiacritics`, `permalink`) | alt ✓ (5.3) | `slugifyFilePath` + `applySlugOptions` (TS) | hoch |
+| `FormUsages.frontmatter`, Entwurfsregel | Frontmatter, `publish` | stimmt | – | mittel |
+| `ContentIndexPage` (`content-files.ts`) | welche Notizen gebaut werden | fragt (globby des Projekts) | `glob()` (TS) | niedrig |
+| `ExportModel`, `SiteFacts`, `explorerOrder` | Form der Build-Ausgabe, Explorer-Sortierung | stimmt | – | mittel |
+| `LocaleFiles` | Form der Sprachdateien | stimmt | – | niedrig |
+| Pfad-Konventionen (`ProjectIcon`, Ausnahmelisten, `SnapshotStore.isContent`) | Ordner von Quartz | stimmt | – | niedrig |
+
+### Build und Ausgabe der Befehle
+
+| QuartzHub | Regel von Quartz | Stand | Antwort aus Quartz | Risiko |
+|---|---|---|---|---|
+| `BuildOutputGuard`, `ProjectPrefsStore.buildDirectory` | Ausgabeordner, was ein Build ist | stimmt | – | niedrig |
+| `BuildActivity.follow`, `BuildService.serverSaid`, `ServerScan` | Logzeilen von Build und Server | stimmt | – | mittel |
+| `Sync.run` | `quartz sync` endet mit 0 trotz Fehler | stimmt | – | mittel |
+| `CoreUpdate` (`ReleaseNotes.sections`, Tags, Repo) | `quartz upgrade` (`cli/upgrade.js`) | stimmt; QuartzHubs eigener Weg (Releases, Merge) ist Absicht | `changelogSections` (JS) | mittel |
+
+### Reihenfolge für A1 und A2
+
+- **A1** (im Plan): Plugin-Ordner (`packageDirectory`, `pageTypeEntry`, `TemplatePackage`, `StyleFiles`,
+  `SiteFonts`, `ProjectDependencies`), npm-Pins in Updates, Schriften. Zuerst der Helfer `quartz-call`.
+- **A2**, nach Risiko: Quellen lesen (`owner/repo`), Layout ohne `layout:`-Block und Namens-Aliase,
+  Slugs in `FormUsages`, `absorbs` aus den Facts, `GoogleFontRequest`, Lockfile-Form, YAML-Kopf.
+- **A3:** `ConfigFile` über `resolveEffectiveConfig`.
+- **B:** `CssVariables` und das übrige Gestaltungssystem.
+- Bleibt Abschrift oder Lesen der Ausgabe, mit Grund: Text von `doctor` und Logzeilen (es gibt keine
+  strukturierte Form), Form der Build-Ausgabe, `LayoutFrames` (QuartzHubs eigene Frame-Plugins),
+  `QuartzFeatures` (Feature-Erkennung ist gerade das Lesen der Quelle).
