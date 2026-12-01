@@ -86,9 +86,10 @@ public enum OptionSchemaCheck {
     }
     // One helper call for the whole project, as the plugin page makes it.
     var results = await reader.optionSchemas(project: project, sources: counted.compactMap(\.source), runtime: runtime).makeIterator()
+    let directories = await PluginDirectories.ask(project: project, sources: counted.compactMap(\.source), runtime: runtime)
 
     for (name, object, source) in counted {
-      let manifest = source.map { readManifest(project: project, source: $0) } ?? (location: "keine package.json", quartz: nil)
+      let manifest = source.map { readManifest(project: project, source: $0, directories: directories) } ?? (location: "keine package.json", quartz: nil)
       if manifest.location.hasPrefix("unlesbar") { unreadable += 1 }
       let quartz = manifest.quartz ?? JSONObject()
       let options = object["options"]?.objectValue ?? JSONObject()
@@ -176,8 +177,8 @@ public enum OptionSchemaCheck {
   }
 
   /// Where the package.json lies and its `quartz` block, as the script's `readManifest` said it.
-  static func readManifest(project: String, source: PluginSource) -> (location: String, quartz: JSONObject?) {
-    guard let dir = PluginSchemaReader.packageDirectory(project: project, source: source) else { return ("keine package.json", nil) }
+  static func readManifest(project: String, source: PluginSource, directories: PluginDirectories? = nil) -> (location: String, quartz: JSONObject?) {
+    guard let dir = PluginSchemaReader.packageDirectory(project: project, source: source, directories: directories) else { return ("keine package.json", nil) }
     let path = "\(dir)/package.json"
     guard FileManager.default.fileExists(atPath: path) else { return ("keine package.json", nil) }
     do {

@@ -353,8 +353,8 @@ public enum BuiltinProcessing {
 
   /// `quartz.capabilities.provides` of a plugin's package.json, as `parseCapabilities` keeps it:
   /// string entries of the known kinds.
-  public static func providedCapabilities(project: String, entry: PluginEntry) -> [String: [String]]? {
-    guard let source = PluginSource(entry.source), let dir = PluginSchemaReader.packageDirectory(project: project, source: source),
+  public static func providedCapabilities(project: String, entry: PluginEntry, directories: PluginDirectories? = nil) -> [String: [String]]? {
+    guard let source = PluginSource(entry.source), let dir = PluginSchemaReader.packageDirectory(project: project, source: source, directories: directories),
           case .ok(let package) = JSONStore.peek(NodePath.join(dir, "package.json")),
           case .object(let provides)? = package["quartz"]?["capabilities"]?["provides"] else { return nil }
     var out: [String: [String]] = [:]

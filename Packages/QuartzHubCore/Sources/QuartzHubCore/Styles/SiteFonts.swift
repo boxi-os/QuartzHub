@@ -203,7 +203,15 @@ public enum SiteFonts {
     }
     let plugins = NodePath.join(project, ".quartz/plugins")
     if FileManager.default.fileExists(atPath: plugins) {
-      for entry in LayoutFrames.directoryEntriesWithKind(plugins) { walk(NodePath.join(plugins, entry.name, "dist"), 0) }
+      for entry in LayoutFrames.directoryEntriesWithKind(plugins) {
+        // Quartz 5.4 installs an npm plugin package.json does not list as `.quartz/plugins/@scope/name`.
+        if entry.name.hasPrefix("@") {
+          let scope = NodePath.join(plugins, entry.name)
+          for inner in LayoutFrames.directoryEntriesWithKind(scope) { walk(NodePath.join(scope, inner.name, "dist"), 0) }
+        } else {
+          walk(NodePath.join(plugins, entry.name, "dist"), 0)
+        }
+      }
     }
     var found: Set<String> = []
     for file in files {

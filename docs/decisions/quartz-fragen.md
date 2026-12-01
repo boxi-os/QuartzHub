@@ -142,3 +142,16 @@ Datei des Projekts). Die Quartz-Datei ist relativ zu Quartz' Wurzel.
 - Bleibt Abschrift oder Lesen der Ausgabe, mit Grund: Text von `doctor` und Logzeilen (es gibt keine
   strukturierte Form), Form der Build-Ausgabe, `LayoutFrames` (QuartzHubs eigene Frame-Plugins),
   `QuartzFeatures` (Feature-Erkennung ist gerade das Lesen der Quelle).
+
+## A1: Plugin-Ordner aus Quartz (2026-12-01)
+
+`PluginDirectories.ask` (Helfer `quartz-call`, `resolvePluginDir`) in `PluginSchemaReader.optionSchemas` und
+`pageTypeFrames`, `PluginVariables.read`, `BuiltinProcessing.providedCapabilities`, `OptionSchemaCheck`; `SiteFonts`
+sucht unter `@scope` eine Ebene tiefer. Ohne Antwort gilt die Regel von 5.1 bis 5.3 wie bisher.
+
+Gemessen am Wegwerf-Klon von Quartz 5.4.2: `npx quartz plugin add @quartz-community/obsidian-plugin-leaflet` legt das
+Plugin nach `.quartz/plugins/@quartz-community/obsidian-plugin-leaflet` (nicht nach `node_modules`) und pinnt es in
+`quartz.lock.json` mit der Paketadresse als `resolved`. `qh-check option-schema --plugin obsidian-plugin-leaflet`
+vorher (Stand vor diesem Schritt, eigener Arbeitsbaum): Quelle „–“, 0 Optionen aus dem Plugin; nachher: Quelle
+`optionSchema`, 7 von 7. Offen für A2: `TemplatePackage` (prüft `.quartz/plugins/<name>`), `StyleFiles.references`
+(nimmt keinen Namen mit „/“), `ProjectDependencies` (sieht npm-Pins nicht).

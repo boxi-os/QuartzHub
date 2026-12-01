@@ -145,7 +145,8 @@ final class StylesModel {
     // Only enabled plugins reach the build; a disabled one's package may still name a variable.
     let sources = config.plugins.filter(FontDelivery.enabled).compactMap { PluginSource($0.source) }
     let read = try? await Task.detached { try VariableGraph.graph(project: path, themeId: themeId) }.value
-    let plugins = await Task.detached { PluginVariables.read(project: path, plugins: sources) }.value
+    let directories = await PluginDirectories.ask(project: path, sources: sources)
+    let plugins = await Task.detached { PluginVariables.read(project: path, plugins: sources, directories: directories) }.value
     let template = await Task.detached { TemplateVariables.read(project: path) }.value
     guard mine == graphRound else { return }
     graph = read

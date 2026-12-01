@@ -74,8 +74,11 @@ public final class PluginSchemaReader: Sendable {
     }
     var steps: [Step] = []
     var distDirs: [String] = []
+    // Where Quartz puts each plugin: since 5.4 an npm plugin package.json does not list is under
+    // .quartz/plugins/@scope/name (decisions/quartz-fragen.md).
+    let directories = await PluginDirectories.ask(project: project, sources: sources, runtime: runtime)
     for source in sources {
-      guard let dir = Self.packageDirectory(project: project, source: source) else {
+      guard let dir = Self.packageDirectory(project: project, source: source, directories: directories) else {
         steps.append(.done(PluginOptionSchemaResult(unreadable: L10n.t("main.pluginSchemaOutsideProject"))))
         continue
       }
@@ -280,13 +283,21 @@ public final class PluginSchemaReader: Sendable {
 
   /// For the layout board: which of these plugins are built-in page types with a frame of their
   /// own, keyed by the name the caller gives (QuartzControl's renderer passed the display name).
-  /// Only string sources count, and only packages under node_modules, as in QuartzControl.
+  /// Only string sources of npm packages count, as in QuartzControl; where the package lies is
+  /// Quartz's answer (`PluginDirectories`: under node_modules, or since 5.4 under
+  /// .quartz/plugins/@scope/name when package.json does not list it).
   public func pageTypeFrames(project: String, plugins: [(name: String, source: JSONValue?)], runtime: RuntimeLocation = .current) async -> [String: String] {
     var known: [String: String?] = [:]
     var parse: [(key: String, source: String, fingerprint: String, file: String)] = []
+    let npmSources = plugins.compactMap { plugin -> PluginSource? in
+      guard case .string? = plugin.source, let source = PluginSource(plugin.source), source.isNpm else { return nil }
+      return source
+    }
+    let directories = await PluginDirectories.ask(project: project, sources: npmSources, runtime: runtime)
     for case (_, .string(let source)?) in plugins where known[source] == nil && !parse.contains(where: { $0.source == source }) {
       let key = "\(project)::\(source)"
-      let lookup = Self.pageTypeEntry(project: project, source: source)
+      let packageDir = PluginSource(.string(source)).flatMap { $0.isNpm ? Self.packageDirectory(project: project, source: $0, directories: directories) : nil }
+      let lookup = Self.pageTypeEntry(packageDir: packageDir)
       if let cached = frameCache.withLock({ $0[key] }), cached.fingerprint == lookup.fingerprint {
         known[source] = .some(cached.frame)
       } else if let file = lookup.entry {
@@ -313,8 +324,8 @@ public final class PluginSchemaReader: Sendable {
 
   /// The entry file to parse, or nil when the package is no page type or has no entry; and the key
   /// the answer depends on.
-  static func pageTypeEntry(project: String, source: String) -> (entry: String?, fingerprint: String) {
-    let packageDir = FramePaths.resolve(project + "/node_modules/" + source)
+  static func pageTypeEntry(packageDir: String?) -> (entry: String?, fingerprint: String) {
+    guard let packageDir else { return (nil, "-") }
     let packageJSON = packageDir + "/package.json"
     var fingerprint = stamp(packageJSON)
     guard FileManager.default.fileExists(atPath: packageJSON),

@@ -45,10 +45,12 @@ final class ConfigModel {
     }
     let path = project.path
     let entries = config?.plugins ?? []
+    let directories = await PluginDirectories.ask(project: path, sources: entries.filter(\.enabled).compactMap { PluginSource($0.source) },
+                                                  runtime: environment.runtime)
     (features, provides) = await Task.detached {
       var provides: [String: [String: [String]]] = [:]
       for entry in entries where entry.enabled {
-        if let declared = BuiltinProcessing.providedCapabilities(project: path, entry: entry) { provides[entry.name] = declared }
+        if let declared = BuiltinProcessing.providedCapabilities(project: path, entry: entry, directories: directories) { provides[entry.name] = declared }
       }
       return (QuartzFeatures.read(project: path), provides)
     }.value

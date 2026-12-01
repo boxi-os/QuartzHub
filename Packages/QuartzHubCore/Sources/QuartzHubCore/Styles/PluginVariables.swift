@@ -142,7 +142,8 @@ public enum PluginVariables {
   /// before any plugin and answer as the plugin `quartz` ("Quartz"): gui-test's callout variables
   /// (`--callout-icon-*`, `--bg` at `.callout`) are Quartz's, and quartz-themes' package text names
   /// some of them too (measured 2026-11-21).
-  public static func read(project: String, plugins: [PluginSource], outputDir: String? = nil) -> Result {
+  /// `directories`: where Quartz puts each plugin (`PluginDirectories`); without them QuartzHub's own rule.
+  public static func read(project: String, plugins: [PluginSource], outputDir: String? = nil, directories: PluginDirectories? = nil) -> Result {
     // The build: layered and unlayered declarations at selectors that are not global. A name that
     // starts with "_" is a plugin's private helper (`--_size` in quartz-navigations), not a setting.
     var layered: [(name: String, Declared)] = []
@@ -175,7 +176,7 @@ public enum PluginVariables {
     var anyCatalog = false
     var packages: [(plugin: Int, dir: String)] = []
     for source in plugins {
-      guard let dir = PluginSchemaReader.packageDirectory(project: project, source: source), seenDirs.insert(dir).inserted,
+      guard let dir = PluginSchemaReader.packageDirectory(project: project, source: source, directories: directories), seenDirs.insert(dir).inserted,
             case .read(let package) = PluginSchemaReader.readPackage(dir) else { continue }
       var plugin = Plugin(name: source.quartzName, displayName: package.quartz["displayName"]?.stringValue, groups: [], variables: [], described: false)
       if let listed = catalog(package.quartz["cssVariables"]) {
