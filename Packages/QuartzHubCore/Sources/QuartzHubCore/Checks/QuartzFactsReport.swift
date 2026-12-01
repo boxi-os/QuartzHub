@@ -3,6 +3,16 @@ import Foundation
 /// `qh-check quartz-facts`: what QuartzHub reads from a project's Quartz, and where it keeps its
 /// own constants instead. In German, like the other reports.
 public enum QuartzFactsReport {
+  /// Built-ins whose absorbed plugins Quartz names differently from QuartzHub's fallback list.
+  public static func absorbsBehind(_ facts: QuartzFacts) -> Int {
+    guard case .read(let entries) = facts.builtins else { return 0 }
+    return entries.filter { entry in
+      guard let absorbs = entry.absorbs, let builtin = BuiltinProcessing.Builtin.allCases.first(where: { $0.configKey == entry.configKey })
+      else { return false }
+      return Set(absorbs) != Set(builtin.absorbs)
+    }.count
+  }
+
   public static func text(_ facts: QuartzFacts) -> String {
     var lines: [String] = []
     switch facts.builtins {
@@ -15,6 +25,10 @@ public enum QuartzFactsReport {
         line += ": " + (defaults.isEmpty ? "–" : defaults.joined(separator: ", "))
         if !entry.unresolved.isEmpty { line += "; nicht lesbar, QuartzHubs Wert: \(entry.unresolved.joined(separator: ", "))" }
         lines.append(line)
+        if let absorbs = entry.absorbs, let builtin = BuiltinProcessing.Builtin.allCases.first(where: { $0.configKey == entry.configKey }),
+           Set(absorbs) != Set(builtin.absorbs) {
+          lines.append("    übernimmt laut Quartz \(absorbs.joined(separator: ", ")), QuartzHubs Rückfall \(builtin.absorbs.joined(separator: ", ")) (Exit 1)")
+        }
       }
     case .missing: lines.append("Eingebaute Verarbeitung: keine (älteres Quartz), QuartzHubs eigene Werte")
     case .unknown: lines.append("Eingebaute Verarbeitung: nicht lesbar, QuartzHubs eigene Werte")

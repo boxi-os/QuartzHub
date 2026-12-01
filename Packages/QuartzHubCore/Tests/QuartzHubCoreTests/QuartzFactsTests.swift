@@ -212,3 +212,17 @@ struct TestedQuartzTests {
     #expect(CoreUpdate.newestTested(Self.releases, tested: "5.0.0") == nil)
   }
 }
+
+/// Which plugin entries a built-in takes over: Quartz's list where it was read, QuartzHub's otherwise.
+@Suite struct AbsorbedByQuartzTests {
+  @Test func readAbsorbsWin() {
+    let entry = PluginEntry(object: JSONObject([("name", .string("other-drafts")), ("source", .string("@quartz-community/other-drafts")),
+                                                ("enabled", .bool(true))]))
+    var features = QuartzFeatures.quartz52
+    #expect(BuiltinProcessing.absorbing(entry, features: features) == nil, "QuartzHub's list does not know it")
+    features.facts = QuartzFacts(builtins: .read([.init(configKey: "drafts", order: 50, absorbs: ["remove-draft", "other-drafts"],
+                                                        defaults: JSONObject(), absorbedDefaults: nil, undefinedKeys: [], unresolved: [])]))
+    #expect(BuiltinProcessing.absorbing(entry, features: features) == .drafts)
+    #expect(QuartzFactsReport.absorbsBehind(features.facts!) == 1)
+  }
+}

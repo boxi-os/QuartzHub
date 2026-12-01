@@ -201,7 +201,7 @@ case "quartz-facts":
     print(fonts.lines.joined(separator: "\n"))
     let sources = await QuartzFactsReport.sources(project: positional[0])
     print(sources.lines.joined(separator: "\n"))
-    if fonts.mismatches > 0 || sources.mismatches > 0 { return 1 }
+    if fonts.mismatches > 0 || sources.mismatches > 0 || QuartzFactsReport.absorbsBehind(facts) > 0 { return 1 }
     return facts.problems.isEmpty && !fonts.unreadable && !sources.unreadable ? 0 : 3
   }
 case "export-window":

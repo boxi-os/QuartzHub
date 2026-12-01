@@ -227,7 +227,13 @@ public enum BuiltinProcessing {
   /// The built-in that absorbs this entry, if its plugin now lives in the project's Quartz.
   public static func absorbing(_ entry: PluginEntry, features: QuartzFeatures = .quartz51) -> Builtin? {
     guard features.builtins, let name = officialPluginName(entry.source) else { return nil }
-    return Builtin.available(features).first { $0.absorbs.contains(name) }
+    return Builtin.available(features).first { absorbs($0, features).contains(name) }
+  }
+
+  /// What the project's Quartz says the built-in absorbs (`QuartzFacts`, `builtins/index.ts`), else
+  /// QuartzHub's list; `qh-check quartz-facts` says when the list is behind Quartz.
+  static func absorbs(_ builtin: Builtin, _ features: QuartzFeatures) -> [String] {
+    features.facts?.builtin(builtin)?.absorbs ?? builtin.absorbs
   }
 
   /// The built-in that does the job of a marketplace repository (`quartz-community/quartz-fonts`)
@@ -236,7 +242,7 @@ public enum BuiltinProcessing {
     let prefix = "quartz-community/"
     guard features.builtins, fullName.lowercased().hasPrefix(prefix) else { return nil }
     let name = String(fullName.lowercased().dropFirst(prefix.count))
-    return Builtin.available(features).first { $0.absorbs.contains(name) }
+    return Builtin.available(features).first { absorbs($0, features).contains(name) }
   }
 
   /// The entries `quartz plugin doctor --fix` would change (`findBuiltinMigrations`): every entry of

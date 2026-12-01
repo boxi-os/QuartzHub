@@ -254,3 +254,10 @@ Gemessen am 5.4.2-Klon mit drei Notizen: `Über Uns.md` mit NFD-Namen (wie macOS
 Slug `über-uns` in NFD (10 Bytes), Quartz schreibt `über-uns.html` in NFC (9 Bytes), jetzt gleich; `perma.md` mit
 `permalink: x/Front` war `perma`, Quartz schreibt `x/front.html`, jetzt gleich; `Groß Klein.md` war und ist `groß-klein`.
 An gui-test (127 Notizen) keine Abweichung. Kerntest mit Stellvertreter (`slugsAreQuartzsWithPermalinks`).
+
+## A2: Welche Plugins die eingebaute Verarbeitung übernimmt (2026-12-01)
+
+`BuiltinProcessing.absorbing` nimmt Quartz' `absorbs` (`QuartzFacts`, aus `builtins/index.ts`), wo die Seite sie gelesen hat
+(`features.facts`), sonst QuartzHubs Liste. Heute gleich (5.3.1 und 5.4.2). `qh-check quartz-facts` meldet eine Liste, die hinter
+Quartz zurückbleibt, mit Exit 1, weil Aufrufer ohne gelesene Werte sie weiter nutzen; Gegenprobe mit `remove-drafts`
+statt `remove-draft`: Exit 1 mit der Zeile „übernimmt laut Quartz …“. Kerntest `AbsorbedByQuartzTests`.
