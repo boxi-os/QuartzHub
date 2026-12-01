@@ -492,6 +492,8 @@ public struct FontService: Sendable {
 
   func fetchGoogleFontsNow(_ typography: JSONObject, project: String) async throws -> Fetched {
     guard GoogleFontRequest.css2Url(typography) != nil else { throw Failure(message: L10n.t("main.googleFontsNoFamily")) }
+    // The weights and italic the project's Quartz asks Google for per role (5.4.2: the title with 700).
+    let roleDefaults = await GoogleFontRequest.quartzDefaults(project: project)
     let current = try StyleSheets.readSources(project: project)
     // What the project declares itself is not asked of Google again; but "declares the family" is
     // not "covers what Google would send": a family with an own rule *without* unicode-range is
@@ -508,7 +510,7 @@ public struct FontService: Sendable {
         if !ownFamiliesAsked.contains(family) { ownFamiliesAsked.append(family) }
       }
     }
-    let request = GoogleFontRequest.css2Url(wanted)
+    let request = GoogleFontRequest.css2Url(wanted, defaults: roleDefaults)
     let before = StyleSheets.managedBody(current, "google-fonts")
     guard let request else {
       if let before, JS.trim(before) == Self.nothingFromGoogle { return Fetched(changed: false, ownFamilies: ownFamiliesAsked) }

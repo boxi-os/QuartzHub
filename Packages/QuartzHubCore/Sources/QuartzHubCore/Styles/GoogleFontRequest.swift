@@ -27,16 +27,34 @@ public enum GoogleFontRequest {
   public static let builtinRoles = ["interface", "h1", "h2", "h3", "h4", "h5", "h6"]
   /// What QuartzHub fetches into a project: Quartz's roles, then the built-in's.
   public static let fetchedRoles = roles + builtinRoles
-  static let defaults: [String: (weights: [Double], italic: Bool)] = [
-    "title": ([400, 600], false), "header": ([400, 700], false), "body": ([400, 600], true), "code": ([400, 600], false),
-    "interface": ([400, 600], false),
-    "h1": ([400, 700], false), "h2": ([400, 700], false), "h3": ([400, 700], false),
-    "h4": ([400, 700], false), "h5": ([400, 700], false), "h6": ([400, 700], false)
+  public struct RoleDefault: Equatable, Sendable {
+    public var weights: [Double]
+    public var italic: Bool
+  }
+  /// The roles' defaults by role, as `quartz/util/theme.ts` had them; Quartz 5.4.2's built-in asks
+  /// the title with 700 as the header (`QuartzCall.fontRoles`, which `quartzDefaults` takes over).
+  public typealias RoleDefaults = [String: RoleDefault]
+  static let defaults: RoleDefaults = [
+    "title": .init(weights: [400, 600], italic: false), "header": .init(weights: [400, 700], italic: false),
+    "body": .init(weights: [400, 600], italic: true), "code": .init(weights: [400, 600], italic: false),
+    "interface": .init(weights: [400, 600], italic: false),
+    "h1": .init(weights: [400, 700], italic: false), "h2": .init(weights: [400, 700], italic: false), "h3": .init(weights: [400, 700], italic: false),
+    "h4": .init(weights: [400, 700], italic: false), "h5": .init(weights: [400, 700], italic: false), "h6": .init(weights: [400, 700], italic: false)
   ]
 
+  /// The project's Quartz's table, as `defaults` keys it (`heading` stands for h1–h6); nil when it
+  /// cannot be asked (before 5.2.1, no node_modules): `defaults` applies.
+  public static func quartzDefaults(project: String, runtime: RuntimeLocation = .current) async -> RoleDefaults? {
+    guard case .answered(let roles) = await QuartzCall.fontRoles(project: project, runtime: runtime) else { return nil }
+    var table = defaults
+    for (role, value) in roles where role != "heading" { table[role] = value }
+    if let heading = roles["heading"] { for level in 1...6 { table["h\(level)"] = heading } }
+    return table
+  }
+
   /// A typography entry is a bare family name or `{ name, weights?, includeItalic? }`.
-  public static func request(_ role: String, _ spec: JSONValue?) -> Request? {
-    guard let defaults = defaults[role] else { return nil }
+  public static func request(_ role: String, _ spec: JSONValue?, defaults table: RoleDefaults? = nil) -> Request? {
+    guard let defaults = (table ?? Self.defaults)[role] else { return nil }
     switch spec {
     case .string(let family)?:
       return family.isEmpty ? nil : Request(slot: role, family: family, weights: defaults.weights, italic: defaults.italic, singleWeightDropped: false)
@@ -75,8 +93,8 @@ public enum GoogleFontRequest {
   /// then the title whole (Quartz asks only for its characters; a project holding its fonts would
   /// have to fetch again whenever the title changes), then the built-in's fields when the
   /// typography carries them (`FontDelivery.fetchedTypography`). nil when no role names one.
-  public static func css2Url(_ typography: JSONObject) -> String? {
-    let families = fetchedRoles.compactMap { request($0, typography[$0]) }.map(familyParameter)
+  public static func css2Url(_ typography: JSONObject, defaults table: RoleDefaults? = nil) -> String? {
+    let families = fetchedRoles.compactMap { request($0, typography[$0], defaults: table) }.map(familyParameter)
     guard !families.isEmpty else { return nil }
     return "https://fonts.googleapis.com/css2?" + families.map { "family=\($0)" }.joined(separator: "&") + "&display=swap"
   }

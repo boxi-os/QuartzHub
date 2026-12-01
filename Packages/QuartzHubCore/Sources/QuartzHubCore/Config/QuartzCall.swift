@@ -104,6 +104,22 @@ public enum QuartzCall {
     }
   }
 
+  /// Each font role's default weights and italic in the project's Quartz 5.2.1+ built-in, read off
+  /// its `googleFontHref(resolveFontSpecs(…))`; roles `title`, `header`, `body`, `code`, `interface`,
+  /// `heading` (h1–h6).
+  public static func fontRoles(project: String, runtime: RuntimeLocation = .current) async -> Reply<[String: GoogleFontRequest.RoleDefault]> {
+    let result = await ask(project: project, [("fontRoles", JSONObject())], runtime: runtime)
+    return reply(result, "fontRoles") { answer in
+      guard case .object(let roles)? = answer["roles"] else { return nil }
+      var out: [String: GoogleFontRequest.RoleDefault] = [:]
+      for role in roles.keys {
+        guard case .array(let weights)? = roles[role]?["weights"], case .bool(let italic)? = roles[role]?["italic"] else { return nil }
+        out[role] = .init(weights: weights.compactMap(\.numberValue), italic: italic)
+      }
+      return out
+    }
+  }
+
   public struct SourceReading: Sendable, Equatable {
     public var name: String
     public var npm: Bool

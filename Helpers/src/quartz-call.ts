@@ -21,6 +21,8 @@
 //   slugs        { files: [path, …], permalinks: [value | null, …], slugOptions: object | null }
 //                                                  → slugs: [slug, …]   util/path.ts slugifyFilePath, setSlugOptions,
 //                                                    util/permalinks.ts collectPermalinks, slugForFile (where there)
+//   fontRoles    {}                                → roles: { title|header|body|code|interface|heading: { weights, italic } }
+//                                                    builtins/fonts.ts resolveFontSpecs, googleFontHref (5.2.1)
 //   sources      { sources: [source, …] }          → read: [{ name, npm, local } | { error }, …]
 //                                                    plugin-data.js extractPluginName, parseGitSource (5.1)
 import { existsSync, readFileSync } from 'node:fs'
@@ -134,6 +136,35 @@ async function slugs(project: string, input: { files?: unknown; permalinks?: unk
   return { state: 'answered', slugs: files.map((f) => slugFor(f, collected)) }
 }
 
+/** Each role's default weights and italic, read off the address Quartz's own built-in asks Google
+ *  for (its table is not exported): one made-up family per role, so nothing merges. */
+async function fontRoles(project: string): Promise<Answer> {
+  const file = 'quartz/plugins/builtins/fonts.ts'
+  if (!declares(project, file, 'export function resolveFontSpecs') || !declares(project, file, 'export function googleFontHref')) return missing
+  const fonts = await tsModule(project, file)
+  const names: Record<string, string> = { header: 'QHHeader', body: 'QHBody', code: 'QHCode', title: 'QHTitle', interface: 'QHInterface', heading: 'QHHeading' }
+  const specs = (fonts.resolveFontSpecs as (o: unknown, t: unknown) => unknown)(
+    { title: names.title, interface: names.interface, h1: names.heading },
+    { header: names.header, body: names.body, code: names.code },
+  )
+  const href = (fonts.googleFontHref as (s: unknown) => string)(specs)
+  const families = new URL(href).searchParams.getAll('family')
+  const roles: Record<string, { weights: number[]; italic: boolean }> = {}
+  for (const [role, name] of Object.entries(names)) {
+    const family = families.find((f) => f === name || f.startsWith(name + ':'))
+    if (family === undefined) continue
+    const axes = family.slice(name.length + 1)
+    if (axes === '') { roles[role] = { weights: [400], italic: false }; continue }
+    const [tags, values] = axes.split('@')
+    const italic = tags.split(',').includes('ital')
+    const weights = tags.split(',').includes('wght')
+      ? [...new Set(values.split(';').map((v) => Number(v.split(',').pop())))].sort((a, b) => a - b)
+      : [400]
+    roles[role] = { weights, italic }
+  }
+  return { state: 'answered', roles }
+}
+
 async function sources(project: string, input: { sources?: unknown }): Promise<Answer> {
   const data = await cliModule(project, 'plugin-data.js')
   if (typeof data?.extractPluginName !== 'function' || typeof data?.parseGitSource !== 'function') return missing
@@ -172,6 +203,7 @@ runHelper(async (request) => {
         case 'fontOrigin': answers[question] = await fontOrigin(project, input ?? {}); break
         case 'sources': answers[question] = await sources(project, input ?? {}); break
         case 'slugs': answers[question] = await slugs(project, input ?? {}); break
+        case 'fontRoles': answers[question] = await fontRoles(project); break
         default: answers[question] = failed(`unknown question ${question}`)
       }
     } catch (error) {

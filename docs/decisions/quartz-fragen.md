@@ -261,3 +261,16 @@ An gui-test (127 Notizen) keine Abweichung. Kerntest mit Stellvertreter (`slugsA
 (`features.facts`), sonst QuartzHubs Liste. Heute gleich (5.3.1 und 5.4.2). `qh-check quartz-facts` meldet eine Liste, die hinter
 Quartz zurückbleibt, mit Exit 1, weil Aufrufer ohne gelesene Werte sie weiter nutzen; Gegenprobe mit `remove-drafts`
 statt `remove-draft`: Exit 1 mit der Zeile „übernimmt laut Quartz …“. Kerntest `AbsorbedByQuartzTests`.
+
+## A2: Gewichte je Schriftrolle (2026-12-01)
+
+QuartzHubs Tabelle in `GoogleFontRequest` stammt aus `quartz/util/theme.ts` (Titel 400/600). Das eingebaute Fonts
+(`builtins/fonts.ts`) fragt den Titel mit 400/700 an, gelesen an 5.3.1 und 5.4.2; wer Schriften lokal ausliefert, bekam
+für den Titel kein echtes Bold. Quartz' Tabelle ist nicht exportiert, `resolveFontSpecs` und `googleFontHref` sind es:
+`quartz-call` (Frage `fontRoles`) liest die Standardwerte je Rolle aus der Adresse, die Quartz für eine erfundene Familie
+je Rolle baut. `FontService.fetchGoogleFonts` nimmt sie (`GoogleFontRequest.quartzDefaults`), ohne Antwort (vor 5.2.1)
+gilt QuartzHubs Tabelle, die dort mit `theme.ts` übereinstimmt.
+
+Gemessen an der gui-test-Kopie (5.4.2) mit Titelschrift Lora: vorher `Lora:wght@400;600`, jetzt `Lora:wght@400;700`; ohne
+eigene Titelschrift (gui-test selbst) bleibt die Anfrage gleich. Ein Projekt mit Titelschrift holt beim nächsten Build
+einmal neu (die Anfrage im verwalteten Block ändert sich). Kerntest mit Stellvertreter `fontRolesComeFromQuartzsGoogleAddress`.

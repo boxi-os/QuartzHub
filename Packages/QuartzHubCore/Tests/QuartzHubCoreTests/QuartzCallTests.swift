@@ -141,6 +141,35 @@ struct QuartzCallTests {
     #expect(stripped == .answered(["uber-uns", "perma"]))
   }
 
+  /// The role defaults read off Quartz's own Google address; a title without its own weights gets
+  /// the header's 700 in the stand-in, as in Quartz 5.4.2.
+  @Test func fontRolesComeFromQuartzsGoogleAddress() async throws {
+    try write("quartz/plugins/builtins/fonts.ts", """
+    const W: Record<string, number[]> = { title: [400, 700], header: [400, 700], body: [400, 600], code: [400, 600], interface: [400, 600] }
+    const I: Record<string, boolean> = { title: false, header: false, body: true, code: false, interface: false }
+    export function resolveFontSpecs(o: any, t: any) {
+      return { title: o.title, header: t.header, body: t.body, code: t.code, interface: o.interface, headings: o.h1 ? [o.h1] : [] }
+    }
+    export function googleFontHref(f: any): string {
+      const fam = (role: string, name: string) => I[role]
+        ? `${name}:ital,wght@${[...W[role].map((w) => `0,${w}`), ...W[role].map((w) => `1,${w}`)].join(";")}`
+        : `${name}:wght@${W[role].join(";")}`
+      const list = [fam("header", f.header), fam("body", f.body), fam("code", f.code), fam("title", f.title), fam("interface", f.interface),
+                    ...f.headings.map((h: string) => fam("header", h))]
+      return "https://fonts.googleapis.com/css2?" + list.map((x) => "family=" + encodeURIComponent(x)).join("&") + "&display=swap"
+    }
+    """)
+    try Posix.mkdirs("\(project)/node_modules")
+    try Posix.symlink(HelperRuntime.helpersNodeModules + "/esbuild", "\(project)/node_modules/esbuild")
+    let table = try #require(await GoogleFontRequest.quartzDefaults(project: project, runtime: HelperRuntime.runtime))
+    #expect(table["title"] == .init(weights: [400, 700], italic: false))
+    #expect(table["body"] == .init(weights: [400, 600], italic: true))
+    #expect(table["h3"] == .init(weights: [400, 700], italic: false))
+    // Counter-check: QuartzHub's own table, from theme.ts, asks the title with 600.
+    #expect(GoogleFontRequest.request("title", .string("X"))?.weights == [400, 600])
+    #expect(GoogleFontRequest.request("title", .string("X"), defaults: table)?.weights == [400, 700])
+  }
+
   @Test func fontOriginIsMissingWithoutTheFunction() async throws {
     try write("quartz/plugins/builtins/fonts.ts", "export const fontsDefaults = {}\n")
     #expect(await QuartzCall.fontOrigins(project: project, cases: [(JSONObject(), JSONObject())], runtime: HelperRuntime.runtime) == .missing)
