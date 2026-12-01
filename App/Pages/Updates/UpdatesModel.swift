@@ -158,19 +158,19 @@ final class UpdatesModel {
 
   /// Every action resets its busy flag on every way out: these are the longest-running actions in
   /// the app, and QuartzControl once left the button disabled after a rejected call.
-  func runCore(window: NSWindow?) async {
-    var (question, detail) = Confirm.split(L10n.t("updates.core.confirm"))
-    if let untested = CoreUpdate.untested(core?.release) {
-      detail = [L10n.t("updates.core.confirmUntested", ["version": untested]), detail].compactMap { $0 }.joined(separator: "\n\n")
-    }
-    guard await Confirm.ask(question, detail: detail, confirm: L10n.t("updates.core.runUpdate"), window: window) else { return }
+  /// `beyondTested`: the release past `CoreUpdate.testedQuartz` the user asked for, named in the question.
+  func runCore(window: NSWindow?, beyondTested: String? = nil) async {
+    let (question, detail) = Confirm.split(beyondTested.map { L10n.t("updates.core.confirmBeyond", ["version": $0]) }
+                                           ?? L10n.t("updates.core.confirm"))
+    let confirm = beyondTested.map { L10n.t("updates.core.runBeyond", ["version": $0]) } ?? L10n.t("updates.core.runUpdate")
+    guard await Confirm.ask(question, detail: detail, confirm: confirm, window: window) else { return }
     coreBusy = true
     coreResult = nil
     (notesDone, doctorAfter, pendingMigrations, markdownOrderProblem) = ([], nil, [], false)
     let updater = updater(await environment())
     let fromVersion = await updater.versions(project: path, latestCommit: "").installed
     do {
-      let result = try await updater.run(project: path)
+      let result = try await updater.run(project: path, beyondTested: beyondTested != nil)
       if result.success, let from = fromVersion, let to = await updater.versions(project: path, latestCommit: "").installed, from != to {
         notesDone = await updater.releaseNotes(project: path, revision: "HEAD", from: from, to: to)
       }

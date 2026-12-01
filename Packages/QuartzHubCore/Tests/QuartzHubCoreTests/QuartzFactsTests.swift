@@ -181,13 +181,34 @@ struct QuartzConfigSchemaTests {
   }
 }
 
-/// The hint on Updates: a release newer than the checked one, nothing for it or an older one.
+/// Updates and new projects go up to the checked release (docs/plan-weniger-nachziehen.md, C).
 struct TestedQuartzTests {
-  @Test func onlyNewerReleasesAreUntested() {
-    #expect(CoreUpdate.untested(nil) == nil)
-    #expect(CoreUpdate.untested(CoreUpdate.testedQuartz) == nil)
-    #expect(CoreUpdate.untested("5.1.0") == nil)
-    #expect(CoreUpdate.untested("99.0.0") == "99.0.0")
-    #expect(CoreUpdate.untested("not a version") == nil)
+  static func release(_ version: String) -> CoreUpdate.Release { .init(tag: "v\(version)", commit: "c\(version)", version: version) }
+  static let releases = ["5.2.2", "5.3.0", "5.3.1", "5.4.0", "5.4.2", "6.0.0"].map(release)
+
+  @Test func theCeilingIsTheCheckedReleaseWithinItsMajorVersion() {
+    #expect(CoreUpdate.ceiling(tested: "5.3.1", major: 5) == "5.3.1")
+    #expect(CoreUpdate.ceiling(tested: "5.3.1", major: 6) == nil, "a major version never checked is not capped")
+    #expect(CoreUpdate.ceiling(tested: "5.3.1", major: nil) == nil)
+  }
+
+  @Test func anUpdateGoesUpToTheCheckedReleaseAndNamesTheNewer() {
+    let capped = CoreUpdate.choose(Self.releases, major: 5, ceiling: "5.3.1")
+    #expect(capped.release?.version == "5.3.1")
+    #expect(capped.untested?.version == "5.4.2", "patches beyond it too")
+    let atNewest = CoreUpdate.choose(Self.releases, major: 5, ceiling: "5.4.2")
+    #expect(atNewest.release?.version == "5.4.2")
+    #expect(atNewest.untested == nil)
+    let uncapped = CoreUpdate.choose(Self.releases, major: 5, ceiling: nil)
+    #expect(uncapped.release?.version == "5.4.2")
+    #expect(uncapped.untested == nil)
+    // Counter-check: without the ceiling the newest would be the answer.
+    #expect(CoreUpdate.choose(Self.releases, major: 5, ceiling: "5.3.1").release != uncapped.release)
+  }
+
+  @Test func aNewProjectStartsAtTheNewestCheckedRelease() {
+    #expect(CoreUpdate.newestTested(Self.releases, tested: "5.3.1")?.version == "5.3.1")
+    #expect(CoreUpdate.newestTested(Self.releases, tested: "5.3.5")?.version == "5.3.1")
+    #expect(CoreUpdate.newestTested(Self.releases, tested: "5.0.0") == nil)
   }
 }

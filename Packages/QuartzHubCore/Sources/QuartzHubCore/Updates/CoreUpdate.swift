@@ -23,20 +23,24 @@ import Synchronization
 ///   update goes to Quartz's newest release of the project's major version, the tag `vX.Y.Z`, not
 ///   to the newest commit of its default branch as in QuartzControl. `.branchHead` is
 ///   QuartzControl's way and stays for the replay of its steps.
+/// - **Up to the checked release** (docs/plan-weniger-nachziehen.md, C, decision of the user,
+///   2026-12-01): within the major version of `testedQuartz`, the update goes no further than that
+///   release, patches included. A newer one is named (`Status.untestedRelease`) and taken only when
+///   asked for (`run(project:beyondTested:)`).
 public final class CoreUpdate: Sendable {
   /// What an update goes to.
   public enum Target: Sendable { case latestRelease, branchHead }
 
   /// The newest Quartz release QuartzHub has been checked against, raised with each QuartzHub
-  /// release that was measured on a newer one (docs/release.md). A newer release is still offered,
-  /// with a word that it is not checked yet: Quartz releases about weekly, and QuartzHub reads what
-  /// it can from the project itself (decision of the user, 2026-11-28: a hint, no lock).
+  /// release that was measured on a newer one (docs/release.md). Updates and new projects go no
+  /// further (decision of the user, 2026-12-01; until then a newer release was offered with a hint).
   public static let testedQuartz = "5.3.1"
 
-  /// `release` when it is newer than `testedQuartz`, else nil.
-  public static func untested(_ release: String?) -> String? {
-    guard let release, SemVer.isNewer(release, than: testedQuartz) else { return nil }
-    return release
+  /// The highest version an update may go to without being asked: `tested` within its own major
+  /// version. A project of another major version was never checked at all, and nothing caps it.
+  static func ceiling(tested: String, major: Int?) -> String? {
+    guard let major, SemVer.major(tested) == major else { return nil }
+    return tested
   }
 
   /// A release of Quartz: its tag, the commit the tag names, the version.
@@ -73,6 +77,12 @@ public final class CoreUpdate: Sendable {
     public var release: String?
     /// A release of a later major version than the project's, which is not offered.
     public var newerMajor: String?
+    /// A release of the project's major version newer than `testedQuartz` and newer than the
+    /// project: offered only on request (`run(project:beyondTested:)`).
+    public var untestedRelease: String?
+    /// The project's own Quartz version when it is newer than `testedQuartz` (made from the
+    /// branch, or updated beyond it on request).
+    public var aboveTested: String?
   }
 
   public struct Deadlines: Sendable, Equatable {
@@ -88,6 +98,8 @@ public final class CoreUpdate: Sendable {
   let target: Target
   let snapshot: SnapshotStore.Take
   let deadlines: Deadlines
+  /// `testedQuartz`, or a version a test hands in.
+  let tested: String
   /// A run or an abort per project at a time; a second one is answered at once, not queued. One
   /// set for the process, as QuartzControl's module-level `coreUpdatesRunning`: a page that is left
   /// and opened again makes a new instance while the first run goes on.
@@ -95,8 +107,9 @@ public final class CoreUpdate: Sendable {
 
   public init(environment: ToolEnvironment, snapshot: @escaping SnapshotStore.Take,
               templateRepository: String = ProjectCreator.templateRepository, deadlines: Deadlines = Deadlines(),
-              target: Target = .latestRelease) {
+              target: Target = .latestRelease, tested: String = CoreUpdate.testedQuartz) {
     self.environment = environment
+    self.tested = tested
     self.snapshot = snapshot
     self.templateRepository = templateRepository
     self.target = target
@@ -186,6 +199,8 @@ public final class CoreUpdate: Sendable {
       var copy = status
       copy.release = aim.release?.version
       copy.newerMajor = aim.newerMajor
+      copy.untestedRelease = aim.untested?.version
+      copy.aboveTested = aim.projectVersion.flatMap { SemVer.isNewer($0, than: tested) ? $0 : nil }
       guard !outstanding.packages.isEmpty || outstanding.unfinished else { return copy }
       copy.state = .pending
       copy.pendingPackages = outstanding.packages
@@ -201,12 +216,15 @@ public final class CoreUpdate: Sendable {
   }
 
   /// Where an update goes: the commit ("" when it cannot be asked), the ref to fetch it by, and
-  /// with `.latestRelease` the release and a newer major version that is only named.
+  /// with `.latestRelease` the release, a newer release of the same major version that is not
+  /// checked yet, a newer major version that is only named, and the project's own version.
   struct Aim {
     var commit: String
     var ref: String
     var release: Release?
     var newerMajor: String?
+    var untested: Release?
+    var projectVersion: String?
   }
 
   func aim(_ project: String) async -> Aim {
@@ -215,19 +233,55 @@ public final class CoreUpdate: Sendable {
       return Aim(commit: await lsRemoteHead(templateRepository) ?? "", ref: "HEAD")
     case .latestRelease:
       let releases = Self.releases(await lsRemote(templateRepository, "refs/tags/v*"))
-      let major = await packageVersion(project, "HEAD").flatMap(SemVer.major)
-      guard let release = Self.newest(releases, major: major) else { return Aim(commit: "", ref: "") }
+      let projectVersion = await packageVersion(project, "HEAD")
+      let major = projectVersion.flatMap(SemVer.major)
+      let choice = Self.choose(releases, major: major, ceiling: Self.ceiling(tested: tested, major: major))
+      var untested = choice.untested
+      // Not offered once the project has it.
+      if let candidate = untested, let projectVersion, !SemVer.isNewer(candidate.version, than: projectVersion) { untested = nil }
       var newer: String?
       if let major, let newest = Self.newest(releases, major: nil), let newestMajor = SemVer.major(newest.version), newestMajor > major {
         newer = newest.version
       }
-      return Aim(commit: release.commit, ref: "refs/tags/\(release.tag)", release: release, newerMajor: newer)
+      guard let release = choice.release else {
+        return Aim(commit: "", ref: "", newerMajor: newer, untested: untested, projectVersion: projectVersion)
+      }
+      return Aim(commit: release.commit, ref: "refs/tags/\(release.tag)", release: release, newerMajor: newer,
+                 untested: untested, projectVersion: projectVersion)
     }
+  }
+
+  /// The release an update goes to (the newest of `major` up to `ceiling`), and the newest of
+  /// `major` beyond it, if there is one.
+  static func choose(_ releases: [Release], major: Int?, ceiling: String?) -> (release: Release?, untested: Release?) {
+    let newest = Self.newest(releases, major: major)
+    guard let ceiling else { return (newest, nil) }
+    let capped = Self.newest(releases.filter { !SemVer.isNewer($0.version, than: ceiling) }, major: major)
+    return (capped, newest.flatMap { $0 == capped ? nil : $0 })
+  }
+
+  /// The release a new project starts from: the newest up to `tested`, of any major version.
+  public static func newestTested(_ releases: [Release], tested: String = testedQuartz) -> Release? {
+    newest(releases.filter { !SemVer.isNewer($0.version, than: tested) }, major: nil)
   }
 
   /// The newest release in `url`, of `major` when given: the tags `vX.Y.Z` without a prerelease.
   public func latestRelease(_ url: String, major: Int? = nil) async -> Release? {
     Self.newest(Self.releases(await lsRemote(url, "refs/tags/v*")), major: major)
+  }
+
+  /// The release a new project in `url` starts from (`newestTested`).
+  public func newestTestedRelease(_ url: String) async -> Release? {
+    Self.newestTested(Self.releases(await lsRemote(url, "refs/tags/v*")), tested: tested)
+  }
+
+  /// The release a run goes to: up to the checked one, or the newest of the major version when
+  /// `beyondTested`.
+  func runRelease(_ project: String, beyondTested: Bool) async -> Release? {
+    let releases = Self.releases(await lsRemote(templateRepository, "refs/tags/v*"))
+    let major = await packageVersion(project, "HEAD").flatMap(SemVer.major)
+    let choice = Self.choose(releases, major: major, ceiling: beyondTested ? nil : Self.ceiling(tested: tested, major: major))
+    return choice.release
   }
 
   /// The releases among `ls-remote`'s tags. An annotated tag names a tag object; the commit is on
@@ -310,14 +364,16 @@ public final class CoreUpdate: Sendable {
 
   // MARK: The run
 
-  public func run(project: String) async throws -> Result {
-    try await RunningWork.during(.coreUpdate, project: project) { try await runHolding(project) }
+  /// `beyondTested`: to the newest release of the project's major version, past `testedQuartz`;
+  /// only when the user asked for it.
+  public func run(project: String, beyondTested: Bool = false) async throws -> Result {
+    try await RunningWork.during(.coreUpdate, project: project) { try await runHolding(project, beyondTested: beyondTested) }
   }
 
-  func runHolding(_ project: String) async throws -> Result {
+  func runHolding(_ project: String, beyondTested: Bool = false) async throws -> Result {
     try await whileHolding(project, busy: { Result(success: false, output: L10n.t("main.updateAlreadyRunning")) }) {
       let before = await stashEntry(project) != nil ? await stashRef(project) : nil
-      let result = try await runFrom(project)
+      let result = try await runFrom(project, beyondTested: beyondTested)
       guard before != nil else { return result }
       let note = await leftoverStashNote(project, before: before)
       if note.isEmpty { return result }
@@ -327,15 +383,14 @@ public final class CoreUpdate: Sendable {
     }
   }
 
-  func runFrom(_ project: String) async throws -> Result {
+  func runFrom(_ project: String, beyondTested: Bool = false) async throws -> Result {
     if await mergeInProgress(project) {
       return Result(success: false, output: L10n.t("main.updateMergeUnfinished"), conflicts: await conflictedFiles(project))
     }
     // The release is asked before anything is written: without it there is nothing to go to.
     var release: Release?
     if target == .latestRelease {
-      let major = await packageVersion(project, "HEAD").flatMap(SemVer.major)
-      release = await latestRelease(templateRepository, major: major)
+      release = await runRelease(project, beyondTested: beyondTested)
       if release == nil { return Result(success: false, output: L10n.t("updates.core.noRelease")) }
     }
     let snapshotId = try await snapshot(project, "coreUpdate", "")

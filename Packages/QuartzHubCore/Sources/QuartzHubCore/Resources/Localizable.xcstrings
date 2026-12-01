@@ -7023,6 +7023,25 @@
         }
       }
     },
+    "dashboard.updates.aboveTested" : {
+      "comment" : "Übersicht, Karte Updates: das Projekt ist neuer als CoreUpdate.testedQuartz",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quartz {{version}}, neuer als die geprüfte Fassung {{tested}}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quartz {{version}}, newer than the checked release {{tested}}"
+          }
+        }
+      }
+    },
     "dashboard.updates.allCurrent" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -67559,6 +67578,25 @@
         }
       }
     },
+    "updates.core.aboveTested" : {
+      "comment" : "Updates ▸ Quartz-Kern: das Projekt ist neuer als CoreUpdate.testedQuartz (vom Branch angelegt oder trotzdem aktualisiert)",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Projekt nutzt Quartz {{version}}, QuartzHub ist bis {{tested}} geprüft. Einzelne Anzeigen oder der Export können abweichen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project uses Quartz {{version}}; QuartzHub is checked up to {{tested}}. Some views or the export may differ."
+          }
+        }
+      }
+    },
     "updates.core.commits" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -67566,13 +67604,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installiert: {{current}} · Neuestes Release: {{latest}}"
+            "value" : "Installiert: {{current}} · Neuestes geprüftes Release: {{latest}}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installed: {{current}} · Latest release: {{latest}}"
+            "value" : "Installed: {{current}} · Newest checked release: {{latest}}"
           }
         }
       }
@@ -67584,32 +67622,32 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quartz-Kern aktualisieren?\n\nDabei wird das neueste Release von jackyzha0/quartz geholt und die Abhängigkeiten werden neu installiert; bei Konflikten kann Handarbeit nötig sein.\n\nVorher wird automatisch ein Snapshot angelegt."
+            "value" : "Quartz-Kern aktualisieren?\n\nDabei wird das neueste von QuartzHub geprüfte Release von jackyzha0/quartz geholt und die Abhängigkeiten werden neu installiert; bei Konflikten kann Handarbeit nötig sein.\n\nVorher wird automatisch ein Snapshot angelegt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Update Quartz’s core?\n\nThis fetches the latest release from jackyzha0/quartz and reinstalls the dependencies; conflicts may require manual work.\n\nA snapshot is taken automatically first."
+            "value" : "Update Quartz’s core?\n\nThis fetches the newest release of jackyzha0/quartz checked with QuartzHub and reinstalls the dependencies; conflicts may require manual work.\n\nA snapshot is taken automatically first."
           }
         }
       }
     },
-    "updates.core.confirmUntested" : {
-      "comment" : "Updates: erster Absatz der Rückfrage vor dem Kern-Update, wenn das Release neuer ist als CoreUpdate.testedQuartz",
+    "updates.core.confirmBeyond" : {
+      "comment" : "Updates ▸ Quartz-Kern: Rückfrage vor „Trotzdem auf … aktualisieren“ (Frage, Leerzeile, Erklärung)",
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quartz {{version}} ist noch nicht mit QuartzHub geprüft."
+            "value" : "Quartz-Kern auf {{version}} aktualisieren?\n\nQuartz {{version}} ist noch nicht mit QuartzHub geprüft; einzelne Anzeigen oder der Export können damit abweichen. Die Abhängigkeiten werden neu installiert; bei Konflikten kann Handarbeit nötig sein.\n\nVorher wird automatisch ein Snapshot angelegt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quartz {{version}} has not been checked with QuartzHub yet."
+            "value" : "Update Quartz’s core to {{version}}?\n\nQuartz {{version}} has not been checked with QuartzHub yet; some views or the export may differ with it. The dependencies are reinstalled; conflicts may require manual work.\n\nA snapshot is taken automatically first."
           }
         }
       }
@@ -67810,13 +67848,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installiert: Quartz {{current}} · Neuestes Release: {{latest}}"
+            "value" : "Installiert: Quartz {{current}} · Neuestes geprüftes Release: {{latest}}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installed: Quartz {{current}} · Latest release: {{latest}}"
+            "value" : "Installed: Quartz {{current}} · Newest checked release: {{latest}}"
           }
         }
       }
@@ -68049,6 +68087,25 @@
         }
       }
     },
+    "updates.core.runBeyond" : {
+      "comment" : "Updates ▸ Quartz-Kern: Button neben „Update durchführen“ und Bestätigungsbutton der Rückfrage; geht über CoreUpdate.testedQuartz hinaus",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotzdem auf {{version}} aktualisieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update to {{version}} anyway"
+          }
+        }
+      }
+    },
     "updates.core.runUpdate" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -68087,20 +68144,20 @@
       }
     },
     "updates.core.untested" : {
-      "comment" : "Updates, Abschnitt Quartz-Kern: Hinweis, wenn das neueste Release neuer ist als CoreUpdate.testedQuartz",
+      "comment" : "Updates, Abschnitt Quartz-Kern: ein Release derselben Hauptversion ist neuer als CoreUpdate.testedQuartz; es wird nur über den Button „Trotzdem auf … aktualisieren“ angeboten",
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quartz {{version}} ist noch nicht mit QuartzHub geprüft, zuletzt geprüft ist {{tested}}. Einzelne Anzeigen oder der Export können damit abweichen."
+            "value" : "Quartz {{version}} ist erschienen, aber noch nicht mit QuartzHub geprüft. Updates gehen bis {{tested}}, der zuletzt geprüften Fassung."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quartz {{version}} has not been checked with QuartzHub yet; the last checked release is {{tested}}. Some views or the export may differ with it."
+            "value" : "Quartz {{version}} is out but has not been checked with QuartzHub yet. Updates go up to {{tested}}, the last checked release."
           }
         }
       }
@@ -68113,13 +68170,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installiert: Quartz {{current}} ({{currentCommit}}) · Neuestes Release: Quartz {{latest}} ({{latestCommit}})"
+            "value" : "Installiert: Quartz {{current}} ({{currentCommit}}) · Neuestes geprüftes Release: Quartz {{latest}} ({{latestCommit}})"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installed: Quartz {{current}} ({{currentCommit}}) · Latest release: Quartz {{latest}} ({{latestCommit}})"
+            "value" : "Installed: Quartz {{current}} ({{currentCommit}}) · Newest checked release: Quartz {{latest}} ({{latestCommit}})"
           }
         }
       }

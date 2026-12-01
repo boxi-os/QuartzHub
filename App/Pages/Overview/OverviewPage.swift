@@ -370,6 +370,9 @@ struct OverviewPage: View {
         Note(behind > 0 ? L10n.t("dashboard.updates.pluginsBehind", ["count": String(behind)], count: behind)
              : L10n.t("dashboard.updates.pluginsCurrent", ["count": String(model.pluginUpdates?.count ?? 0)], count: model.pluginUpdates?.count ?? 0))
         if unknown > 0 { Note(L10n.t("dashboard.updates.checkFailed", ["count": String(unknown)], count: unknown)) }
+        if let above = model.core?.aboveTested {
+          Note(L10n.t("dashboard.updates.aboveTested", ["version": above, "tested": CoreUpdate.testedQuartz]))
+        }
       }
     } accessory: {
       if !model.updatesPending && count > 0 { StateBadge(text: String(count), color: .orange) }

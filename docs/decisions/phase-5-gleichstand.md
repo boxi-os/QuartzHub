@@ -3610,3 +3610,22 @@ sähe unvollständige Plugin-Listen), `before:`/`after:` an Plugin-Einträgen (e
 stoppt den Build; Umsortieren in QuartzHub kann ihn erzeugen), der neue Kopf einer Transklusion
 (`div.markdown-embed-title` statt `h1`, im ePub ohne eigene Form). Die Sprache fällt seit 5.3.1 zurück,
 statt den Build abstürzen zu lassen: nichts zu tun.
+
+## Updates bis zur geprüften Fassung (2026-12-01)
+
+Anlass: Quartz 5.4.0 bis 5.4.2 in zwei Tagen, drei Stellen in QuartzHub dadurch falsch (Analyse in
+`docs/plan-weniger-nachziehen.md`). Entscheidung des Nutzers: Kern-Updates und neue Projekte gehen nur bis
+`CoreUpdate.testedQuartz`, auch keine Patches darüber; damit endet „Hinweis statt Sperre“ vom 2026-11-28.
+
+- `CoreUpdate.choose` nimmt das neueste Release der Hauptversion bis zur Grenze; `ceiling` gilt nur in der
+  Hauptversion von `testedQuartz`, eine nie geprüfte Hauptversion hat keine. `ProjectCreator` startet bei
+  `newestTested`.
+- Der Status nennt `untestedRelease` (neuer als die Grenze und neuer als das Projekt) und `aboveTested` (das
+  Projekt selbst ist neuer). Updates zeigt beides als Hinweis und „Trotzdem auf … aktualisieren“ mit eigener Frage
+  (`run(project:beyondTested:)`); die Übersicht nennt ein Projekt über der Grenze in einer Zeile, ein ungeprüftes
+  Release dagegen nicht (es ist kein Update).
+- Gemessen: Kerntest `theUpdateStopsAtTheCheckedReleaseUnlessAskedBeyond` (Grenze 5.0.0, Upstream mit 5.1.0: Lauf
+  bleibt, Lauf mit `beyondTested` geht auf 5.1.0, danach `aboveTested`), `TestedQuartzTests` mit Gegenprobe. In der
+  App an einer Kopie von gui-test (5.3.1, Quartz' neuestes 5.4.2): „Aktuell“, Hinweis auf 5.4.2, „Update
+  durchführen“ aus, „Trotzdem auf 5.4.2 aktualisieren“ mit Frage, abgebrochen; die Zeile hieß zuerst noch
+  „Neuestes Release: 5.3.1“ und sagt jetzt „Neuestes geprüftes Release“.

@@ -150,8 +150,8 @@ import Testing
     #expect(await git("remote") == "upstream\n")
     let commits = Int(await git("rev-list", "--count", "HEAD").trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
     #expect(commits > 100, "\(commits) commits: shallow?")
-    let release = await CoreUpdate(environment: environment, snapshot: { _, _, _ in nil }).latestRelease(ProjectCreator.templateRepository)
-    #expect(await git("rev-parse", "HEAD") == "\(release?.commit ?? "?")\n", "not at the newest release")
+    let release = await CoreUpdate(environment: environment, snapshot: { _, _, _ in nil }).newestTestedRelease(ProjectCreator.templateRepository)
+    #expect(await git("rev-parse", "HEAD") == "\(release?.commit ?? "?")\n", "not at the newest checked release")
     #expect(!result.output.contains(L10n.t("main.warmupBuild")), "\(result.output.suffix(2000))")
   }
 

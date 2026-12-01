@@ -94,7 +94,8 @@ public enum ProjectCreator {
       let parts = JSText.split(JS.trim(line), "\t")
       return parts.count == 2 ? (JS.trim(parts[0]), JS.trim(parts[1])) : nil
     } : []
-    guard let release = CoreUpdate.newest(CoreUpdate.releases(refs), major: nil) else {
+    // Up to the release QuartzHub has been checked against (docs/plan-weniger-nachziehen.md, C).
+    guard let release = CoreUpdate.newestTested(CoreUpdate.releases(refs)) else {
       return Result(success: false, output: "\(cloneOutput)\n\n\(L10n.t("main.createNoRelease"))")
     }
     let (reset, resetOutput) = await run("git", ["reset", "--hard", "--quiet", release.commit], in: target, deadlines.local)

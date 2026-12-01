@@ -97,10 +97,13 @@ steht in `package.json` unter `quartz.version`, nicht oben.
 
 ### Die geprüfte Quartz-Fassung
 
-`CoreUpdate.testedQuartz` nennt das neueste Quartz-Release, an dem QuartzHub gemessen ist; für ein neueres
-sagt die Seite Updates „noch nicht mit QuartzHub geprüft“ (Entscheidung 2026-11-28: Hinweis, keine Sperre).
-Heben, wenn dieses Release an einem neueren gemessen ist: Kern-Update einer Kopie von gui-test über die Seite
-Updates, Build, `qh-check quartz-facts`, `qh-check export-book`, Rauchtest.
+`CoreUpdate.testedQuartz` nennt das neueste Quartz-Release, an dem QuartzHub gemessen ist. Kern-Updates und neue
+Projekte gehen nicht darüber hinaus, auch nicht für Patches; ein neueres Release nennt die Seite Updates und holt es
+nur mit „Trotzdem auf … aktualisieren“ (Entscheidung 2026-12-01, `docs/plan-weniger-nachziehen.md`, C; bis dahin
+Hinweis ohne Grenze). Heben, wenn dieses Release an einem neueren gemessen ist: die Release-Notes von Quartz seit
+der geprüften Fassung gegen QuartzHub lesen und das Ergebnis als Abschnitt in `decisions/phase-5-gleichstand.md`
+festhalten, dann Kern-Update einer Kopie von gui-test über die Seite Updates („Trotzdem auf …“), Build,
+`qh-check quartz-facts`, `qh-check export-book`, Rauchtest, Aufnahme der Seite Updates im Handbuch (7.1).
 
 ## 5. Die Liste der Google-Schriften ist nicht zu alt
 

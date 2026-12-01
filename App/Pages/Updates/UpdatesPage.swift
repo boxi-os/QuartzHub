@@ -87,9 +87,13 @@ struct UpdatesPage: View {
         Callout(.info, L10n.t("updates.core.newMajor", ["version": newer]))
       }
 
-      // A release QuartzHub has not been checked against: said, still offered (CoreUpdate.testedQuartz).
-      if let untested = CoreUpdate.untested(model.core?.release) {
+      // Updates go up to the checked release (docs/plan-weniger-nachziehen.md, C); a newer one is
+      // named and taken only with the button below.
+      if let untested = model.core?.untestedRelease {
         Callout(.info, L10n.t("updates.core.untested", ["version": untested, "tested": CoreUpdate.testedQuartz]))
+      }
+      if let above = model.core?.aboveTested {
+        Callout(.info, L10n.t("updates.core.aboveTested", ["version": above, "tested": CoreUpdate.testedQuartz]))
       }
 
       // Read from git rather than from the last result: a half-finished merge is there after the
@@ -128,6 +132,13 @@ struct UpdatesPage: View {
         Button(L10n.t("updates.core.runUpdate")) { Task { await model.runCore(window: unsaved?.window) } }
           .disabled(model.coreBusy || model.core?.state == .upToDate)
           .accessibilityIdentifier("updates.runCore")
+        if let untested = model.core?.untestedRelease {
+          Button(L10n.t("updates.core.runBeyond", ["version": untested])) {
+            Task { await model.runCore(window: unsaved?.window, beyondTested: untested) }
+          }
+          .disabled(model.coreBusy)
+          .accessibilityIdentifier("updates.runBeyond")
+        }
         if model.coreBusy {
           ProgressView().controlSize(.small)
           Note(L10n.t("updates.core.running"))

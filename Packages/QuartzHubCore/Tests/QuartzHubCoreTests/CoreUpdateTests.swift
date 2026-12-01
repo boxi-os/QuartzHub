@@ -299,6 +299,34 @@ import Testing
     #expect(after.release == "5.1.0")
   }
 
+  /// Checked against 5.0.0: the update stays there, 5.1.0 is named and taken only on request; after
+  /// that the project is above the checked release (docs/plan-weniger-nachziehen.md, C).
+  @Test func theUpdateStopsAtTheCheckedReleaseUnlessAskedBeyond() async throws {
+    let harness = try Harness()
+    let commits = try await releaseUpstream(harness)
+    let service = CoreUpdate(environment: harness.environment, snapshot: { _, _, _ in "snap" }, templateRepository: harness.path("up"),
+                             tested: "5.0.0")
+    let project = try await project(harness, at: commits["c50"]!, "p")
+
+    let before = await service.status(project: project)
+    #expect(before.state == .upToDate, "at the checked release")
+    #expect(before.release == "5.0.0")
+    #expect(before.untestedRelease == "5.1.0")
+    #expect(before.aboveTested == nil)
+
+    let plain = try await service.run(project: project)
+    #expect(plain.success, "\(plain.output)")
+    #expect(JS.trim(await harness.git(["rev-parse", "HEAD"], project).stdout) == commits["c50"], "not past the checked release")
+
+    let beyond = try await service.run(project: project, beyondTested: true)
+    #expect(beyond.success, "\(beyond.output)")
+    #expect(JS.trim(await harness.git(["rev-parse", "HEAD"], project).stdout) == commits["c51"])
+    let after = await service.status(project: project)
+    #expect(after.state == .upToDate)
+    #expect(after.untestedRelease == nil, "the project has it")
+    #expect(after.aboveTested == "5.1.0")
+  }
+
   @Test func aProjectNewerThanTheReleaseIsNotTakenBack() async throws {
     let harness = try Harness()
     let commits = try await releaseUpstream(harness)
