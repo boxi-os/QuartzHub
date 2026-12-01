@@ -20,6 +20,17 @@ struct ProjectPathsTests {
   var a: String { "\(scratch.path)/Original" }
   var b: String { "\(scratch.path)/Kopie" }
 
+  /// QuartzControl kept the lockfile's plugin order; QuartzHub writes it as Quartz's `writeLockfile`
+  /// does, sorted by key (decisions/quartz-fragen.md, A2). The golden's lockfile, sorted the same way.
+  static func lockSortedAsQuartz(_ expected: JSONValue) -> JSONValue {
+    guard case .object(var record) = expected, case .string(let text)? = record["lock"],
+          case .object(var lock)? = try? JSJSON.parse(Data(text.utf8)), case .object(let plugins)? = lock["plugins"] else { return expected }
+    let keys = plugins.keys.sorted { $0.utf16.lexicographicallyPrecedes($1.utf16) }
+    lock["plugins"] = .object(JSONObject(keys.map { ($0, plugins[$0]!) }))
+    record["lock"] = .string(JSJSON.stringify(.object(lock)) + "\n")
+    return .object(record)
+  }
+
   @Test func thereAreCases() {
     #expect(Self.cases.count >= 5, "scripts/paths-golden.mjs")
   }
@@ -28,7 +39,7 @@ struct ProjectPathsTests {
   func sameAsQuartzControl(_ name: String) async throws {
     let dir = Self.fixtures.appendingPathComponent(name)
     let tree = try JSJSON.parse(Data(contentsOf: dir.appendingPathComponent("tree.json")))
-    let expected = try JSJSON.parse(Data(contentsOf: dir.appendingPathComponent("expected.json")))
+    let expected = Self.lockSortedAsQuartz(try JSJSON.parse(Data(contentsOf: dir.appendingPathComponent("expected.json"))))
     try Self.layOut(tree, at: a)
     try Posix.mkdirs(b)
     try TreeCopy.copy(from: a, to: b, verbatimSymlinks: true)
@@ -89,6 +100,17 @@ struct ProjectPathsTests {
     let text = String(decoding: try Posix.read("\(b)/quartz.config.yaml"), as: UTF8.self)
     #expect(Array(text.utf8).firstRange(of: Array("source: \(decomposed)/p\n".utf8)) != nil, "\(text)")
     #expect(Array(text.utf8).firstRange(of: Array("source: \(decomposed)\n".utf8)) != nil, "\(text)")
+  }
+
+  /// A rewritten lockfile comes out in Quartz's form: plugins sorted by key, two spaces, newline.
+  /// `expected` is what Quartz 5.4.2's own `writeLockfile` wrote for the same entries (2026-12-01).
+  @Test func theLockfileIsWrittenAsQuartzWritesIt() throws {
+    let unsorted = #"{"version":"1.0.0","plugins":{"zeta":{"source":"X/z"},"ä":{"source":"X/ae"},"Alpha":{"source":"X/a"},"@x/b":{"source":"@x/b"},"b":{"source":"X/b"}}}"#
+    try Posix.mkdirs(a)
+    try JSONStore.writeAtomic(Data(unsorted.utf8), to: "\(a)/quartz.lock.json")
+    try ProjectPaths.rewriteLockfile(project: a) { $0 == "X/z" ? "X/z" : nil }
+    let expected = "{\n  \"version\": \"1.0.0\",\n  \"plugins\": {\n    \"@x/b\": {\n      \"source\": \"@x/b\"\n    },\n    \"Alpha\": {\n      \"source\": \"X/a\"\n    },\n    \"b\": {\n      \"source\": \"X/b\"\n    },\n    \"zeta\": {\n      \"source\": \"X/z\"\n    },\n    \"ä\": {\n      \"source\": \"X/ae\"\n    }\n  }\n}\n"
+    #expect(Array(try Posix.read("\(a)/quartz.lock.json")) == Array(expected.utf8))
   }
 
   @Test func anUnreadableConfigStopsBeforeTheLockfile() async throws {

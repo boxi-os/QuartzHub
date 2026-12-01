@@ -85,9 +85,11 @@ public enum ProjectPaths {
     }
     // `Object.values` of whatever `plugins` is: an object's values or a list's items.
     switch lock["plugins"] {
-    case .object(var entries)?:
-      for key in entries.keys { entries[key] = fix(entries[key]!) }
-      lock["plugins"] = .object(entries)
+    case .object(let entries)?:
+      // Sorted by key as `writeLockfile` does (`Object.keys(…).sort()`, UTF-16 code units; Quartz 5.3.1
+      // and 5.4.2): a lockfile written by hand in another order would otherwise change again on Quartz's next write.
+      let keys = entries.keys.sorted { $0.utf16.lexicographicallyPrecedes($1.utf16) }
+      lock["plugins"] = .object(JSONObject(keys.map { ($0, fix(entries[$0]!)) }))
     case .array(let entries)?:
       lock["plugins"] = .array(entries.map(fix))
     default:

@@ -274,3 +274,15 @@ gilt QuartzHubs Tabelle, die dort mit `theme.ts` übereinstimmt.
 Gemessen an der gui-test-Kopie (5.4.2) mit Titelschrift Lora: vorher `Lora:wght@400;600`, jetzt `Lora:wght@400;700`; ohne
 eigene Titelschrift (gui-test selbst) bleibt die Anfrage gleich. Ein Projekt mit Titelschrift holt beim nächsten Build
 einmal neu (die Anfrage im verwalteten Block ändert sich). Kerntest mit Stellvertreter `fontRolesComeFromQuartzsGoogleAddress`.
+
+## A2: Form von `quartz.lock.json` (2026-12-01)
+
+Beim Duplizieren und Verschieben schreibt QuartzHub `source` und `resolved` im Lockfile um (`ProjectPaths.rewriteLockfile`).
+Quartz' `writeLockfile` sortiert die Plugins nach Schlüssel (5.3.1 und 5.4.2, `Object.keys(…).sort()`); QuartzHub behielt die
+Reihenfolge der Datei wie QuartzControl. Seitdem sortiert QuartzHub ebenso (UTF-16-Einheiten wie JS). Der Pfad stimmt schon:
+`getLockfilePath` legt das Lockfile neben die Config, und QuartzHubs Kindprozesse erben kein `QUARTZ_CONFIG_PATH`.
+
+Gemessen: Quartz 5.4.2s eigenes `writeLockfile` schrieb eine unsortierte Datei (`zeta`, `ä`, `Alpha`, `@x/b`, `b`) als
+`@x/b`, `Alpha`, `b`, `zeta`, `ä`; diese Bytes sind die Erwartung im Kerntest `theLockfileIsWrittenAsQuartzWritesIt`.
+Gewollte Abweichung von QuartzControl: der Golden-Fall `duplicate` sortiert das Erwartete vor dem Vergleich. Gegenprobe
+ohne Sortierung: beide Tests rot.
