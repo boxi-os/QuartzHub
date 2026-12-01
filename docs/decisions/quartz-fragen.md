@@ -226,3 +226,17 @@ Gemessen am 5.4.2-Klon: `recent-notes` ohne Block eingeschaltet, `npx quartz bui
 aktiv (angesehen in Dunkel). Kerntest `LayoutDefaultsTests` mit Gegenprobe (ohne Übernahme kennt die Bühne nur den Eintrag
 mit Block). Offen: Ein Block ohne `priority` nimmt bei Quartz die des Manifests, bei QuartzHub zählt er wie in QuartzControl
 als „gleich“; QuartzHub und `plugin add` schreiben immer eine.
+
+## A2: Ausschluss je Seitentyp über den kurzen Namen (2026-12-01)
+
+Quartz schließt eine Komponente unter `layout.byPageType.<typ>.exclude` seit 2026-11-07 auch über den Teil nach dem Scope
+aus (`layoutNameAliases`: `reader-mode` für `@quartz-community/reader-mode`), und seine eigene Standard-Config schreibt es
+so (`folder` und `tag` ohne `reader-mode`). QuartzHub, wie QuartzControl, kannte nur den ganzen Namen: Die Layout-Seite
+zeigte `reader-mode` dort als sichtbar, und `deadExcludes` hielt den kurzen Namen für tot und strich ihn beim nächsten
+Schreiben des Seitentyps, womit die Website den Knopf dort wieder gezeigt hätte. Jetzt `PageTypeOverride.aliases` wie
+Quartz: ausgeschlossen über jede Schreibweise, nicht tot, beim Wieder-Einblenden fallen alle Schreibweisen.
+
+Gemessen am 5.4.2-Klon mit Quartz' Standard-Config: Die Übersicht zeigt `reader-mode` auf Ordner- und Tag-Seiten
+ausgeblendet; der Build (`-d docs`) hat `.readermode` auf `index.html`, nicht auf `features/index.html` und `tags/index.html`.
+Die Goldens aus QuartzControl (`layout-board-golden.mjs`) weichen für die Seitentypen mit kurzem Ausschluss gewollt ab;
+`LayoutBoardTests` lässt genau diese (1 bis 4) aus und prüft Quartz' Regel in `excludesByAlias`.

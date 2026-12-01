@@ -49,12 +49,23 @@ public enum PageTypeOverride {
     PluginRepository.quartzName(plugin.source)
   }
 
-  /// `isExcluded`, by Quartz's name: an entry in the display spelling excludes nothing.
+  /// Quartz's `layoutNameAliases` (plugins/loader/config-loader.ts, since 2026-11-07): an npm
+  /// plugin with a scope is excluded by its whole name and by the part after the scope
+  /// (`reader-mode` for `@quartz-community/reader-mode`, as Quartz's own default config writes it).
+  /// QuartzControl knew the whole name only.
+  static func aliases(_ name: String) -> [String] {
+    if name.hasPrefix("@"), let slash = name.firstIndex(of: "/"), slash > name.startIndex {
+      return [name, String(name[name.index(after: slash)...])]
+    }
+    return [name]
+  }
+
+  /// `isExcluded`, by Quartz's name or its alias: another spelling excludes nothing.
   public static func isExcluded(_ override: JSONObject, _ plugin: PluginEntry) -> Bool {
     guard let name = quartzName(plugin) else { return false }
     switch override["exclude"] {
-    case .array(let items)?: return items.contains(.string(name))
-    case .string(let text)?: return name.isEmpty || text.contains(name)
+    case .array(let items)?: return aliases(name).contains { items.contains(.string($0)) }
+    case .string(let text)?: return name.isEmpty || aliases(name).contains { text.contains($0) }
     default: return false
     }
   }
@@ -70,7 +81,7 @@ public enum PageTypeOverride {
   public static func deadExcludes(_ config: QuartzConfig, _ override: JSONObject) -> [String] {
     var dead: [String] = []
     for case .string(let name) in override["exclude"]?.arrayValue ?? [] where !dead.contains(name) {
-      if config.plugins.contains(where: { $0.name == name && quartzName($0) != name }) { dead.append(name) }
+      if config.plugins.contains(where: { $0.name == name && !aliases(quartzName($0) ?? "").contains(name) }) { dead.append(name) }
     }
     return dead
   }
@@ -105,9 +116,10 @@ public enum PageTypeOverride {
     var exclude: [JSONValue] = []
     for item in of(config, pageType)["exclude"]?.arrayValue ?? [] where !exclude.contains(item) { exclude.append(item) }
     if excluded {
-      if !exclude.contains(.string(name)) { exclude.append(.string(name)) }
+      if !aliases(name).contains(where: { exclude.contains(.string($0)) }) { exclude.append(.string(name)) }
     } else {
-      exclude.removeAll { $0 == .string(name) }
+      // Every spelling Quartz excludes by, or the component stays hidden.
+      exclude.removeAll { item in aliases(name).contains { item == .string($0) } }
     }
     return with(config, pageType, [("exclude", .array(exclude))])
   }

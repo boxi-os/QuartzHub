@@ -134,8 +134,20 @@ import Testing
     #expect(count == 96)
   }
 
+  /// Whether `byPageType.<type>.exclude` names a scoped npm plugin by the part after its scope:
+  /// Quartz excludes by that too since 2026-11-07 (`layoutNameAliases`), QuartzControl did not, so
+  /// its goldens differ there on purpose (`excludesByAlias` checks Quartz's rule).
+  static func excludesByAlias(_ config: QuartzConfig, _ type: String) -> Bool {
+    let names = PageTypeOverride.of(config, type)["exclude"]?.arrayValue?.compactMap(\.stringValue) ?? []
+    return config.plugins.contains { plugin in
+      guard let full = PageTypeOverride.quartzName(plugin) else { return false }
+      return PageTypeOverride.aliases(full).dropFirst().contains { names.contains($0) }
+    }
+  }
+
   @Test func pageTypeOverridesAsQuartzControl() throws {
     var cases = 0
+    var byAlias = 0
     for board in try Self.boards() {
       let config = board.config
       let plugins = config.plugins
@@ -143,6 +155,7 @@ import Testing
       let pluginFrames = (Self.golden?["pluginFrames"]?.objectValue).map { o in Dictionary(uniqueKeysWithValues: o.keys.map { ($0, o[$0]!.stringValue!) }) } ?? [:]
       for item in board.raw["typeCases"]?.arrayValue ?? [] {
         let type = item["pageType"]!.stringValue!
+        if Self.excludesByAlias(config, type) { byAlias += 1; continue }
         let override = PageTypeOverride.of(config, type)
         #expect(JSONValue.object(override) == item["override"], "\(board.name) \(type)")
         let stored = GridFrameCss.member(config.layout?["byPageType"], type)
@@ -171,7 +184,32 @@ import Testing
         #expect(resolved.name == item["resolved"]?["name"]?.stringValue && resolved.from.rawValue == item["resolved"]?["from"]?.stringValue, "\(board.name) \(type)")
       }
     }
-    #expect(cases > 300)
+    #expect(cases > 250)
+    #expect((1...4).contains(byAlias), "only the page types that exclude by a short name are left to Quartz's rule")
+  }
+
+  /// Quartz's own default config excludes `reader-mode` on folder and tag pages by its short name.
+  @Test func excludesByAlias() {
+    var config = QuartzConfig(plugins: [
+      PluginEntry(object: JSONObject([("name", .string("reader-mode")), ("source", .string("@quartz-community/reader-mode")), ("enabled", .bool(true)),
+                                      ("layout", .object(JSONObject([("position", .string("left")), ("priority", .number(35))])))])),
+      PluginEntry(object: JSONObject([("name", .string("quartz-forms")), ("source", .string("github:boxi-os/quartz-forms")), ("enabled", .bool(true))])),
+    ])
+    config.layout = JSONObject([("byPageType", .object(JSONObject([("folder", .object(JSONObject([("exclude", .array([.string("reader-mode")]))])))])))])
+    let override = PageTypeOverride.of(config, "folder")
+    #expect(PageTypeOverride.isExcluded(override, config.plugins[0]))
+    #expect(PageTypeOverride.deadExcludes(config, override).isEmpty, "a working exclude, not a dead one")
+    // Writing the page type for another reason keeps it.
+    let cleared = PageTypeOverride.withCleared(config, "folder", "right", true)
+    #expect(PageTypeOverride.of(cleared, "folder")["exclude"] == .array([.string("reader-mode")]))
+    // Showing it again takes every spelling out, or Quartz would still hide it.
+    let shown = PageTypeOverride.withExcluded(config, "folder", config.plugins[0], false)
+    #expect(!PageTypeOverride.isExcluded(PageTypeOverride.of(shown, "folder"), shown.plugins[0]))
+    // Hiding it again does not add a second spelling.
+    #expect(PageTypeOverride.of(PageTypeOverride.withExcluded(config, "folder", config.plugins[0], true), "folder")["exclude"]
+            == .array([.string("reader-mode")]))
+    // A git plugin has one name.
+    #expect(PageTypeOverride.aliases("quartz-forms") == ["quartz-forms"])
   }
 
   @Test func overviewCellsAsQuartzControl() throws {
@@ -188,7 +226,7 @@ import Testing
                                                      frames: board.frames, pluginFrames: Set(pluginFrames.values)) }
       for row in board.raw["cells"]?.arrayValue ?? [] {
         let i = Int(row["index"]!.numberValue!)
-        for (k, type) in types.enumerated() {
+        for (k, type) in types.enumerated() where !Self.excludesByAlias(board.config, type) {
           let cell = LayoutStage.cell(board.config, i, pageType: type, shape: typeShapes[k])
           let want = Self.at(row["states"], k)
           #expect(Self.json(cell) == want, "\(board.name) \(i) \(type)")
