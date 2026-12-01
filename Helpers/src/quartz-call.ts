@@ -23,6 +23,7 @@
 //                                                    util/permalinks.ts collectPermalinks, slugForFile (where there)
 //   fontRoles    {}                                → roles: { title|header|body|code|interface|heading: { weights, italic } }
 //                                                    builtins/fonts.ts resolveFontSpecs, googleFontHref (5.2.1)
+//   yamlHeader   {}                                → header: "…" ("" for none)     cli/plugin-data.js stringifyConfigYaml
 //   sources      { sources: [source, …] }          → read: [{ name, npm, local } | { error }, …]
 //                                                    plugin-data.js extractPluginName, parseGitSource (5.1)
 import { existsSync, readFileSync } from 'node:fs'
@@ -75,6 +76,16 @@ async function pluginDirs(project: string, input: { sources?: unknown }): Promis
   const resolve = data.resolvePluginDir as (source: unknown) => string | null
   const sources = Array.isArray(input.sources) ? input.sources : []
   return { state: 'answered', dirs: sources.map((s) => { try { return resolve(s) ?? null } catch { return null } }) }
+}
+
+/** What Quartz's CLI puts before a config that lacks it: its writer, given a one-line file. */
+async function yamlHeader(project: string): Promise<Answer> {
+  const data = await cliModule(project, 'plugin-data.js')
+  if (typeof data?.stringifyConfigYaml !== 'function') return missing
+  const body = 'qh: 1\n'
+  const out = (data.stringifyConfigYaml as (d: unknown, raw: string) => string)({ qh: 1 }, body)
+  if (!out.endsWith(body)) return { state: 'failed', error: `unexpected writer output: ${JSON.stringify(out.slice(0, 200))}` }
+  return { state: 'answered', header: out.slice(0, out.length - body.length) }
 }
 
 async function lockEntries(project: string): Promise<Answer> {
@@ -204,6 +215,7 @@ runHelper(async (request) => {
         case 'sources': answers[question] = await sources(project, input ?? {}); break
         case 'slugs': answers[question] = await slugs(project, input ?? {}); break
         case 'fontRoles': answers[question] = await fontRoles(project); break
+        case 'yamlHeader': answers[question] = await yamlHeader(project); break
         default: answers[question] = failed(`unknown question ${question}`)
       }
     } catch (error) {

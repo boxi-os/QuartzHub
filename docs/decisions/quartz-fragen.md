@@ -286,3 +286,12 @@ Gemessen: Quartz 5.4.2s eigenes `writeLockfile` schrieb eine unsortierte Datei (
 `@x/b`, `Alpha`, `b`, `zeta`, `ä`; diese Bytes sind die Erwartung im Kerntest `theLockfileIsWrittenAsQuartzWritesIt`.
 Gewollte Abweichung von QuartzControl: der Golden-Fall `duplicate` sortiert das Erwartete vor dem Vergleich. Gegenprobe
 ohne Sortierung: beide Tests rot.
+
+## A2: Schema-Kopf der Config (2026-12-01)
+
+Quartz' `stringifyConfigYaml` setzt `# yaml-language-server: $schema=…` vor eine Config, der die Zeile fehlt; QuartzHub ließ
+sie weg, und jeder Wechsel zwischen QuartzHub und einem CLI-Befehl zeigte eine Änderung. `quartz-call` (Frage `yamlHeader`)
+lässt Quartz' Writer eine einzeilige Datei schreiben und nimmt, was davor steht (zwischengespeichert, solange
+`plugin-data.js` gleich bleibt); `yaml-edit` setzt diese Zeile unter Quartz' Bedingung davor. Ohne Antwort wie bisher.
+Gemessen am 5.4.2-Klon: Config ohne Kopf → nach einem Speichern genau eine Kopfzeile, Datei byte-gleich mit dem Original;
+ein zweites Speichern fügt keine zweite hinzu.

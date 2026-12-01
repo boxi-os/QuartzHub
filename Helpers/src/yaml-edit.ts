@@ -4,7 +4,7 @@
 //   { "op": "read", "text": "…" }
 //       → { errors: [{ message, line, col }] } when it does not parse, else
 //         { errors: [], kind: "empty" | "mapping" | "other", value }
-//   { "op": "write", "text": "…", "configuration": {…}, "theme": {…}, "plugins": [{…}], "layout"?: {…} }
+//   { "op": "write", "text": "…", "configuration": {…}, "theme": {…}, "plugins": [{…}], "layout"?: {…}, "header"?: "…" }
 //       → { text } — or { errors } / { notAMapping: true } when the file on disk cannot take it
 //
 // `write` is writeConfigNow from QuartzControl's configService.ts (same library, lineWidth 120), so
@@ -158,7 +158,12 @@ function write(r: Record<string, unknown>, text: string): Record<string, unknown
   // The Quartz CLI writes this file with lineWidth 120 (writeDataToFile in
   // quartz/cli/plugin-data.js); with yaml's default of 80 every switch between the app and a CLI
   // plugin action folded the same long strings the other way.
-  const serialized = doc.toString({ lineWidth: 120 })
+  let serialized = doc.toString({ lineWidth: 120 })
+  // The header the project's Quartz puts before a config without one (`stringifyConfigYaml`, asked by
+  // QuartzHub through quartz-call), on the same condition: otherwise the next CLI write adds it.
+  if (typeof r.header === 'string' && r.header !== '' && !serialized.includes('yaml-language-server:')) {
+    serialized = r.header + serialized
+  }
   // configService's atomicWrite checks the result before it touches the file. Nothing here is
   // meant to produce invalid YAML, so this is a broken helper, not an input.
   const check = parseDocument(serialized)

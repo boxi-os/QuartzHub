@@ -139,6 +139,11 @@ public enum ConfigFile {
                               ("configuration", .object(config.configuration)), ("theme", .object(config.theme)),
                               ("plugins", .array(plugins))])
     if let layout = config.layout { request["layout"] = .object(layout) }
+    // Quartz's CLI puts its schema line before a config without one; QuartzHub does the same, with
+    // the line the project's Quartz writes (decisions/quartz-fragen.md, A2).
+    if case .answered(let header) = await QuartzCall.yamlHeader(project: project, runtime: runtime), !header.isEmpty {
+      request["header"] = .string(header)
+    }
 
     let answer = try await Helper.call("yaml-edit", request, runtime: runtime)
     if let reason = firstError(answer) { throw Failure.notParseable(reason: reason) }

@@ -120,6 +120,19 @@ public enum QuartzCall {
     }
   }
 
+  /// What the project's Quartz CLI writes before a config that has no `yaml-language-server` line
+  /// (`stringifyConfigYaml`, Quartz 5.1+); "" for nothing. Kept per project while `plugin-data.js` stays.
+  public static func yamlHeader(project: String, runtime: RuntimeLocation = .current) async -> Reply<String> {
+    let stamp = PluginSchemaReader.stamp(NodePath.join(project, "quartz/cli/plugin-data.js"))
+    if let cached = headerCache.withLock({ $0[project] }), cached.stamp == stamp { return cached.reply }
+    let result = await ask(project: project, [("yamlHeader", JSONObject())], runtime: runtime)
+    let answer: Reply<String> = reply(result, "yamlHeader") { $0["header"]?.stringValue }
+    if case .failed = answer {} else { headerCache.withLock { $0[project] = (stamp, answer) } }
+    return answer
+  }
+
+  private static let headerCache = Mutex<[String: (stamp: String, reply: Reply<String>)]>([:])
+
   public struct SourceReading: Sendable, Equatable {
     public var name: String
     public var npm: Bool
