@@ -26,6 +26,9 @@ public enum PluginUpdates {
     /// nil with `unknown`: ls-remote did not answer.
     public var latestCommit: String?
     public var state: State
+    /// An npm plugin Quartz 5.4+ pins by version (`isNpmLockEntry`): `installedCommit` and
+    /// `latestCommit` are versions then, the pinned one and the one npm's `latest` tag names.
+    public var npm: Bool = false
   }
 
   static let maxParallelChecks = 4
@@ -34,6 +37,17 @@ public enum PluginUpdates {
     guard let data = try? Posix.read("\(project)/quartz.lock.json"),
           let lockfile = try? JSJSON.parse(Data(String(decoding: data, as: UTF8.self).utf8)) else { return [] }
     let entries = jsEntries(lockfile["plugins"])
+    // Quartz 5.4 pins npm plugins by version, without a commit: which entries those are is Quartz's
+    // answer, and so is the newest version (`npm view`, as `plugin install --latest` asks). One call
+    // each for all of them; an older Quartz has no such entries.
+    var npmLatest: [String: String?] = [:]
+    if case .answered(let lock) = await QuartzCall.lockEntries(project: project, runtime: core.environment.runtime) {
+      let names = entries.map(\.0).filter { lock.kinds[$0] == "npm" }
+      if !names.isEmpty {
+        let versions = await QuartzCall.npmLatest(project: project, names: names, environment: core.environment).value
+        for (index, name) in names.enumerated() { npmLatest[name] = versions?[index] ?? .some(nil) }
+      }
+    }
     var results = [Status?](repeating: nil, count: entries.count)
     await withTaskGroup(of: (Int, Status).self) { group in
       var next = 0
@@ -41,7 +55,12 @@ public enum PluginUpdates {
         guard next < entries.count else { return }
         let index = next
         next += 1
-        group.addTask { (index, await check(entries[index].0, entries[index].1, core)) }
+        let (name, entry) = entries[index]
+        if let latest = npmLatest[name] {
+          group.addTask { (index, npmStatus(name, entry, latest: latest)) }
+        } else {
+          group.addTask { (index, await check(name, entry, core)) }
+        }
       }
       for _ in 0..<maxParallelChecks { add() }
       for await (index, status) in group {
@@ -62,6 +81,17 @@ public enum PluginUpdates {
       .enumerated().map { (String($0.offset), JSONValue.string($0.element)) }
     default: []
     }
+  }
+
+  /// An npm pin: its `version` against npm's `latest`; a pin newer than `latest` (a prerelease
+  /// chosen by hand) is no update. nil `latest`: npm did not answer.
+  static func npmStatus(_ name: String, _ entry: JSONValue, latest: String?) -> Status {
+    let installed = entry["version"]?.stringValue
+    guard let latest, let installed else {
+      return Status(name: name, installedCommit: installed.map(JSONValue.string), latestCommit: latest, state: .unknown, npm: true)
+    }
+    return Status(name: name, installedCommit: .string(installed), latestCommit: latest,
+                  state: SemVer.isNewer(latest, than: installed) ? .behind : .upToDate, npm: true)
   }
 
   static func check(_ name: String, _ entry: JSONValue, _ core: CoreUpdate) async -> Status {

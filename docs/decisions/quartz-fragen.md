@@ -155,3 +155,12 @@ Plugin nach `.quartz/plugins/@quartz-community/obsidian-plugin-leaflet` (nicht n
 vorher (Stand vor diesem Schritt, eigener Arbeitsbaum): Quelle „–“, 0 Optionen aus dem Plugin; nachher: Quelle
 `optionSchema`, 7 von 7. Offen für A2: `TemplatePackage` (prüft `.quartz/plugins/<name>`), `StyleFiles.references`
 (nimmt keinen Namen mit „/“), `ProjectDependencies` (sieht npm-Pins nicht).
+
+## A1: npm-Pins in Updates (2026-12-01)
+
+`PluginUpdates.status` fragt Quartz, welche Lockfile-Einträge npm-Pins sind (`isNpmLockEntry`), und für diese die
+neueste Fassung (`latestNpmVersionAsync`, `npm view` mit dem Node der Projektumgebung); verglichen wird `version`
+gegen `latest`, ein Pin über `latest` ist kein Update. Git- und lokale Einträge wie bisher. Updates zeigt bei
+npm-Pins Fassungen statt gekürzter Commits. Gemessen am 5.4.2-Klon mit dem gepinnten Leaflet-Plugin: vorher
+„unbekannt“ (`git ls-remote` auf die Paketadresse), jetzt „aktuell, 1.1.0 → 1.1.0“. Kerntest mit Gegenprobe
+(`npmPinsAreComparedByVersion`; ohne `isNpmLockEntry` im Stellvertreter rot).

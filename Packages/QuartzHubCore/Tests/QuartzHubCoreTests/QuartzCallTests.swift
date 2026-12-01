@@ -115,6 +115,32 @@ struct QuartzCallTests {
     #expect(await QuartzCall.fontOrigins(project: project, cases: [(JSONObject(), JSONObject())], runtime: HelperRuntime.runtime) == .missing)
   }
 
+  /// Updates: an npm pin (Quartz 5.4) is its version against npm's `latest`, as Quartz answers both;
+  /// a local entry stays local. Before, `git ls-remote` ran on the pin's package address.
+  @Test func npmPinsAreComparedByVersion() async throws {
+    try standInPluginData()
+    try write("quartz/cli/npm-plugins.js", """
+    export function isNpmLockEntry(e) { return !!e && e.commit === undefined && typeof e.version === "string" }
+    export async function latestNpmVersionAsync(name) { return { "@x/old": "1.3.0", "@x/new": "1.0.0" }[name] ?? null }
+    """)
+    try write("quartz.lock.json", """
+    {"version":"1.0.0","plugins":{
+      "@x/old":{"source":"@x/old","version":"1.2.0","resolved":"https://registry.npmjs.org/@x/old/-/old-1.2.0.tgz"},
+      "@x/new":{"source":"@x/new","version":"1.0.0","resolved":"https://registry.npmjs.org/@x/new/-/new-1.0.0.tgz"},
+      "@x/gone":{"source":"@x/gone","version":"2.0.0","resolved":"https://registry.npmjs.org/@x/gone/-/gone-2.0.0.tgz"},
+      "frame":{"source":"/somewhere/frame","resolved":"/somewhere/frame","commit":"local"}}}
+    """)
+    let environment = await ToolEnvironment.resolve(runtime: HelperRuntime.runtime, nodeMode: .embedded)
+    let core = CoreUpdate(environment: environment, snapshot: { _, _, _ in nil })
+    let statuses = await PluginUpdates.status(project: project, core: core)
+    #expect(statuses == [
+      .init(name: "@x/old", installedCommit: .string("1.2.0"), latestCommit: "1.3.0", state: .behind, npm: true),
+      .init(name: "@x/new", installedCommit: .string("1.0.0"), latestCommit: "1.0.0", state: .upToDate, npm: true),
+      .init(name: "@x/gone", installedCommit: .string("2.0.0"), latestCommit: nil, state: .unknown, npm: true),
+      .init(name: "frame", installedCommit: nil, latestCommit: nil, state: .local),
+    ])
+  }
+
   @Test func pluginDirectoriesAreKeptUntilPackageJsonChanges() async throws {
     try standInPluginData()
     let extra = PluginSource(.string("@someone/extra"))!

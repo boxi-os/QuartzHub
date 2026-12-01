@@ -279,7 +279,9 @@ struct UpdatesPage: View {
         if plugin.state == .local {
           WordBadge(text: L10n.t("updates.plugins.local"))
         } else {
-          Text(verbatim: "\(Self.short(plugin.installedCommit?.stringValue)) → \(Self.short(plugin.latestCommit))")
+          // An npm pin names versions, which are not cut (Quartz 5.4).
+          Text(verbatim: plugin.npm ? "\(plugin.installedCommit?.stringValue ?? "—") → \(plugin.latestCommit ?? "—")"
+                                    : "\(Self.short(plugin.installedCommit?.stringValue)) → \(Self.short(plugin.latestCommit))")
             .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
         }
       }
