@@ -208,7 +208,10 @@ struct UpdatesPage: View {
   private func commitsLine(_ core: CoreUpdate.Status) -> String {
     var line: String
     // The release's version comes with the status; package.json at its commit is the fallback.
-    if let installed = model.versions?.installed, let latest = core.release ?? model.versions?.latest {
+    if let installed = model.versions?.installed, let latest = core.release ?? model.versions?.latest, core.aboveTested != nil {
+      // Above the checked release, `currentCommit` is that release's (the project contains it): not named.
+      line = L10n.t("updates.core.versionsAbove", ["current": installed, "latest": latest, "latestCommit": Self.short(core.latestCommit)])
+    } else if let installed = model.versions?.installed, let latest = core.release ?? model.versions?.latest {
       line = L10n.t("updates.core.versions", ["current": installed, "currentCommit": Self.short(core.currentCommit),
                                               "latest": latest, "latestCommit": Self.short(core.latestCommit)])
     } else if let installed = model.versions?.installed {

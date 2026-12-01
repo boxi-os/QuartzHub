@@ -68181,6 +68181,25 @@
         }
       }
     },
+    "updates.core.versionsAbove" : {
+      "comment" : "Updates ▸ Quartz-Kern: status line when the project's Quartz is newer than the checked release; its own commit is not the checked one's, so none is named",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installiert: Quartz {{current}} · Neuestes geprüftes Release: Quartz {{latest}} ({{latestCommit}})"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed: Quartz {{current}} · Newest checked release: Quartz {{latest}} ({{latestCommit}})"
+          }
+        }
+      }
+    },
     "updates.info.heading" : {
       "comment" : "Updates, Inspektor, Quartz 5.1: section with quartz info",
       "extractionState" : "manual",
