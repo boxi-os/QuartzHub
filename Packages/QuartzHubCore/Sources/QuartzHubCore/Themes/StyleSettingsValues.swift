@@ -19,8 +19,15 @@ public enum StyleSettingsValues {
 
     public var id: String { object["id"]?.stringValue ?? "" }
     public var blockId: String { object["blockId"]?.stringValue ?? "" }
-    public var title: String { object["title"]?.stringValue ?? "" }
-    public var description: String? { object["description"]?.stringValue }
+    /// In QuartzHub's language when the theme translates it (`title.de`), as the plugin shows it.
+    public var title: String { title(in: L10n.language) }
+    public var description: String? { description(in: L10n.language) }
+    func title(in language: String) -> String { localized("titles", language) ?? object["title"]?.stringValue ?? "" }
+    func description(in language: String) -> String? { localized("descriptions", language) ?? object["description"]?.stringValue }
+
+    private func localized(_ key: String, _ language: String) -> String? {
+      object[key]?.objectValue?[language]?.stringValue
+    }
     public var kind: String { object["kind"]?.stringValue ?? "" }
     public var format: String? { object["format"]?.stringValue }
     public var level: Double? { object["level"]?.numberValue }
@@ -37,6 +44,17 @@ public enum StyleSettingsValues {
 
     var isThemedColor: Bool { kind == "variable-themed-color" }
     var isHslSplit: Bool { format == "hsl-split" }
+  }
+
+  /// A class toggle as the site shows it: its value, else the theme's default (core adds the class
+  /// for a default of true unless the value is false).
+  public static func isOn(_ field: Field, values: JSONObject) -> Bool {
+    values[optionKey(field)]?.boolValue ?? (field.defaultValue == .bool(true))
+  }
+
+  /// Switching a class toggle: back to the default is no value at all, the other state is written.
+  public static func toggled(_ field: Field, on: Bool) -> [(key: String, value: JSONValue?)] {
+    [(optionKey(field), on == (field.defaultValue == .bool(true)) ? nil : .bool(on))]
   }
 
   public static func fields(_ schema: JSONValue?) -> [Field] {

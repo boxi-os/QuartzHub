@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import QuartzHubCore
 
@@ -224,6 +225,47 @@ import Testing
     try await ThemeAuthoring.create(project: project, name: "Leer")
     #expect(Posix.kind(NodePath.join(ThemeAuthoring.folder(project: project, name: "Leer"), ThemeAuthoring.licenseFile)) == nil)
     #expect(!(try ThemeAuthoring.readCss(project: project, name: "Leer")).contains("@settings"))
+  }
+
+  /// The blocks a new theme starts with come from the config's palettes and typography.
+  @Test func blocksFromTheConfig() {
+    var config = QuartzConfig()
+    config.theme = JSONObject([
+      ("colors", .object(JSONObject([("lightMode", .object(Self.light)), ("darkMode", .object(Self.dark))]))),
+      ("typography", .object(JSONObject([("body", .string("Noto Sans"))]))),
+    ])
+    let blocks = ThemeAuthoring.blocks(from: config)
+    #expect(blocks.colors == ThemeAuthoring.colors(lightMode: Self.light, darkMode: Self.dark))
+    #expect(blocks.fonts.body["--font-text-theme"] == .string("\"Noto Sans\""))
+    #expect(ThemeAuthoring.blocks(from: QuartzConfig()).colors.isEmpty)
+  }
+
+  /// Delete takes its snapshot first, and a failing snapshot removes nothing; the license's title is
+  /// its first line.
+  @Test func deleteAfterASnapshot() async throws {
+    let scratch = try HostPathTests.Scratch(umlaut: true)
+    let project = scratch.path
+    try await ThemeAuthoring.create(project: project, name: ThemeAuthoring.basisName, start: .basis)
+    #expect(ThemeAuthoring.licenseTitle(project: project, name: ThemeAuthoring.basisName) == "MIT License")
+    try await ThemeAuthoring.create(project: project, name: "Eigenes")
+    #expect(ThemeAuthoring.licenseTitle(project: project, name: "Eigenes") == nil)
+
+    struct Refused: Error {}
+    await #expect(throws: Refused.self) {
+      try await ThemeAuthoring.delete(project: project, name: "Eigenes", snapshot: { _, _, _ in throw Refused() })
+    }
+    #expect(ThemeAuthoring.names(project: project).contains("Eigenes"))
+
+    let taken = Mutex<[String]>([])
+    try await ThemeAuthoring.delete(project: project, name: "Eigenes", snapshot: { _, kind, label in
+      taken.withLock { $0.append("\(kind) \(label)") }
+      return "id"
+    })
+    #expect(taken.withLock { $0 } == ["styleChange Eigenes"])
+    #expect(ThemeAuthoring.names(project: project) == [ThemeAuthoring.basisName])
+    await #expect(throws: ThemeAuthoring.CreateError.name(.separator)) {
+      try await ThemeAuthoring.delete(project: project, name: "../x", snapshot: { _, _, _ in nil })
+    }
   }
 
   @Test func createWritesAFolderObsidianTakes() async throws {

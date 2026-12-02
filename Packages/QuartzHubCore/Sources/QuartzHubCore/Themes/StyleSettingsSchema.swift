@@ -145,6 +145,16 @@ public actor StyleSettingsSchema {
     if case .bool(let flag)? = raw[safe: "default"] { field["default"] = .bool(flag) } else if let value = asString(raw[safe: "default"]) { field["default"] = .string(value) }
     if let light = asString(raw[safe: "default-light"]) { field["defaultLight"] = .string(light) }
     if let dark = asString(raw[safe: "default-dark"]) { field["defaultDark"] = .string(dark) }
+    // The plugin's translations, `title.de`, `description.de` (QuartzHub Basis has them): kept per
+    // language for the form to pick; absent when the theme has none.
+    for part in ["title", "description"] {
+      var byLanguage = JSONObject()
+      let record = raw.objectValue ?? JSONObject()
+      for key in record.keys where key.hasPrefix(part + ".") {
+        if let text = asString(record[key]), !text.isEmpty { byLanguage[String(key.dropFirst(part.count + 1))] = .string(text) }
+      }
+      if !byLanguage.keys.isEmpty { field[part + "s"] = .object(byLanguage) }
+    }
     return .object(field)
   }
 

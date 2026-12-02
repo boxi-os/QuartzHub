@@ -99,7 +99,8 @@ struct StyleSettingRow: View {
   @ViewBuilder private var control: some View {
     switch field.kind {
     case "class-toggle":
-      Toggle(field.title, isOn: Binding(get: { values[key] == .bool(true) }, set: { onChange([(key, $0 ? .bool(true) : nil)]) }))
+      Toggle(field.title, isOn: Binding(get: { StyleSettingsValues.isOn(field, values: values) },
+                                        set: { onChange(StyleSettingsValues.toggled(field, on: $0)) }))
         .labelsHidden()
     case "class-select", "variable-select":
       // A class select stores the option's class key, and core emits it only when the port ships it.

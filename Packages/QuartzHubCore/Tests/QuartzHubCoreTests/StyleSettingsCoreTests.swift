@@ -53,6 +53,32 @@ struct StyleSettingsCoreTests {
                                                                 "variable-themed-color", "variable-number", "class-toggle"])
   }
 
+  /// The plugin's translations (`title.de`) are kept per language; a theme without any reads as before.
+  @Test func translatedTitles() throws {
+    let theme = Self.theme([Self.block(.string("qh"), [
+      Self.setting([("id", .string("wide")), ("type", .string("class-toggle")), ("title", .string("Text fills the column")),
+                    ("title.de", .string("Text füllt die Spalte")), ("description", .string("Off")), ("description.de", .string("Aus")),
+                    ("default", .bool(true))]),
+      Self.setting([("id", .string("plain")), ("type", .string("class-toggle")), ("title", .string("Plain"))]),
+    ])])
+    let fields = StyleSettingsValues.fields(StyleSettingsSchema.schema(of: theme))
+    let wide = try #require(fields.first { $0.id == "wide" })
+    #expect(wide.title(in: "de") == "Text füllt die Spalte" && wide.title(in: "en") == "Text fills the column")
+    #expect(wide.description(in: "de") == "Aus" && wide.description(in: "en") == "Off")
+    let plain = try #require(fields.first { $0.id == "plain" })
+    #expect(plain.title(in: "de") == "Plain" && plain.object["titles"] == nil)
+
+    // A toggle on by default shows on without a value; off is written, on again is no value.
+    #expect(StyleSettingsValues.isOn(wide, values: JSONObject()))
+    #expect(!StyleSettingsValues.isOn(wide, values: JSONObject([("qh@@wide", .bool(false))])))
+    #expect(StyleSettingsValues.toggled(wide, on: false).map { "\($0.key)=\($0.value.map(JSJSON.compact) ?? "nil")" } == ["qh@@wide=false"])
+    #expect(StyleSettingsValues.toggled(wide, on: true).map { $0.value == nil } == [true])
+    // Off by default: as before, on is written and off is no value.
+    #expect(!StyleSettingsValues.isOn(plain, values: JSONObject()))
+    #expect(StyleSettingsValues.toggled(plain, on: true).map { $0.value } == [.bool(true)])
+    #expect(StyleSettingsValues.toggled(plain, on: false).map { $0.value == nil } == [true])
+  }
+
   @Test func noBlockNoSchema() {
     #expect(StyleSettingsSchema.schema(of: Self.theme([])) == .null)
     #expect(StyleSettingsSchema.schema(of: Self.theme(Array(Self.blocks.suffix(3)))) == .null)

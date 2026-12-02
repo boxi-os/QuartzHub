@@ -235,6 +235,16 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
    Variablen bearbeiten das Theme; Eigenes CSS ist die Website-Schicht. Die bestehende
    Style-Settings-Oberfläche arbeitet auch am eigenen Theme. Ein Community-Theme unverändert benutzen
    bleibt im Reiter Community-Themes.
+
+   **Zuschnitt (Nutzer, 2026-12-02):** Ein Reiter „Themes“ statt „Community-Themes“: oben die eigenen Themes mit
+   „Neues Theme…“, darunter Obsidians Liste, eine Markierung für das aktive (die Website lädt genau eins). Basis schreibt
+   weiter in die Config, und beim Speichern folgen die Blöcke `colors` und `fonts` des aktiven eigenen Themes; ob die
+   Quelle später wechselt, entscheidet 6. In vier Schritten, je ein Commit: a) Reiter (auflisten, anlegen aus QuartzHub
+   Basis oder leer, verwenden, Style Settings, löschen), b) Basis folgt ins Theme, c) Variablen in Obsidians Namen ins Theme
+   (Website-Variablen bleiben in `_quartzcontrol.scss`), d) Kopie eines Community-Themes mit GitHubs Lizenzangabe.
+
+   **a fertig am 2026-12-02** (decisions/eigenes-theme.md, B4a), dazu zwei Fehler der Style-Settings-Form (Übersetzungen,
+   Schalter mit Standard „an“).
 5. **Export:** als Obsidian-Theme (Ordner oder ZIP; wahlweise direkt in eine Vault), mit Liste dessen, was
    nur auf der Website gilt, und dem Lizenzhinweis einer Kopie.
 6. **Übergang:** bestehende Projekte (gui-test, Example, QuartzHub-Web) auf Wunsch umstellen, mit

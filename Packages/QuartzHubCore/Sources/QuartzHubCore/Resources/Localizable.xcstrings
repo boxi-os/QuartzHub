@@ -2843,13 +2843,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Community-Theme wurde beim Build übersprungen, die Website hat deshalb kein Theme: {{reason}}"
+            "value" : "Das Theme wurde beim Build übersprungen, die Website hat deshalb keins: {{reason}}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The community theme was skipped in the build, so the site has no theme: {{reason}}"
+            "value" : "The theme was skipped in the build, so the site has none: {{reason}}"
           }
         }
       }
@@ -2862,13 +2862,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu den Community-Themes"
+            "value" : "Zu den Themes"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go to Community themes"
+            "value" : "Go to Themes"
           }
         }
       }
@@ -47744,13 +47744,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alles zum Aussehen der Site: Basisfarben und Schriften, Community-Themes, CSS-Variablen und eigenes CSS (in der Reihenfolge, in der sie sich gegenseitig überschreiben)."
+            "value" : "Alles zum Aussehen der Site: Basisfarben und Schriften, Themes, CSS-Variablen und eigenes CSS (in der Reihenfolge, in der sie sich gegenseitig überschreiben)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything about the look of the site: base colors and fonts, community themes, CSS variables and your own CSS (in the order they override each other)."
+            "value" : "Everything about the look of the site: base colors and fonts, themes, CSS variables and your own CSS (in the order they override each other)."
           }
         }
       }
@@ -57638,13 +57638,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reihenfolge: Basis → Community-Theme → Stylesheets aus custom/ und imported/ → Variablen → eigenes CSS in custom.scss. Das Theme „{{themeId}}“ ist aktiv und überschreibt die Basisfarben."
+            "value" : "Reihenfolge: Basis → Theme → Stylesheets aus custom/ und imported/ → Variablen → eigenes CSS in custom.scss. Das Theme „{{themeId}}“ ist aktiv und überschreibt die Basisfarben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Order: basics → community theme → stylesheets in custom/ and imported/ → variables → your CSS in custom.scss. The theme “{{themeId}}” is active and overrides the base colors."
+            "value" : "Order: basics → theme → stylesheets in custom/ and imported/ → variables → your CSS in custom.scss. The theme “{{themeId}}” is active and overrides the base colors."
           }
         }
       }
@@ -57656,13 +57656,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reihenfolge: Basis → Community-Theme → Stylesheets aus custom/ und imported/ → Variablen → eigenes CSS in custom.scss. Kein Community-Theme aktiv: Es gelten deine Basis-Farben und -Schriften."
+            "value" : "Reihenfolge: Basis → Theme → Stylesheets aus custom/ und imported/ → Variablen → eigenes CSS in custom.scss. Kein Theme aktiv: Es gelten deine Basis-Farben und -Schriften."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Order: basics → community theme → stylesheets in custom/ and imported/ → variables → your CSS in custom.scss. No community theme active: your base colors and fonts apply."
+            "value" : "Order: basics → theme → stylesheets in custom/ and imported/ → variables → your CSS in custom.scss. No theme active: your base colors and fonts apply."
           }
         }
       }
@@ -58637,13 +58637,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Community-Themes"
+            "value" : "Themes"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Community themes"
+            "value" : "Themes"
           }
         }
       }
@@ -59423,13 +59423,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es ist kein Community-Theme eingeschaltet."
+            "value" : "Es ist kein Theme eingeschaltet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No community theme is enabled."
+            "value" : "No theme is enabled."
           }
         }
       }
@@ -59531,13 +59531,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Community-Theme"
+            "value" : "Theme"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Community theme"
+            "value" : "Theme"
           }
         }
       }
@@ -65340,13 +65340,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu den Community-Themes"
+            "value" : "Zu den Themes"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go to community themes"
+            "value" : "Go to Themes"
           }
         }
       }
@@ -66255,13 +66255,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es gelten die Farben und Schriften aus Stile ▸ Basis. Die Einstellungen dieses Community-Themes bleiben erhalten und lassen sich jederzeit wieder aktivieren."
+            "value" : "Es gelten die Farben und Schriften aus Stile ▸ Basis. Die Einstellungen dieses Themes bleiben erhalten und lassen sich jederzeit wieder aktivieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The colors and fonts from Styles ▸ Basics apply. This community theme’s settings are kept and can be turned back on any time."
+            "value" : "The colors and fonts from Styles ▸ Basics apply. This theme’s settings are kept and can be turned back on any time."
           }
         }
       }
@@ -66400,13 +66400,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Community-Themes deaktiviert"
+            "value" : "Theme ausgeschaltet"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Community themes disabled"
+            "value" : "Theme turned off"
           }
         }
       }
@@ -66785,13 +66785,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Community-Themes deaktivieren"
+            "value" : "Theme ausschalten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disable community themes"
+            "value" : "Turn the theme off"
           }
         }
       }
@@ -67232,6 +67232,633 @@
         }
       }
     },
+    "themes.own.confirmDelete" : {
+      "comment" : "Stile ▸ Themes: confirmation before deleting an own theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme „{{name}}“ löschen?\n\nDer Ordner themes/{{name}} wird aus dem Projekt entfernt. Vorher legt QuartzHub einen Snapshot an, der ihn zurückholt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the theme “{{name}}”?\n\nThe folder themes/{{name}} is removed from the project. QuartzHub takes a snapshot first that brings it back."
+          }
+        }
+      }
+    },
+    "themes.own.confirmDeleteAction" : {
+      "comment" : "Stile ▸ Themes: confirming button of the delete question",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "themes.own.create" : {
+      "comment" : "Stile ▸ Themes, new theme: the sheet's confirming button",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        }
+      }
+    },
+    "themes.own.createNote" : {
+      "comment" : "Stile ▸ Themes, new theme: footer note",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farben und Schriften kommen aus Basis. Der Ordner entsteht sofort, die Website verwendet das Theme nach „Speichern“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colors and fonts come from Basis. The folder is created right away; the site uses the theme after “Save”."
+          }
+        }
+      }
+    },
+    "themes.own.createdAnnounce" : {
+      "comment" : "Stile ▸ Themes: announced after creating an own theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme „{{name}}“ angelegt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme “{{name}}” created."
+          }
+        }
+      }
+    },
+    "themes.own.delete" : {
+      "comment" : "Stile ▸ Themes, own theme's inspector",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme löschen…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete theme…"
+          }
+        }
+      }
+    },
+    "themes.own.deleteInUse" : {
+      "comment" : "Stile ▸ Themes, own theme's inspector: why Delete is off",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Gebrauch. Erst ein anderes Theme verwenden und speichern, dann löschen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In use. Use another theme and save first, then delete."
+          }
+        }
+      }
+    },
+    "themes.own.deletedAnnounce" : {
+      "comment" : "Stile ▸ Themes: announced after deleting an own theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme „{{name}}“ gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme “{{name}}” deleted."
+          }
+        }
+      }
+    },
+    "themes.own.detail" : {
+      "comment" : "Stile ▸ Themes: second line of an own theme's row",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Projekt, themes/{{name}}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the project, themes/{{name}}"
+          }
+        }
+      }
+    },
+    "themes.own.folderLabel" : {
+      "comment" : "Stile ▸ Themes, own theme's inspector: where it lies",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        }
+      }
+    },
+    "themes.own.heading" : {
+      "comment" : "Stile ▸ Themes: heading of the list section with the project's own themes (themes/<Name>/)",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Themes"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your themes"
+          }
+        }
+      }
+    },
+    "themes.own.licenseLabel" : {
+      "comment" : "Stile ▸ Themes, own theme's inspector",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lizenz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "License"
+          }
+        }
+      }
+    },
+    "themes.own.licenseNone" : {
+      "comment" : "Stile ▸ Themes, own theme's inspector: the folder has no LICENSE",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine LICENSE-Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No LICENSE file"
+          }
+        }
+      }
+    },
+    "themes.own.nameLabel" : {
+      "comment" : "Stile ▸ Themes, new theme: the name field (also the folder's name)",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "themes.own.nameNote" : {
+      "comment" : "Stile ▸ Themes, new theme: under the name field",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch der Name des Ordners und des Themes in Obsidian."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also the name of the folder and of the theme in Obsidian."
+          }
+        }
+      }
+    },
+    "themes.own.new" : {
+      "comment" : "Stile ▸ Themes: toolbar button and sheet opener for an own theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Theme…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New theme…"
+          }
+        }
+      }
+    },
+    "themes.own.none" : {
+      "comment" : "Stile ▸ Themes: the own-themes section without any",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keins. „Neues Theme…“ legt eins im Projekt an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None yet. “New theme…” creates one in the project."
+          }
+        }
+      }
+    },
+    "themes.own.problem.control" : {
+      "comment" : "Stile ▸ Themes, new theme: name problem",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Steuerzeichen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No control characters."
+          }
+        }
+      }
+    },
+    "themes.own.problem.empty" : {
+      "comment" : "Stile ▸ Themes, new theme: name problem",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name fehlt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name is missing."
+          }
+        }
+      }
+    },
+    "themes.own.problem.exists" : {
+      "comment" : "Stile ▸ Themes, new theme: name problem",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Theme mit diesem Namen gibt es schon."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A theme with this name already exists."
+          }
+        }
+      }
+    },
+    "themes.own.problem.leadingDot" : {
+      "comment" : "Stile ▸ Themes, new theme: name problem",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mit einem Punkt beginnen, sonst ist der Ordner unsichtbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't start with a dot, or the folder is hidden."
+          }
+        }
+      }
+    },
+    "themes.own.problem.separator" : {
+      "comment" : "Stile ▸ Themes, new theme: name problem",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne / \\ und :, der Name wird ein Ordner."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No / \\ or :, the name becomes a folder."
+          }
+        }
+      }
+    },
+    "themes.own.problem.surroundingSpace" : {
+      "comment" : "Stile ▸ Themes, new theme: name problem",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Leerzeichen am Anfang oder Ende."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No spaces at the start or end."
+          }
+        }
+      }
+    },
+    "themes.own.problem.tooLong" : {
+      "comment" : "Stile ▸ Themes, new theme: name problem",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu lang für einen Ordnernamen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too long for a folder name."
+          }
+        }
+      }
+    },
+    "themes.own.sheetTitle" : {
+      "comment" : "Stile ▸ Themes: title of the sheet that creates an own theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Theme"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New theme"
+          }
+        }
+      }
+    },
+    "themes.own.sourceNote" : {
+      "comment" : "Stile ▸ Themes, inspector of the active own theme: in place of the source picker",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein eigenes Theme im Projekt. Was außerhalb der Blöcke von QuartzHub in theme.css steht, gehört dir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An own theme in the project. What stands in theme.css outside QuartzHub's blocks is yours."
+          }
+        }
+      }
+    },
+    "themes.own.startBasis" : {
+      "comment" : "Stile ▸ Themes, new theme: start option, QuartzHub's own theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QuartzHub Basis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QuartzHub Basis"
+          }
+        }
+      }
+    },
+    "themes.own.startBasisNote" : {
+      "comment" : "Stile ▸ Themes, new theme: what QuartzHub Basis brings",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typografie, Listen, Tabellen, Code und Callouts der Vorlage, mit Style Settings für Zeilenbreite und Abstände. MIT-Lizenz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The template's typography, lists, tables, code and callouts, with Style Settings for line width and spacing. MIT License."
+          }
+        }
+      }
+    },
+    "themes.own.startEmpty" : {
+      "comment" : "Stile ▸ Themes, new theme: start option without rules",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty"
+          }
+        }
+      }
+    },
+    "themes.own.startEmptyNote" : {
+      "comment" : "Stile ▸ Themes, new theme: what an empty start brings",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Farben und Schriften; alles andere bleibt Obsidians Standard."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only colors and fonts; everything else stays Obsidian's default."
+          }
+        }
+      }
+    },
+    "themes.own.startLabel" : {
+      "comment" : "Stile ▸ Themes, new theme: what the theme starts with",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginnt mit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts from"
+          }
+        }
+      }
+    },
+    "themes.own.useNote" : {
+      "comment" : "Stile ▸ Themes, own theme's inspector: under Verwenden",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Website lädt das Theme aus dem Projekt; übernommen wird es mit „Speichern“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The site loads the theme from the project; “Save” makes it stick."
+          }
+        }
+      }
+    },
+    "themes.own.versionLabel" : {
+      "comment" : "Stile ▸ Themes, own theme's inspector: manifest.json's version",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
+    },
     "themes.presets.active" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -67348,13 +67975,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eigene, gespeicherte Anpassungen eines Community-Themes."
+            "value" : "Eigene, gespeicherte Anpassungen eines Themes."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your own saved customizations of a community theme."
+            "value" : "Your own saved customizations of a theme."
           }
         }
       }

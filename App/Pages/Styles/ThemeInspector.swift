@@ -47,6 +47,93 @@ struct ThemeInspector: View {
   }
 }
 
+/// An own theme (`themes/<Name>/`) that is not the site's: where it lies, its manifest and license,
+/// „Verwenden“ and „Theme löschen…“. The active one is `ThemeSettingsInspector`'s, with this folder
+/// section in place of the source.
+struct OwnThemeInspector: View {
+  let theme: ThemeModel
+  let name: String
+
+  @Environment(\.unsavedGuard) private var unsaved
+  @State private var deleteError: String?
+
+  private var styles: StylesModel { theme.styles }
+  private var inUse: Bool { theme.ownActive == name || theme.ownOnDisk == name }
+
+  var body: some View {
+    Form {
+      Section {
+        Text(name).font(.title3).fontWeight(.semibold)
+        Text(L10n.t("themes.own.detail", ["name": name])).foregroundStyle(.secondary)
+      }
+      OwnThemeFolderSection(project: styles.project.path, name: name)
+      Section {
+        Button(L10n.t("themes.inspector.use")) { theme.useOwn(name) }
+          .buttonStyle(.borderedProminent)
+          .accessibilityIdentifier("themes.use")
+        Note(L10n.t("themes.own.useNote"))
+      }
+      Section {
+        Button(L10n.t("themes.own.delete"), role: .destructive) { Task { await delete() } }
+          .disabled(inUse)
+          .accessibilityIdentifier("themes.own.delete")
+        if inUse { Note(L10n.t("themes.own.deleteInUse")) }
+        if let deleteError { Callout(.error, deleteError) }
+      }
+    }
+    .formStyle(.grouped)
+  }
+
+  private func delete() async {
+    let (question, detail) = Confirm.split(L10n.t("themes.own.confirmDelete", ["name": name]))
+    guard await Confirm.ask(question, detail: detail, confirm: L10n.t("themes.own.confirmDeleteAction"), destructive: true,
+                            window: unsaved?.window) else { return }
+    deleteError = nil
+    do {
+      try await theme.deleteOwn(name)
+    } catch {
+      deleteError = StylesModel.message(error)
+      Announce.post(deleteError!)
+    }
+  }
+}
+
+/// An own theme's folder: where it lies (and the Finder), the manifest's version and author, the
+/// first line of its `LICENSE`.
+struct OwnThemeFolderSection: View {
+  let project: String
+  let name: String
+
+  @State private var manifest: JSONObject?
+  @State private var license: String?
+
+  var body: some View {
+    Section {
+      LabeledContent(L10n.t("themes.own.folderLabel")) {
+        Text("\(ThemeAuthoring.directory)/\(name)").font(.callout.monospaced()).textSelection(.enabled)
+      }
+      if let version = manifest?["version"]?.stringValue, !version.isEmpty {
+        LabeledContent(L10n.t("themes.own.versionLabel"), value: version)
+      }
+      if let author = manifest?["author"]?.stringValue, !author.isEmpty {
+        Text(L10n.t("themes.list.byAuthor", ["author": author])).foregroundStyle(.secondary)
+      }
+      LabeledContent(L10n.t("themes.own.licenseLabel"), value: license ?? L10n.t("themes.own.licenseNone"))
+      Button(L10n.t("shell.projects.showInFinder")) { ExternalOpen.openFolder(ThemeAuthoring.folder(project: project, name: name)) }
+        .accessibilityIdentifier("themes.own.showInFinder")
+    }
+    .task(id: name) {
+      let (project, name) = (project, name)
+      let read = await Task.detached {
+        (ThemeAuthoring.readManifest(folder: ThemeAuthoring.folder(project: project, name: name)),
+         ThemeAuthoring.licenseTitle(project: project, name: name))
+      }.value
+      manifest = read.0
+      license = read.1
+    }
+  }
+}
+
 /// The project's theme: whether core loads it, where it comes from (catalog, repo, address, file),
 /// the release, the mode, snippets, its Style Settings, the presets, and the cleanup when
 /// `ThemeLegacy` finds something. Everything but the cleanup goes into the page's draft and is
@@ -123,7 +210,19 @@ struct ThemeSettingsInspector: View {
 
   // MARK: Source, release, mode
 
-  private var sourceSection: some View {
+  @ViewBuilder private var sourceSection: some View {
+    if let own = theme.ownActive, pendingKind == nil {
+      OwnThemeFolderSection(project: styles.project.path, name: own)
+      Section(L10n.t("themes.source.title")) {
+        Note(L10n.t("themes.own.sourceNote"))
+        modeRow
+      }
+    } else {
+      pickedSourceSection
+    }
+  }
+
+  private var pickedSourceSection: some View {
     Section(L10n.t("themes.source.title")) {
       Picker(L10n.t("themes.source.title"), selection: Binding(get: { kind }, set: { next in
         sourceProblem = nil

@@ -1,9 +1,10 @@
 import QuartzHubCore
 import SwiftUI
 
-/// Community-Themes with `@quartz-themes/core` 3 (docs/plan-themes-core-3.md, step 6): a list like
-/// the marketplace's. On top Obsidian's built-in theme and a theme from another source, below
-/// Obsidian's list with picture, name, author and modes. The project's theme is marked; its
+/// Themes with `@quartz-themes/core` 3 (docs/plan-themes-core-3.md, step 6; plan-weniger-nachziehen.md,
+/// B4): a list like the marketplace's. On top the project's own themes (`themes/<Name>/`, created
+/// with ➕), then a theme from another source, below Obsidian's built-in theme and its list with
+/// picture, name, author and modes. The project's theme is marked; its
 /// settings and every theme's details are the inspector's (`ThemeInspector`,
 /// `ThemeSettingsInspector`). A project with core 2 gets only the way to the core update.
 struct ThemeTab: View {
@@ -15,6 +16,7 @@ struct ThemeTab: View {
   /// Bumped by the page after a save: the cleanup looks at the file again.
   let savedRound: Int
 
+  @State private var creating = false
   @Environment(\.openPage) private var openPage
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -32,6 +34,14 @@ struct ThemeTab: View {
       }
     }
     .toolbar { toolbar }
+    .sheet(isPresented: $creating) {
+      NewThemeSheet(theme: theme) { name in selection = ThemeModel.ownRow(name) }
+    }
+    .task { await theme.reloadOwn() }
+    // A deleted own theme takes its selection with it; the inspector showed the folder that was gone.
+    .onChange(of: theme.ownThemes) {
+      if let picked = selection.flatMap(ThemeModel.ownName(ofRow:)), !ownNames.contains(picked) { selection = nil }
+    }
     .task { if theme.listing == nil { await theme.loadCatalog() } }
     .task { await theme.reloadPresets() }
     .task(id: theme.fetchKey) { await theme.loadTheme() }
@@ -40,6 +50,12 @@ struct ThemeTab: View {
 
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
     if styles.features.themesCore3 {
+      ToolbarItem(placement: .primaryAction) {
+        Button { creating = true } label: { Label(L10n.t("themes.own.new"), systemImage: "plus") }
+          .help(L10n.t("themes.own.new"))
+          .disabled(styles.config == nil)
+          .accessibilityIdentifier("themes.own.new")
+      }
       ToolbarItem(placement: .primaryAction) {
         Button {
           Task { await theme.loadCatalog(refresh: true) }
@@ -127,8 +143,15 @@ struct ThemeTab: View {
     // and asked per row that was 1064 × 1064 on the main thread (measured, the tab hung for ~10 s).
     let active = theme.activeRow
     return List(selection: $selection) {
-      // The project's theme first, whatever its source; the rest below it once.
-      if let active {
+      // The own themes first: they are the main way (B4). Shown whatever the search says, few as they are.
+      Section(L10n.t("themes.own.heading")) {
+        if theme.ownThemes.isEmpty, theme.ownActive == nil {
+          Text(L10n.t("themes.own.none")).foregroundStyle(.secondary).selectionDisabled()
+        }
+        ForEach(ownNames, id: \.self) { ownRow($0, active) }
+      }
+      // The project's theme of another source; the rest below it once.
+      if let active, ThemeModel.ownName(ofRow: active) == nil {
         Section(L10n.t("themes.list.mineHeading")) {
           if active == ThemeModel.builtInRow {
             builtInRow(active)
@@ -161,6 +184,21 @@ struct ThemeTab: View {
         StateBadge(text: L10n.t("themes.list.off"), color: .secondary)
       }
     }
+  }
+
+  /// The folders, and the one the draft names even when its folder is missing (core then skips it).
+  private var ownNames: [String] {
+    var names = theme.ownThemes
+    if let own = theme.ownActive, !names.contains(own) { names.append(own) }
+    return names
+  }
+
+  private func ownRow(_ name: String, _ active: String?) -> some View {
+    let row = ThemeModel.ownRow(name)
+    return ThemeRow(picture: .symbol("paintpalette"), name: name, detail: L10n.t("themes.own.detail", ["name": name]),
+                    modes: ["light", "dark"], legacy: false) { badge(row, active) }
+      .tag(row)
+      .accessibilityIdentifier("themes.row.own.\(name)")
   }
 
   private func builtInRow(_ active: String?) -> some View {

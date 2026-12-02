@@ -251,3 +251,33 @@ und Dunkel wechselt Obsidian, sobald `appearance.json` sich ändert.
 ### Nicht gemessen
 - Die Vorlage selbst: `qc-basic.qtpl` trägt das Theme noch nicht, `TemplatePackage` hat keinen Teil für `themes/`; mit B6.
 - Bases-Ansichten und Eigenschaften mit Theme (aus B0 offen).
+
+## B4: Seite Stile (2026-12-02)
+
+Zuschnitt (Nutzer, 2026-12-02): ein Reiter „Themes“ statt „Community-Themes“, Basis bleibt Quelle der Farben und Schriften
+und das aktive eigene Theme folgt, vier Schritte a bis d (plan-weniger-nachziehen.md, B4).
+
+### B4a: Eigene Themes im Reiter
+
+- **Liste:** oben „Eigene Themes“ (die Ordner unter `themes/` mit `theme.css`, `ThemeAuthoring.names`), dann ein Theme aus
+  anderer Quelle, dann Obsidians Liste. Die Website lädt genau eins; „Aktiv“ steht an dem, das der Entwurf nennt. Ein Eintrag,
+  dessen Ordner fehlt, bleibt als Zeile stehen (core überspringt ihn beim Bau mit Meldung).
+- **Anlegen** (➕ „Neues Theme…“): Name (zugleich Ordnername und Name in Obsidian, `ThemeAuthoring.check`), Start „QuartzHub
+  Basis“ oder „Leer“. Farben und Schriften aus dem Entwurf der Config (`ThemeAuthoring.blocks(from:)`). Der Ordner entsteht
+  sofort, verwendet wird das Theme im Entwurf (`ThemeAuthoring.using`, `themeFonts: false`) und mit „Speichern“.
+- **Inspektor:** ein eigenes Theme zeigt Ordner, Version, Autor und die erste Zeile von `LICENSE` (`licenseTitle`), „Im Finder
+  zeigen“, „Verwenden“, „Theme löschen…“; das aktive dazu, wie jedes Theme, Zustand, Modus, Snippets, Style Settings und Presets,
+  statt der Quellenwahl der Hinweis, was in `theme.css` dem Nutzer gehört.
+- **Löschen** erst nach einem Snapshot (`styleChange`, Name des Themes; scheitert er, bleibt der Ordner). Nicht für das Theme,
+  das Entwurf oder gespeicherte Config laden. Gemessen: Snapshot enthält `themes/Test/`, der Ordner ist danach weg, die
+  Auswahl geht mit (vorher zeigte der Inspektor den gelöschten Ordner weiter).
+- **Style Settings, zwei Fehler der Form, die das eigene Theme zeigte:** Titel kamen immer auf Englisch, obwohl das Plugin
+  `title.<sprache>` kennt und QuartzHub Basis `title.de` hat; jetzt in QuartzHubs Sprache, wenn das Theme sie übersetzt. Ein
+  `class-toggle` mit `default: true` stand ohne Wert auf aus und schrieb beim Ausschalten nichts (core lässt ihn dann an):
+  jetzt zeigt er den Standard, und nur die Abweichung wird geschrieben (`quartzhub-basis@@qh-full-width: false`, zurück auf
+  an nimmt den Eintrag heraus; in der App gemessen, Config danach gelesen). Gilt für jedes Theme.
+- **Texte:** wo „Community-Theme“ jedes Theme meinte (Ausschalten, Reihenfolge der Stile, Variablen, Build-Meldung), heißt es
+  jetzt „Theme“. Die Teile über Schriften des Themes und Vorlagen bleiben bis B6.
+- Angesehen an einer Kopie des Example-Projekts (Quartz 5.4.2), dunkel und hell: Anlegen aus Basis und leer, Verwenden,
+  Speichern (`theme: ./themes/QuartzHub Basis`, `themeFonts: false`), core lädt es („Geladen“, 5 Style Settings), Löschen.
+

@@ -312,6 +312,34 @@ public enum ThemeAuthoring {
     }
   }
 
+  /// The two blocks as the config says them: Quartz's palettes and typography (`theme.colors`,
+  /// `theme.typography`), what a new theme starts with and what an active one follows (B4).
+  public static func blocks(from config: QuartzConfig) -> (colors: Declarations, fonts: Declarations) {
+    let palettes = config.theme["colors"]?.objectValue ?? JSONObject()
+    let colors = colors(lightMode: palettes["lightMode"]?.objectValue ?? JSONObject(),
+                        darkMode: palettes["darkMode"]?.objectValue ?? JSONObject())
+    return (colors, fonts(typography: config.theme["typography"]?.objectValue ?? JSONObject()))
+  }
+
+  /// The first line of the folder's `LICENSE` (`MIT License`, `GNU GENERAL PUBLIC LICENSE`), trimmed;
+  /// nil without the file or with nothing in it.
+  public static func licenseTitle(project: String, name: String) -> String? {
+    guard let text = try? StyleSheets.readText(NodePath.join(folder(project: project, name: name), licenseFile)) else { return nil }
+    return JSText.split(text, "\n").lazy.map { JS.trim($0) }.first { !$0.isEmpty }
+  }
+
+  /// Removes an own theme's folder, after a snapshot of the project (`styleChange`, the theme's
+  /// name): the folder may hold the user's own rules. A snapshot that fails stops it before anything
+  /// is removed. Whether the config still loads it is the caller's question.
+  public static func delete(project: String, name: String, snapshot: SnapshotStore.Take) async throws {
+    if let problem = check(name: name) { throw CreateError.name(problem) }
+    _ = try await snapshot(project, "styleChange", name)
+    try await ProjectLock.styles.run(project) {
+      let folder = folder(project: project, name: name)
+      if Posix.kind(folder) == .directory { try FileManager.default.removeItem(atPath: folder) }
+    }
+  }
+
   public static func readCss(project: String, name: String) throws -> String {
     try StyleSheets.readText(NodePath.join(folder(project: project, name: name), cssFile))
   }

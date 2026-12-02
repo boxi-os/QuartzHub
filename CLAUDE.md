@@ -235,7 +235,7 @@ Review) stehen dort in `../QuartzControl/docs/decisions/conventions-full.md` unt
   Theme-Ordner, Quelle ist `theme.css` mit Blöcken unter `QuartzHub:managed`, alles in Obsidians Namen, Schriften von Quartz
   (decisions/eigenes-theme.md). B3: QuartzHubs eigenes Theme „QuartzHub Basis“ (MIT, `Resources/theme-basis/`, `start: .basis`),
   qc-basics Inhalt in Obsidians Namen mit `@settings`, am Bau gegen qc-basic gemessen (Messgeschirr `decisions/eigenes-theme-harness/`).
-  Noch ohne Oberfläche, die Vorlage trägt es erst mit B6.
+  B4a: Reiter „Themes“ mit eigenen Themes (anlegen, verwenden, löschen nach Snapshot); die Vorlage trägt es erst mit B6.
 
 ## Arbeitsweise
 

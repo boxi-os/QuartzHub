@@ -35,6 +35,9 @@ final class ThemeModel {
   private(set) var schema: JSONValue?
   private(set) var info: ThemeStyleSettingsInfo?
 
+  /// The folders under `themes/` (ThemeAuthoring), read when the tab appears and after each change.
+  private(set) var ownThemes: [String] = []
+
   private(set) var presets: [JSONValue] = []
   private(set) var legacy = ThemeLegacy.Findings.none
   private(set) var cleaning = false
@@ -52,6 +55,11 @@ final class ThemeModel {
   /// with a NUL.
   static let builtInRow = "\u{0}builtin"
   static let otherRow = "\u{0}other"
+  static let ownPrefix = "\u{0}own:"
+
+  /// The list row of an own theme, and back.
+  static func ownRow(_ name: String) -> String { ownPrefix + name }
+  static func ownName(ofRow row: String) -> String? { row.hasPrefix(ownPrefix) ? String(row.dropFirst(ownPrefix.count)) : nil }
 
   private var config: QuartzConfig { styles.config ?? QuartzConfig() }
   /// Found whether it is on or not: a disabled entry is offered back rather than "no theme".
@@ -73,10 +81,17 @@ final class ThemeModel {
 
   var isBuiltIn: Bool { spec.map(ThemeSource.isBuiltIn) ?? false }
 
+  /// The own theme the entry names (`./themes/<Name>`), as the draft says it.
+  var ownActive: String? { spec.flatMap(ThemeAuthoring.name(ofEntry:)) }
+
+  /// The own theme the config on disk loads: that one is not deleted (the build would skip it).
+  var ownOnDisk: String? { styles.configOnDisk.flatMap(ThemeAuthoring.active) }
+
   /// The list row that stands for the project's theme.
   var activeRow: String? {
     guard spec != nil else { return nil }
     if isBuiltIn { return Self.builtInRow }
+    if let ownActive { return Self.ownRow(ownActive) }
     return catalogTheme?.name ?? Self.otherRow
   }
 
@@ -112,6 +127,34 @@ final class ThemeModel {
       }
     }
     setEnabled(true)
+  }
+
+  /// An own theme as the site's theme, with Quartz's fonts (`ThemeAuthoring.using`); in the draft.
+  func useOwn(_ name: String) {
+    styles.setConfig(ThemeAuthoring.using(config, name: name))
+  }
+
+  func reloadOwn() async {
+    let path = styles.project.path
+    ownThemes = await Task.detached { ThemeAuthoring.names(project: path) }.value
+  }
+
+  /// A new folder under `themes/` with the draft's colors and fonts, made the site's theme in the
+  /// draft. Throws `ThemeAuthoring.CreateError` for the sheet to say.
+  func createOwn(name: String, start: ThemeAuthoring.Start) async throws {
+    let blocks = ThemeAuthoring.blocks(from: config)
+    try await ThemeAuthoring.create(project: styles.project.path, name: name, colors: blocks.colors, fonts: blocks.fonts, start: start)
+    await reloadOwn()
+    useOwn(name)
+    Announce.post(L10n.t("themes.own.createdAnnounce", ["name": name]))
+  }
+
+  /// Removes an own theme the saved config does not load, after a snapshot.
+  func deleteOwn(_ name: String) async throws {
+    let environment = await AppServices.current()
+    try await ThemeAuthoring.delete(project: styles.project.path, name: name, snapshot: SnapshotStore.live(environment: environment).take)
+    await reloadOwn()
+    Announce.post(L10n.t("themes.own.deletedAnnounce", ["name": name]))
   }
 
   func setEnabled(_ on: Bool) {

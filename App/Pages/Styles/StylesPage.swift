@@ -177,6 +177,9 @@ struct StylesPage: View {
   private var themeInspector: AnyView? {
     let active = themeModel.activeRow
     if let themeSelected, themeSelected != active {
+      if let own = ThemeModel.ownName(ofRow: themeSelected) {
+        return AnyView(OwnThemeInspector(theme: themeModel, name: own).id(themeSelected))
+      }
       if themeSelected == ThemeModel.builtInRow {
         return AnyView(ThemeInspector(theme: themeModel, item: nil).id(themeSelected))
       }
