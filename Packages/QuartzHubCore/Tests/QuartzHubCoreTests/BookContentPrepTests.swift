@@ -25,6 +25,14 @@ import Testing
     #expect(BookContentPrep.dataURLBytes(url).map { $0.map { String(format: "%02x", $0) }.joined() } == hex)
   }
 
+  /// Quartz's Obsidian wrapper around an embedded picture carries `src` and `alt`, which the ePub
+  /// schema refuses on a span; the picture inside keeps both, other attributes stay.
+  @Test func srcAndAltOnlyWhereTheSchemaHasThem() {
+    let body = #"<p><span class="internal-embed media-embed image-embed is-loaded" src="a/b.png" alt="a/b.png"><img src="../images/i0001.png" alt="Bild &gt; 1"/></span></p><video src="v.mp4"></video><area alt="x"/><br/><span title="src=&quot;x&quot;">src="t"</span>"#
+    #expect(BookContentPrep.schemaAttributes(body) ==
+            #"<p><span class="internal-embed media-embed image-embed is-loaded"><img src="../images/i0001.png" alt="Bild &gt; 1"/></span></p><video src="v.mp4"></video><area alt="x"/><br/><span title="src=&quot;x&quot;">src="t"</span>"#)
+  }
+
   @Test func readsPicturesOfTheCopyOnly() throws {
     let work = TestFolder.make("qh-book-content")
     defer { try? FileManager.default.removeItem(atPath: work) }

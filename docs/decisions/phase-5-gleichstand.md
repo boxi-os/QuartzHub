@@ -3665,3 +3665,13 @@ beim Ansehen: Über der geprüften Fassung nannte die Seite Updates den Commit d
 („Quartz 5.4.2 (5a740b3)“), behoben in `updates.core.versionsAbove`.
 
 Danach `CoreUpdate.testedQuartz` auf 5.4.2.
+
+## ePub: `src` und `alt` an Quartz' Bild-Hülle (2026-12-02)
+
+Beim Export des Handbuchs (QuartzHub-Web, Quartz 5.3.1) meldete epubcheck 5.4.0 in beiden Büchern zwei Fehler (RSC-005):
+Quartz legt um ein eingebettetes Bild jetzt Obsidians `<span class="internal-embed media-embed image-embed is-loaded"
+src="…" alt="…">` um das `<img>`, und die Seitenskripte (QuartzControls, wortgleich) übernehmen die Hülle samt Attributen.
+Am 2026-11-28 stand dort nur das `<img>` (ePub auf `gh-pages` 3677132). `BookContentPrep.schemaAttributes` nimmt `src` und
+`alt` an jedem Element heraus, das sie im Schema nicht hat; die Abschrift bleibt unverändert. Kerntest
+`srcAndAltOnlyWhereTheSchemaHasThem` (Gegenprobe ohne Bereinigung: rot). Neu exportiert: epubcheck 0 Fehler, 0 Warnungen in
+beiden Büchern.

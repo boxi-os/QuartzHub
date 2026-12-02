@@ -99,7 +99,7 @@ public enum BookContentPrep {
       setAsset(name, .init(data: data, type: type))
     }
 
-    var bodies = chapters.map { $0["body"]?.stringValue ?? "" }
+    var bodies = chapters.map { schemaAttributes($0["body"]?.stringValue ?? "") }
     let drawings = (result["drawings"]?.arrayValue ?? []).map(Drawing.init)
     if !drawings.isEmpty {
       let drawn = try await drawPictures(window, server: server, stylesheets: input.stylesheets, drawings)
@@ -135,6 +135,28 @@ public enum BookContentPrep {
       nav: nav, assets: assets, cover: cover,
       drawings: (drawings.filter { $0.kind == "formula" }.count, drawings.filter { $0.kind == "diagram" }.count),
       counts: counts)
+  }
+
+  /// `src` and `alt` only where the ePub schema has them. Quartz wraps an embedded picture in
+  /// Obsidian's `<span class="internal-embed image-embed" src="…" alt="…">` around the `<img>`
+  /// (QuartzHub-Web, 2026-12-02; not on 2026-11-28), and epubcheck 5.4.0 refused the span's two
+  /// attributes (RSC-005). Here and not in the page script, which stays QuartzControl's. The body is
+  /// XMLSerializer's: attribute values are double-quoted with `>` escaped, so a start tag ends at
+  /// the first `>`.
+  nonisolated static func schemaAttributes(_ body: String) -> String {
+    let takesSrc: Set<String> = ["audio", "embed", "iframe", "img", "input", "script", "source", "track", "video"]
+    let takesAlt: Set<String> = ["area", "img", "input"]
+    var out = ""
+    var last = 0
+    for m in JSText.matches(body, #"<([A-Za-z][\w.:-]*)(\s[^>]*)>"#) {
+      let name = (m.groups[1] ?? "").lowercased()
+      var attributes = m.groups[2] ?? ""
+      if !takesSrc.contains(name) { attributes = JSText.replaceAll(attributes, #"\ssrc="[^"]*""#, with: "") }
+      if !takesAlt.contains(name) { attributes = JSText.replaceAll(attributes, #"\salt="[^"]*""#, with: "") }
+      out += JSText.slice(body, last, m.index) + "<\(m.groups[1] ?? "")\(attributes)>"
+      last = m.end
+    }
+    return out + JSText.slice(body, last)
   }
 
   /// A formula or diagram epubChapters set aside to be drawn.
