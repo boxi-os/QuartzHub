@@ -316,6 +316,16 @@ final class StylesModel {
         try await saveConfig(config, environment: environment) { blocksWritten = .googleFonts }
         savedConfig = config
       }
+      // The config stays the source; an own theme the site loads follows it in its blocks (B4). A
+      // theme that could not be written is said, the save itself stands.
+      if configDirty, let own = ThemeAuthoring.active(config) {
+        do {
+          try await ThemeAuthoring.follow(project: path, name: own, config: config)
+        } catch {
+          let note = L10n.t("styles.themeFollowFailed", ["name": own, "reason": Self.message(error)])
+          fontNote = [fontNote, note].compactMap { $0 }.joined(separator: " ")
+        }
+      }
       if overridesDirty {
         // A row whose fields were both emptied is no override: the file gets nothing for it, and
         // the page drops it too.

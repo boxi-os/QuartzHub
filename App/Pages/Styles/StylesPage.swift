@@ -233,7 +233,8 @@ struct StylesPage: View {
   /// "Reihenfolge: Basis → …", and how many variables are overridden.
   private var cascadeLine: String {
     guard let config = model.config else { return "" }
-    var line = FontDelivery.activeThemeId(config).map { L10n.t("styles.cascade.themeActive", ["themeId": $0]) } ?? L10n.t("styles.cascade.themeInactive")
+    var line = ThemeAuthoring.active(config).map { L10n.t("styles.cascade.ownTheme", ["name": $0]) }
+      ?? FontDelivery.activeThemeId(config).map { L10n.t("styles.cascade.themeActive", ["themeId": $0]) } ?? L10n.t("styles.cascade.themeInactive")
     if !model.overrides.isEmpty { line += " " + L10n.t("styles.cascade.overrides", count: model.overrides.count) }
     return line
   }

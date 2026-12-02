@@ -281,3 +281,15 @@ und das aktive eigene Theme folgt, vier Schritte a bis d (plan-weniger-nachziehe
 - Angesehen an einer Kopie des Example-Projekts (Quartz 5.4.2), dunkel und hell: Anlegen aus Basis und leer, Verwenden,
   Speichern (`theme: ./themes/QuartzHub Basis`, `themeFonts: false`), core lädt es („Geladen“, 5 Style Settings), Löschen.
 
+### B4b: Basis folgt ins Theme
+
+- Beim Speichern einer geänderten Config schreibt QuartzHub die Blöcke `colors` und `fonts` des aktiven eigenen Themes neu
+  (`ThemeAuthoring.follow`). Nur Blöcke, die die Datei schon hat: Eine Kopie eines Community-Themes ohne Blöcke behält ihre
+  Farben (Gegenprobe: ohne diese Prüfung bekam die Kopie Quartz' Farben). Ohne Änderung wird die Datei nicht geschrieben;
+  was außerhalb der Blöcke steht, bleibt. Scheitert das Schreiben, gilt das Speichern und eine Zeile sagt es.
+- Stile ▸ Basis zeigt bei einem eigenen Theme statt der Warnung „überschreibt … Farben“ den Hinweis, dass das Theme sie von
+  hier nimmt; Felder werden nicht abgeblendet, „Schriften des Themes“ fehlt (ein eigenes Theme nimmt Quartz' Schriften), und
+  die Reihenfolge im Inspektor nennt das eigene Theme.
+- In der App: `secondary` hell auf `#A20000`, Speichern; in `theme.css` danach `--text-accent: #A20000`, `--accent-h: 0`,
+  `--accent-l: 32%`, dunkel unverändert.
+

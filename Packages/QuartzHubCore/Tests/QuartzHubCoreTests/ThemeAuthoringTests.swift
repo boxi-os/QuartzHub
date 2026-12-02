@@ -240,6 +240,43 @@ import Testing
     #expect(ThemeAuthoring.blocks(from: QuartzConfig()).colors.isEmpty)
   }
 
+  /// The theme follows the config in the blocks it has; a theme without them (a copy) keeps its own
+  /// colors, and an unchanged file is not written.
+  @Test func theThemeFollowsTheConfig() async throws {
+    let scratch = try HostPathTests.Scratch(umlaut: true)
+    let project = scratch.path
+    func config(accent: String) -> QuartzConfig {
+      var light = Self.light
+      light["secondary"] = .string(accent)
+      var config = QuartzConfig()
+      config.theme = JSONObject([
+        ("colors", .object(JSONObject([("lightMode", .object(light)), ("darkMode", .object(Self.dark))]))),
+        ("typography", .object(JSONObject([("body", .string("Noto Sans"))]))),
+      ])
+      return config
+    }
+    let before = config(accent: "#284b63")
+    let blocks = ThemeAuthoring.blocks(from: before)
+    try await ThemeAuthoring.create(project: project, name: "Eigen", colors: blocks.colors, fonts: blocks.fonts, start: .basis)
+    let path = NodePath.join(ThemeAuthoring.folder(project: project, name: "Eigen"), ThemeAuthoring.cssFile)
+    try StyleSheets.writeText(try StyleSheets.readText(path) + "\n.mine { color: red; }\n", to: path)
+
+    #expect(try await ThemeAuthoring.follow(project: project, name: "Eigen", config: before) == [])
+    #expect(try await ThemeAuthoring.follow(project: project, name: "Eigen", config: config(accent: "#a20000")) == ["colors"])
+    let css = try StyleSheets.readText(path)
+    #expect(ThemeAuthoring.declarations(css, block: "colors").light["--text-accent"] == .string("#a20000"))
+    #expect(css.hasSuffix(".mine { color: red; }\n"))
+    #expect(css.contains("@settings"))
+
+    // A copy has no blocks: it keeps its colors.
+    let copy = ThemeAuthoring.folder(project: project, name: "Kopie")
+    try Posix.mkdirs(copy)
+    let copied = ".theme-light { --text-accent: #123456; }\n"
+    try StyleSheets.writeText(copied, to: NodePath.join(copy, ThemeAuthoring.cssFile))
+    #expect(try await ThemeAuthoring.follow(project: project, name: "Kopie", config: config(accent: "#a20000")) == [])
+    #expect(try StyleSheets.readText(NodePath.join(copy, ThemeAuthoring.cssFile)) == copied)
+  }
+
   /// Delete takes its snapshot first, and a failing snapshot removes nothing; the license's title is
   /// its first line.
   @Test func deleteAfterASnapshot() async throws {

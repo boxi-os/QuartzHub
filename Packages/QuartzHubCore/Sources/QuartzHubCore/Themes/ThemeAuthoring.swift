@@ -321,6 +321,29 @@ public enum ThemeAuthoring {
     return (colors, fonts(typography: config.theme["typography"]?.objectValue ?? JSONObject()))
   }
 
+  /// The own theme follows the config (B4: the config stays the source of colors and fonts): each
+  /// block the file already has is rewritten from `config`. A block the file lacks is not added (a
+  /// copied theme keeps its own colors), one the config has nothing for is left as it is, and a
+  /// file whose blocks already say it is not touched. Answers the ids it rewrote.
+  @discardableResult
+  public static func follow(project: String, name: String, config: QuartzConfig) async throws -> [String] {
+    let wanted = blocks(from: config)
+    return try await ProjectLock.styles.run(project) {
+      let path = NodePath.join(folder(project: project, name: name), cssFile)
+      let css = try StyleSheets.readText(path)
+      var next = css
+      var written: [String] = []
+      for (id, declarations) in [("fonts", wanted.fonts), ("colors", wanted.colors)] {
+        guard !declarations.isEmpty, ManagedBlocks.body(next, id, marker: marker) != nil,
+              declarations != Self.declarations(next, block: id) else { continue }
+        next = with(next, block: id, declarations)
+        written.append(id)
+      }
+      if !written.isEmpty { try StyleSheets.writeText(next, to: path) }
+      return written
+    }
+  }
+
   /// The first line of the folder's `LICENSE` (`MIT License`, `GNU GENERAL PUBLIC LICENSE`), trimmed;
   /// nil without the file or with nothing in it.
   public static func licenseTitle(project: String, name: String) -> String? {

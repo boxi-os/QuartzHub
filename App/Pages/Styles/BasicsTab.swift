@@ -56,8 +56,12 @@ struct BasicsTab: View {
   /// Which of these values the active theme takes over, asked per variable of the installed theme:
   /// a theme that declares no `--textHighlight` leaves that field working. Nothing is disabled.
   private func overriddenByTheme(_ variable: String) -> Bool {
-    model.graph?.vars[variable]?["origin"] == .string("theme")
+    // An own theme takes these values from here (B4): nothing is overridden.
+    ownTheme == nil && model.graph?.vars[variable]?["origin"] == .string("theme")
   }
+
+  /// The own theme the draft loads (`themes/<Name>/`).
+  private var ownTheme: String? { ThemeAuthoring.active(config) }
 
   private var colorKeys: [String] {
     var keys: [String] = []
@@ -71,7 +75,14 @@ struct BasicsTab: View {
   }
 
   @ViewBuilder private var themeBanner: some View {
-    if let plugin = config.plugins.first(where: { FontDelivery.enabled($0) && FontDelivery.isThemePlugin($0) }) {
+    if let own = ownTheme {
+      Callout(.info) {
+        Text(L10n.t("themeEditor.ownThemeFollows", ["name": own]))
+        Button(L10n.t("themeEditor.goToThemeTab")) { goTo(.theme) }.buttonStyle(.link)
+      }
+      .padding(.horizontal, Spacing.page)
+      .padding(.top, Spacing.s)
+    } else if let plugin = config.plugins.first(where: { FontDelivery.enabled($0) && FontDelivery.isThemePlugin($0) }) {
       Callout(.warning) {
         Group {
           if model.graphLoading {
@@ -373,7 +384,8 @@ struct BasicsTab: View {
   /// the only way to stop the requests to unpkg is to drop them, which changes how the site looks;
   /// core 3 puts them into the site itself.
   @ViewBuilder private var themeFontsSection: some View {
-    if FontDelivery.themeFontsEnabled(config) || FontDelivery.hasTheme(config) {
+    // An own theme takes Quartz's fonts by design (themeFonts: false); the question is a community theme's.
+    if ownTheme == nil || FontDelivery.themeFontsEnabled(config), FontDelivery.themeFontsEnabled(config) || FontDelivery.hasTheme(config) {
       let on = FontDelivery.themeFontsEnabled(config)
       let core3 = model.features.themesCore3
       SettingsSection(L10n.t("themeEditor.themeFonts.heading"),

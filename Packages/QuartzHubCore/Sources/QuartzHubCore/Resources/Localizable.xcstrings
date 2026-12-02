@@ -57631,6 +57631,25 @@
         }
       }
     },
+    "styles.cascade.ownTheme" : {
+      "comment" : "Stile: page context in the inspector when an own theme (themes/<Name>/) is active",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihenfolge: Basis → Theme → Stylesheets aus custom/ und imported/ → Variablen → eigenes CSS in custom.scss. Das eigene Theme „{{name}}“ ist aktiv und nimmt Farben und Schriften aus Basis."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order: basics → theme → stylesheets in custom/ and imported/ → variables → your CSS in custom.scss. Your theme “{{name}}” is active and takes its colors and fonts from basics."
+          }
+        }
+      }
+    },
     "styles.cascade.themeActive" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -58662,6 +58681,25 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variables"
+          }
+        }
+      }
+    },
+    "styles.themeFollowFailed" : {
+      "comment" : "Stile: after a save, when writing the own theme's blocks failed",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeichert, aber das Theme „{{name}}“ konnte nicht nachgezogen werden: {{reason}}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved, but the theme “{{name}}” could not be updated: {{reason}}"
           }
         }
       }
@@ -65961,6 +65999,25 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The values apply again once the theme is turned off. While the theme is active, they can be overridden individually in the Variables tab."
+          }
+        }
+      }
+    },
+    "themeEditor.ownThemeFollows" : {
+      "comment" : "Stile ▸ Basis: banner when an own theme (themes/<Name>/) is the site's theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Theme „{{name}}“ übernimmt Farben und Schriften von hier: Beim Speichern schreibt QuartzHub sie in dessen theme.css."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The theme “{{name}}” takes its colors and fonts from here: on save, QuartzHub writes them into its theme.css."
           }
         }
       }
