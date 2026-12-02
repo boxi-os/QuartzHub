@@ -123,8 +123,8 @@ Review) stehen dort in `../QuartzControl/docs/decisions/conventions-full.md` unt
 - [`quartz-fragen.md`](docs/decisions/quartz-fragen.md) — Quartz' eigene Funktionen aus einem Helfer aufrufen (gemessen) und jede Stelle,
   an der QuartzHub eine Quartz-Regel nachbaut (Bestandsaufnahme vom 2026-12-01, Plan A)
 - [`eigenes-theme.md`](docs/decisions/eigenes-theme.md) — Plan B: wie core 3 ein Theme umsetzt und schichtet, die
-  Messung B0 (gui-test als `theme.css`, lokale Themes, Lizenzen der Theme-Liste, qc-basic zerlegt), B1 (Format, Kern) und B3
-  (QuartzHub Basis gegen qc-basic am Bau, Messgeschirr in `eigenes-theme-harness/`)
+  Messung B0 (gui-test als `theme.css`, lokale Themes, Lizenzen der Theme-Liste, qc-basic zerlegt), B1 (Format, Kern), B3
+  (QuartzHub Basis gegen qc-basic am Bau, Messgeschirr in `eigenes-theme-harness/`) und B4 bis B7 (Seite, Export, Übergang, Handbuch)
 - `~/Development/macos-ui-leitfaden` (eigenes Repo, außerhalb von QuartzHub) — die Regeln der
   Oberfläche verallgemeinert für alle macOS-Apps des Nutzers (Regeln L1–L61, Prüfliste, Methode,
   Bausteine aus `Design.swift`). Quelle der Messungen bleiben hier `docs/conventions.md` und
@@ -240,6 +240,7 @@ Review) stehen dort in `../QuartzControl/docs/decisions/conventions-full.md` unt
   (Ordner, ZIP, Vault; `ThemeExport`, mit Liste dessen, was nur auf der Website gilt). B6: Die Config bleibt Quelle, der Weg ohne
   eigenes Theme bleibt; der Vorlagenteil „Theme“ trägt den Ordner, „Auf eigenes Theme umstellen…“ unter Stile ▸ Themes
   (`ThemeMigration`), die Grundvorlage trägt QuartzHub Basis (`scripts/template-own-theme.mjs`, hochgeladen erst beim Release).
+  B7: Handbuch Teil 5.6 „Themes“ (Dateiname bleibt wegen der Links älterer Fassungen), Aufnahmen über `handbook-shots.sh`. Plan B ist fertig.
 
 ## Arbeitsweise
 

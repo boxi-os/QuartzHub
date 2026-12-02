@@ -419,3 +419,29 @@ Schritt; die neue Grundvorlage ersetzt `qc-basic.qtpl` unter derselben Adresse.
   Regeln da. Hochgeladen wird die Datei erst beim Release (docs/release.md, Punkt 10), auf Wort des Nutzers.
 - Texte der Vorlagen-Seite sagen „Theme“ statt „Community-Theme“. Die Texte zu „Schriften des Themes“ bleiben: Sie betreffen
   nur Themes der Liste, ein eigenes nimmt immer Quartz' Schriften.
+
+## B7: Handbuch (2026-12-02)
+
+- Teil 5.6 heißt „Themes“ und beschreibt zuerst die eigenen Themes (anlegen, was QuartzHub hineinschreibt, Inspektor, Kopie mit
+  GitHubs Lizenz, Export, Umstellen), dann Obsidians Liste wie bisher. **Der Dateiname bleibt** `06-community-themes` (Deutsch und
+  Englisch): QuartzHub bis 1.2.1 verlinkt ihn aus Stile (`Handbook.pages`), und ein neuer Name ließe diese Links ins Leere laufen.
+  Eine eigene Seite für eigene Themes hätte die Nummern 5.7 bis 5.9 verschoben, mit demselben Bruch.
+- Nachgezogen: Ebenen (eigenes Theme übernimmt die Basis, eine Kopie nicht), Basis, Variablen (Herkunft heißt „Theme“), Vorlagen
+  (Baustein „Theme“, das Basis-Template trägt QuartzHub Basis, „Projekt gewinnt“ lässt einen vorhandenen Ordner), neues Projekt,
+  Build, Aufräumen, Übersicht, Wo die Daten liegen (`themes/<Name>/`), Verbindungen ins Netz (api.github.com für die Lizenz einer
+  Kopie), Glossar („Eigenes Theme“). Veraltet waren seit B4a auch „Community-Themes deaktivieren“ (heute „Theme ausschalten“) und
+  „Zu den Community-Themes“; `qh-check handbook` fand das nicht, weil es fette Namen nur auf Beinahe-Treffer prüft.
+- Aufnahmen: neu `stile-themes-eigenes`, `-export`, `-umstellen`; `stile-themes` und `-katalog` neu, dazu Stile und Vorlagen,
+  die noch den Reiter „Community-Themes“ und den Baustein „Community-Theme“ zeigten. `handbook-shots.sh` wählt Zeilen der
+  Theme-Liste jetzt über ihre Kennung (`axdo inrow`): Mit dem Abschnitt „Eigene Themes“ oben traf die feste Zeilennummer ein
+  anderes Theme, das Katalogbild zeigte Minimal statt Catppuccin (die Gegenprobe). Das eigene Theme für die Aufnahmen kommt aus
+  der Grundvorlage in den Demo-Ordner und geht danach wieder; der Entwurf bleibt dabei unverändert.
+- Englisch: Das Angebot zum Umstellen sagte „base template“, die App sonst „basic template“; angeglichen.
+- **Befund, offen (Entscheidung des Nutzers):** Die App sagt bei einer Kopie, Farben und Schriften blieben die des Themes
+  (`themes.copy.note`, `themeEditor.ownThemeCopy`, `styles.cascade.ownCopy`). Für die Schriften stimmt das auf der Website nicht:
+  `ThemeAuthoring.using` setzt auch für eine Kopie `themeFonts: false`, und core nimmt dann jede `@font-face` und jede
+  Schriftdeklaration aus dem Theme (`stripThemeFonts`, gelesen in core 3.2.1; gemessen in B0.2). Basis blendet den Schalter
+  „Schriften des Themes“ bei einer Kopie aus. Das Handbuch beschreibt, was geschieht: Schriften aus Basis, die des Originals
+  nur im Vault. Nicht an einer gebauten Kopie nachgemessen.
+- Rauchtest am 2026-12-02: 31 UI-Tests (einer übersprungen, braucht `QH_SERVER_PROJECT`) und 840 Kerntests grün. Er öffnet die
+  Seite Stile, aber nicht den Reiter „Themes“; Anlegen, Kopieren, Export und Umstellen sind nur von Hand gemessen (B4 bis B6).

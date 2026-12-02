@@ -68368,7 +68368,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This project uses the base template's stylesheets. As an own theme, the same design also applies in Obsidian."
+            "value" : "This project uses the basic template's stylesheets. As an own theme, the same design also applies in Obsidian."
           }
         }
       }

@@ -269,6 +269,8 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
    Eigenschaften kommt von Obsidians Regeln für Quartz' Klassen, nicht von qc-basic (B6b). Hochladen der Grundvorlage und
    Neuerzeugen der Example-Vorlage gehören zum Release.
 7. **Handbuch** Teil Gestaltung (4), Aufnahmen, `decisions/`, Rauchtest.
+   **Fertig am 2026-12-02** (decisions/eigenes-theme.md, B7): Teil 5.6 „Themes“ unter dem alten Dateinamen, die übrigen
+   Seiten nachgezogen, neue Aufnahmen; Rauchtest grün. **Plan B ist fertig.**
 
 ## Noch offen
 

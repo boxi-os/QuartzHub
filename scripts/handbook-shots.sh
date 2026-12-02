@@ -41,7 +41,8 @@ PAGES=(
   "plugins-mehrsprachigkeit|4|4|s" "plugins-formulare|4|5|s" "plugins-formulare-formular|4|5|s"
   "plugins-marktplatz|4|6"
   "layout-uebersicht|6|1" "layout-komponenten|6|2" "layout-frames|6|3" "layout-frames-zeilen|6|3"
-  "stile-basis|7|1" "stile-themes|7|2|w" "stile-themes-katalog|7|2" "stile-variablen|7|3"
+  "stile-basis|7|1" "stile-themes|7|2|w" "stile-themes-katalog|7|2" "stile-themes-umstellen|7|2"
+  "stile-themes-eigenes|7|2" "stile-themes-export|7|2" "stile-variablen|7|3"
   "stile-variablen-vorlage|7|3" "stile-variablen-plugins|7|3" "stile-css|7|4"
   "vorlagen|8|1|w" "vorlagen-erstellen|8|2|w"
   "vorschau-und-build|10|" "git-sync|11|" "dokumente|12|" "veroeffentlichen|13|"
@@ -272,6 +273,14 @@ guard let w = windows.first(where: { !["Projekte", "Projects"].contains(attr($0,
       let e = find(w, a[2]) else { FileHandle.standardError.write("nicht gefunden: \(a[2])\n".data(using: .utf8)!); exit(0) }
 if a[1] == "row", let rows = attr(e, "AXRows") as? [AXUIElement], let n = Int(a[3]), n <= rows.count {
   AXUIElementSetAttributeValue(rows[n - 1], "AXSelected" as CFString, kCFBooleanTrue)
+} else if a[1] == "inrow", let rows = attr(e, "AXRows") as? [AXUIElement] {
+  // In a long list: the element with the identifier a[3] among the first rows, selected or pressed (a[4]).
+  for r in rows.prefix(30) {
+    guard let t = find(r, a[3]) else { continue }
+    if a.count > 4, a[4] == "press" { AXUIElementPerformAction(t, "AXPress" as CFString) }
+    else { AXUIElementSetAttributeValue(r, "AXSelected" as CFString, kCFBooleanTrue) }
+    break
+  }
 } else if a[1] == "press" {
   AXUIElementPerformAction(e, "AXPress" as CFString)
 } else if a[1] == "center", let p = attr(e, "AXPosition"), let z = attr(e, "AXSize") {
@@ -537,21 +546,48 @@ for lang in $LANGS; do
           sleep 2
           continue
         fi
-        # Community-Themes: the project's theme chosen and turned on in the draft only, so the inspector
-        # shows it loaded with its settings; then a theme of the catalog, found through the search. Turned
-        # off again afterwards, so the page is not left with a change.
+        # Themes: the project's theme (the catalog's Minimal, off) chosen and turned on in the draft only, so
+        # the inspector shows it loaded with its settings; above it the own themes, none yet, with the offer to
+        # switch. Then a theme of the catalog, found through the search. Turned off again afterwards, so the
+        # page is not left with a change. No own theme folder from an earlier run.
         if [ $name = stile-themes ]; then
-          axdo row themes.list 2; sleep 2
+          rm -rf -- "$PROJECT/themes"
+          tab 1; sleep 1; tab 2; sleep 3
+          axdo inrow themes.list themes.row.Minimal; sleep 2
           axdo press themes.reactivate; sleep 10
+        fi
+        # Switching to an own theme: the sheet says what would happen; nothing is done.
+        if [ $name = stile-themes-umstellen ]; then
+          axdo inrow themes.list themes.migrate press; sleep 3
+          shoot $name
+          escape; sleep 1
+          continue
+        fi
+        # An own theme: QuartzHub Basis as the basic template carries it, put into the project's themes/ (not
+        # used, so the draft stays as it is), the tab opened again so it lists the folder. Then its export
+        # sheet; the folder goes again afterwards.
+        if [ $name = stile-themes-eigenes ]; then
+          mkdir -p "$PROJECT/themes"
+          unzip -q -j -o "$ROOT/Resources/templates/qc-basic.qtpl" \
+            'files/themes/QuartzHub Basis/*' -d "$PROJECT/themes/QuartzHub Basis"
+          tab 1; sleep 1; tab 2; sleep 3
+          axdo inrow themes.list "themes.row.own.QuartzHub Basis"; sleep 3
+        fi
+        if [ $name = stile-themes-export ]; then
+          axdo press themes.export; sleep 3
+          shoot $name
+          escape; sleep 1
+          rm -rf -- "$PROJECT/themes"
+          continue
         fi
         if [ $name = stile-themes-katalog ]; then
           mouse click $(axdo center themes.search); sleep 0.5
           ax "keystroke \"Catppuccin\""; sleep 3
-          axdo row themes.list 4; sleep 6
+          axdo inrow themes.list themes.row.Catppuccin; sleep 6
           shoot $name
           mouse click $(axdo center themes.search); sleep 0.5
           key a; ax "key code 51"; sleep 1
-          axdo row themes.list 2; sleep 2
+          axdo inrow themes.list themes.row.Minimal; sleep 2
           axdo press themes.disable; sleep 1
           continue
         fi
