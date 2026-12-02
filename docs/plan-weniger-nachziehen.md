@@ -177,11 +177,12 @@ An einer Wegwerf-Kopie von gui-test (Quartz 5.4.2):
 Ergebnis als Abschnitt in `decisions/` mit Messung; danach die Fragen unten entscheiden.
 Gemessen am 2026-12-02: [`decisions/eigenes-theme.md`](decisions/eigenes-theme.md).
 
-### Zuschnitt nach B0 (Vorschlag, 2026-12-02)
+### Zuschnitt nach B0 (2026-12-02)
 
 Entschieden (Nutzer, 2026-12-02, nach B0): Ein eigenes Theme beginnt bei Obsidians Standard und sagt alles in
 Obsidians Namen, auch Zeilenbreite und Überschriften; qc-basics Inhaltsregeln werden dafür umgeschrieben. Das
-Randmenü wird im Plugin behoben (quartz-navigations `!important`, lokal f450574, ohne Release).
+Randmenü wird im Plugin behoben (quartz-navigations `!important`, 0.7.1). Dazu entschieden: Ort `themes/<Name>/`
+im Projekt, Schriften von Quartz (`themeFonts: false`).
 
 Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
 
