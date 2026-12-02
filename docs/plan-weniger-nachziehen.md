@@ -226,8 +226,8 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
    (`Resources/theme-basis/`), `ThemeAuthoring.create(…, start: .basis)`, `@settings` für Zeilenbreite, Zeilenhöhe und
    Abstände (Akzent und Schriften nicht: die kommen aus der Config); Schriften bleiben Quartz' (`themeFonts: false`).
    Am Bau gegen qc-basic gemessen; die gekürzte Website-Schicht liegt in `decisions/eigenes-theme-harness/qc-basic-b3/`.
-   Dass qc-basic und neue Projekte es tragen, braucht einen Vorlagenteil für `themes/` und kommt mit 6; der Blick in
-   Obsidian steht noch aus.
+   Dass qc-basic und neue Projekte es tragen, braucht einen Vorlagenteil für `themes/` und kommt mit 6. In Obsidian
+   angesehen (Vault QuartzHub-Example, hell und dunkel).
 4. **Seite Stile:** „Eigenes Theme“ als Hauptweg. Start: QuartzHubs Theme, leer (Quartz' bzw. Obsidians
    Standard) oder Kopie eines Community-Themes. Eine Kopie behält Name, Autor, Quelle und Lizenz im Kopf von
    `theme.css` und in `manifest.json`; QuartzHub zeigt die Lizenz, und ohne erkennbare Lizenz sagt es, dass

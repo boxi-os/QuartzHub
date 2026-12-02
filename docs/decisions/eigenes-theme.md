@@ -236,10 +236,18 @@ Eigenschaften, hell und dunkel, Chrome 1400 × 1000 (`eigenes-theme-harness/`).
 - **Style Settings, Gegenprobe:** `styleSettings` mit Zeilenbreite aus, 560 px, Zeilenhöhe 1,8: Absatz 560 px breit und
   28,8 px hoch statt 632 und 25,6 (core: „2 Style Settings applied“; der Schalter zählt dort nicht mit, wirkt aber).
 
-### Nicht gemessen
+### In Obsidian
 
-- **In Obsidian:** Der Ordner lag in `.obsidian/themes/` der Vault QuartzHub-Example, Obsidian zeigte beim Öffnen die Frage nach
-  dem Vertrauen; weder System Events noch ein Mausklick per CGEvent erreichten den Knopf (Obsidians Fenster haben keine
-  Bedienungshilfen-Elemente). Steht aus.
+Derselbe Ordner (Blöcke aus Examples Palette) als `.obsidian/themes/QuartzHub Basis/` der Vault QuartzHub-Example, Obsidian
+im eingeschränkten Modus, Notizen `05-callouts/alle-typen` und `03-listen/aufgaben` in der Leseansicht, hell und dunkel;
+danach Ordner entfernt und `appearance.json` per git zurückgestellt. Den Knopf der Vertrauensfrage drückte der Nutzer: weder
+System Events noch ein Mausklick per CGEvent erreichten ihn (Obsidians Fenster haben keine Bedienungshilfen-Elemente). Hell
+und Dunkel wechselt Obsidian, sobald `appearance.json` sich ändert.
+
+- Noto Sans, Seitentitel fett, Callouts mit Balken, Rahmen und Tönung in qc-basics Farben je Modus, Schlagwörter in der
+  Akzentfarbe, Aufgaben-Kästchen mit Haken in der Akzentfarbe und durchgestrichenem Text, Codegrund wie auf der Website.
+- Die Eigenschaften zeigt Obsidian mit seinem eigenen Editor; das Theme fasst sie nicht an.
+
+### Nicht gemessen
 - Die Vorlage selbst: `qc-basic.qtpl` trägt das Theme noch nicht, `TemplatePackage` hat keinen Teil für `themes/`; mit B6.
 - Bases-Ansichten und Eigenschaften mit Theme (aus B0 offen).
