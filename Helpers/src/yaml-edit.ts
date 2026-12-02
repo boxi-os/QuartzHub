@@ -4,7 +4,10 @@
 //   { "op": "read", "text": "…" }
 //       → { errors: [{ message, line, col }] } when it does not parse, else
 //         { errors: [], kind: "empty" | "mapping" | "other", value }
-//   { "op": "write", "text": "…", "configuration": {…}, "theme": {…}, "plugins": [{…}], "layout"?: {…}, "header"?: "…" }
+//   { "op": "write", "text": "…", "configuration": {…}, "theme": {…}, "plugins": [{…}], "layout"?: {…}, "header"?: "…",
+//     "overlay"?: true }
+//       overlay: the file `extends` another config and the request holds only its own changes
+//       (ConfigLayers in Swift): an empty plugin list and a layout key the request leaves out are not written
 //       → { text } — or { errors } / { notAMapping: true } when the file on disk cannot take it
 //
 // `write` is writeConfigNow from QuartzControl's configService.ts (same library, lineWidth 120), so
@@ -133,12 +136,13 @@ function write(r: Record<string, unknown>, text: string): Record<string, unknown
     syncMapping(doc, ['configuration', 'theme'], theme)
   }
   // Names are gone and frame paths are this project's: both done in Swift before the call.
-  doc.set('plugins', plugins)
+  if (!(r.overlay === true && plugins.length === 0 && !doc.has('plugins'))) doc.set('plugins', plugins)
   // Only when the config carries a layout: every save round-trips what it loaded.
   if (r.layout !== undefined && r.layout !== null) {
     const layout = revive(object(r.layout, 'layout'), held.layout) as Record<string, unknown>
     // Key by key, as `configuration`: a comment inside a page type's entry survived no save.
     for (const key of ['groups', 'byPageType']) {
+      if (r.overlay === true && layout[key] === undefined) continue
       const value = layout[key] ?? {}
       if (isPlainObject(value) && isMap(doc.getIn(['layout', key]))) syncMapping(doc, ['layout', key], value, [], true)
       else doc.setIn(['layout', key], value)

@@ -10,13 +10,17 @@ public struct QuartzConfig: Equatable, Sendable {
   public var plugins: [PluginEntry]
   /// Only `groups` and `byPageType` are written back; nil leaves the file's `layout:` alone.
   public var layout: JSONObject?
+  /// Set when the file `extends` another config: the fields above are then the merged configuration
+  /// the build uses, and a write puts only the changes into the file (`ConfigLayers`).
+  public var layers: ConfigLayers?
 
   public init(configuration: JSONObject = JSONObject(), theme: JSONObject = JSONObject(),
-              plugins: [PluginEntry] = [], layout: JSONObject? = nil) {
+              plugins: [PluginEntry] = [], layout: JSONObject? = nil, layers: ConfigLayers? = nil) {
     self.configuration = configuration
     self.theme = theme
     self.plugins = plugins
     self.layout = layout
+    self.layers = layers
   }
 }
 

@@ -61,6 +61,21 @@ struct PluginInspector: View {
         .accessibilityIdentifier("plugins.inspector.enabled")
       }
 
+      if let layers = model.config?.layers, layers.isInherited(item.entry) {
+        Section {
+          Label(L10n.t("config.extends.inherited"), systemImage: "square.3.layers.3d.down.right")
+            .foregroundStyle(.secondary)
+          if layers.hasOwnEntry(item.entry) {
+            Text(L10n.t("config.extends.ownEntry"))
+            Button(L10n.t("config.extends.resetEntry")) { Task { await model.removeOwnEntry(item) } }
+              .disabled(busy || !layers.remoteFiles.isEmpty)
+              .accessibilityIdentifier("plugins.inspector.resetOwnEntry")
+            Note(L10n.t("config.extends.resetEntryNote", ["name": item.displayName]))
+          }
+        }
+        .accessibilityIdentifier("plugins.inspector.extends")
+      }
+
       if model.builtin(item) != nil {
         Section {
           Note(L10n.t("pluginsInstalled.builtinInspector"))

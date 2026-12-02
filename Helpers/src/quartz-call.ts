@@ -24,6 +24,11 @@
 //   fontRoles    {}                                → roles: { title|header|body|code|interface|heading: { weights, italic } }
 //                                                    builtins/fonts.ts resolveFontSpecs, googleFontHref (5.2.1)
 //   yamlHeader   {}                                → header: "…" ("" for none)     cli/plugin-data.js stringifyConfigYaml
+//   extendsConfig { data: <the file's value>, sources: [source, …] }
+//                                                  → extending: false, or extending: true, effective, base,
+//                                                    keys: [matchKey | null, …], localFiles: [path, …], remoteFiles: [url, …]
+//                                                    cli/plugin-data.js configExtends, loadConfigExtendsModule;
+//                                                    loader/config-extends.ts resolveExtends, pluginMatchKey (5.3)
 //   sources      { sources: [source, …] }          → read: [{ name, npm, local } | { error }, …]
 //                                                    plugin-data.js extractPluginName, parseGitSource (5.1)
 import { existsSync, readFileSync } from 'node:fs'
@@ -86,6 +91,34 @@ async function yamlHeader(project: string): Promise<Answer> {
   const out = (data.stringifyConfigYaml as (d: unknown, raw: string) => string)({ qh: 1 }, body)
   if (!out.endsWith(body)) return { state: 'failed', error: `unexpected writer output: ${JSON.stringify(out.slice(0, 200))}` }
   return { state: 'answered', header: out.slice(0, out.length - body.length) }
+}
+
+/** A config with `extends` as the build merges it (`resolveExtends`, which `resolveEffectiveConfig`
+ *  calls), what its bases give without the file's own changes (`{ extends }` alone, as Quartz's
+ *  `plugin remove` asks), Quartz's match key for each source, and the files of the chain. A base
+ *  that cannot be loaded is a `failed` with Quartz's own sentence. */
+async function extendsConfig(project: string, input: { data?: unknown; sources?: unknown }, offline: boolean): Promise<Answer> {
+  const cli = await cliModule(project, 'plugin-data.js')
+  if (typeof cli?.configExtends !== 'function' || typeof cli.loadConfigExtendsModule !== 'function') return missing
+  const data = input.data
+  if (!(cli.configExtends as (d: unknown) => boolean)(data)) return { state: 'answered', extending: false }
+  if (offline) process.env.QUARTZ_EXTENDS_OFFLINE = '1'
+  const mod = (await (cli.loadConfigExtendsModule as () => Promise<Module>)()) as Module
+  const configPath = join(project, 'quartz.config.yaml')
+  const remoteFiles: string[] = []
+  const fetchRemote = (url: string) => {
+    if (!remoteFiles.includes(url)) remoteFiles.push(url)
+    return (mod.fetchRemoteConfig as (u: string) => Promise<string>)(url)
+  }
+  const resolve = mod.resolveExtends as (d: unknown, f: string, o: unknown) => Promise<unknown>
+  const own = data as Record<string, unknown>
+  const effective = await resolve(own, configPath, { fetchRemote })
+  const base = await resolve({ extends: own.extends }, configPath, { fetchRemote })
+  const localFiles = await (mod.localExtendsFiles as (d: unknown, f: string, o: unknown) => Promise<string[]>)(own, configPath, { fetchRemote })
+  const matchKey = mod.pluginMatchKey as (s: unknown) => string
+  const sources = Array.isArray(input.sources) ? input.sources : []
+  const keys = sources.map((s) => { try { return matchKey(s) } catch { return null } })
+  return { state: 'answered', extending: true, effective, base, keys, localFiles, remoteFiles }
 }
 
 async function lockEntries(project: string): Promise<Answer> {
@@ -216,6 +249,7 @@ runHelper(async (request) => {
         case 'slugs': answers[question] = await slugs(project, input ?? {}); break
         case 'fontRoles': answers[question] = await fontRoles(project); break
         case 'yamlHeader': answers[question] = await yamlHeader(project); break
+        case 'extendsConfig': answers[question] = await extendsConfig(project, input ?? {}, offline); break
         default: answers[question] = failed(`unknown question ${question}`)
       }
     } catch (error) {

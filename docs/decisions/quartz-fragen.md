@@ -312,3 +312,43 @@ Am 5.4.2-Klon, eine Config mit `extends: default`, `pageTitle` und zwei Plugin-E
 - `quartz create` legt keine Config mit `extends` an; betroffen ist, wer sie selbst schreibt.
 
 Offen für Schritt 2 ff.: wie die Seiten die geltenden Werte zeigen und nur Abweichungen schreiben.
+
+## A3, Schritte 2 bis 5: `extends` lesen und schreiben (2026-12-02)
+
+**Lesen.** Nennt die Datei `extends`, fragt `ConfigFile.read` Quartz (`quartz-call`, Frage `extendsConfig`): die
+zusammengeführte Config (`resolveExtends`, wie `resolveEffectiveConfig` sie ruft), was die Basen allein geben (`{ extends }`,
+wie Quartz' `plugin remove` fragt), `pluginMatchKey` je Quelle und die Dateien der Kette (`localExtendsFiles`; Basen über
+https merkt der Helfer an einem eigenen `fetchRemote`). Die Seiten bekommen die zusammengeführte Config, `QuartzConfig.layers`
+trägt die Ebenen. Eine Basis, die nicht lädt, ist ein eigener Fehler mit Quartz' Satz (`Failure.extendsUnreadable`); kennt
+Quartz kein `extends` (vor 5.3), bleibt alles wie bisher.
+
+**Schreiben** (`ConfigLayers.overlay`): verglichen wird mit dem, was die Datei beim Speichern ergibt (die Seiten lesen nach
+eigenem Speichern nicht neu; ein gesetzter und zurückgenommener Wert bliebe sonst stehen). `configuration` mit `theme` und
+`layout`: Geändertes wird geschrieben, auch wenn es dem geerbten Wert gleicht; Entferntes wird `null`, wo eine Basis es setzt,
+sonst fällt es weg; Ungeändertes bleibt, wie die Datei es hat. `plugins`: je Plugin nach Quartz' Schlüssel in den eigenen
+Eintrag (der letzte, wie `overlayEntryFor`; angelegt als `{ source }`), `options` und `layout` wie oben, ein neues Plugin ganz
+angehängt; ein Plugin der Basis wird nur abgeschaltet, ein eigenes entfernt. `yaml-edit` schreibt im Modus `overlay` keine leere
+Plugin-Liste und keine Layout-Schlüssel, die die Anfrage nicht nennt. Eine Kette über https schreibt QuartzHub nicht
+(`Failure.extendsRemote`, mit Hinweis auf den Seiten).
+
+**Oberfläche:** Konfiguration und Plugins ▸ Installiert sagen, worauf die Config aufbaut (`ExtendsHint`); der Inspektor eines
+Plugins sagt „Kommt aus der Basis“ und bietet bei eigenem Eintrag „Eigene Einstellungen entfernen“ (`ConfigFile.removeOwnEntry`).
+
+Gemessen am 5.4.2-Klon (`extends: default`, Titel, graph aus, explorer mit Option ohne `enabled`):
+
+- gelesen 40 Plugins und 4 Theme-Schlüssel (vorher 2 und 0); unverändert gespeichert: Datei byte-gleich (vorher kam
+  `enabled: false` an den Explorer, und Quartz schaltete ihn ab);
+- Titel geändert und darkmode aus: nur `pageTitle` und ein Eintrag `{ source: darkmode, enabled: false }` kamen dazu; Titel
+  zurück: wieder der alte Wert in der Datei; „Eigene Einstellungen entfernen“ für darkmode: Eintrag weg. Quartz danach: 40
+  Plugins, explorer an, graph aus, darkmode an;
+- lokale Kette (Config → `presets/basis.yaml` → `default`): Basen „Quartz’ Standard, presets/basis.yaml“, `locale` aus der
+  Mitte gelesen; eine Priorität am Explorer landete als `layout: { priority: 5 }` im eigenen Eintrag, `basis.yaml` unberührt;
+- in der App (dunkel): Hinweis auf beiden Seiten, Inspektor des Explorers mit eigenem Eintrag, nach „Entfernen“ die Vorgabe der
+  Basis (`collapsed`) und die Datei ohne Explorer-Eintrag.
+
+Kerntests `ConfigLayersTests` (Überlagerung) und `extendsIsMergedByQuartzAndWrittenAsChanges` (Stellvertreter-Quartz;
+Gegenprobe ohne Zusammenführen: 4 Befunde). Nicht gemessen: eine Basis über https (braucht Netz).
+
+Offen aus dem Plan: einzelne Felder der Konfiguration als geerbt kennzeichnen (Schritt 5, bisher nur je Plugin); Vorlagen,
+Duplizieren und Snapshots mit den Dateien der Kette (Schritt 6: Duplizieren kopiert das Projekt samt Dateien darin, eine Basis
+außerhalb bricht; Snapshots halten nur `quartz.config.yaml`); Handbuch Teil Konfiguration.

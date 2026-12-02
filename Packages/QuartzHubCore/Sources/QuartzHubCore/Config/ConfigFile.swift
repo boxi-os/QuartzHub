@@ -26,6 +26,10 @@ public enum ConfigFile {
     case pluginsNotAList
     /// 1-based, as the sentence says it.
     case pluginEntryInvalid(index: Int)
+    /// The file `extends` a config that could not be loaded (Quartz's sentence), or Quartz could not be asked.
+    case extendsUnreadable(reason: String)
+    /// The chain has a base fetched over https: QuartzHub shows it and leaves the file to the user.
+    case extendsRemote(url: String)
 
     public var message: String {
       switch self {
@@ -34,6 +38,8 @@ public enum ConfigFile {
       case .notAMapping: L10n.t("main.configNotAMapping")
       case .pluginsNotAList: L10n.t("main.configPluginsNotAList")
       case .pluginEntryInvalid(let index): L10n.t("main.configPluginEntryInvalid", ["index": String(index)])
+      case .extendsUnreadable(let reason): L10n.t("config.extends.unreadable", ["reason": reason])
+      case .extendsRemote(let url): L10n.t("config.extends.remote", ["url": url])
       }
     }
   }
@@ -58,7 +64,36 @@ public enum ConfigFile {
     default: throw Failure.notAMapping
     }
     guard case .object(let file)? = answer["value"] else { throw Failure.notAMapping }
-    return try shape(file)
+    let config = try shape(file)
+    guard ConfigLayers.mentionsExtends(file) else { return config }
+    return try await layered(file, plain: config, project: project, runtime: runtime)
+  }
+
+  /// The merged configuration with its layers, as the project's Quartz merges it; the file as it is
+  /// when Quartz says it extends nothing or knows no `extends` (before 5.3).
+  static func layered(_ file: JSONObject, plain: QuartzConfig, project: String, runtime: RuntimeLocation) async throws -> QuartzConfig {
+    let sources = sourcesOf(file["plugins"])
+    switch await QuartzCall.extendsConfig(project: project, data: file, sources: sources, runtime: runtime) {
+    case .missing, .answered(nil): return plain
+    case .failed(let reason): throw Failure.extendsUnreadable(reason: reason)
+    case .answered(let extending?):
+      var config = try shape(extending.effective)
+      // The keys of every source in the merged list, too: a later write matches them.
+      let all = sources + config.plugins.compactMap(\.source) + sourcesOf(extending.base["plugins"])
+      var keys: [String: String] = [:]
+      for (source, key) in zip(sources, extending.keys) { if let key { keys[ConfigLayers.sourceKey(source)] = key } }
+      let unknown = all.filter { keys[ConfigLayers.sourceKey($0)] == nil }
+      if !unknown.isEmpty, case .answered(let more?) = await QuartzCall.extendsConfig(project: project, data: file, sources: unknown, runtime: runtime) {
+        for (source, key) in zip(unknown, more.keys) { if let key { keys[ConfigLayers.sourceKey(source)] = key } }
+      }
+      config.layers = ConfigLayers(own: file, effective: extending.effective, base: extending.base, matchKeys: keys,
+                                   localFiles: extending.localFiles, remoteFiles: extending.remoteFiles)
+      return config
+    }
+  }
+
+  static func sourcesOf(_ plugins: JSONValue?) -> [JSONValue] {
+    plugins?.arrayValue?.compactMap { $0.objectValue?["source"] } ?? []
   }
 
   /// readConfig's `{ theme, ...configuration }` and the plugin map, from the file's value.
@@ -120,6 +155,83 @@ public enum ConfigFile {
     }
   }
 
+  /// The write request for a config that extends another: the file's value as it is now, with what
+  /// the page changed from the merged configuration it was handed (`ConfigLayers.overlay`). Nil when
+  /// the file no longer extends anything: the merged configuration is then written whole.
+  static func overlayRequest(_ config: QuartzConfig, _ layers: ConfigLayers, existing: String, project: String,
+                             runtime: RuntimeLocation) async throws -> JSONObject? {
+    let answer = try await Helper.call("yaml-edit", JSONObject([("op", .string("read")), ("text", .string(existing))]), runtime: runtime)
+    if let reason = firstError(answer) { throw Failure.notParseable(reason: reason) }
+    let own = answer["value"]?.objectValue ?? JSONObject()
+    guard ConfigLayers.mentionsExtends(own) else { return nil }
+    // Compared with what the file gives now, not with what the page read: a page does not read again
+    // after its own save, and a value set and then taken back would otherwise stay in the file.
+    let read = try shape(layers.effective)
+    let sources = sourcesOf(own["plugins"]) + read.plugins.compactMap(\.source) + config.plugins.compactMap(\.source)
+    let extending: QuartzCall.Extending
+    switch await QuartzCall.extendsConfig(project: project, data: own, sources: sources, runtime: runtime) {
+    case .missing, .answered(nil): return nil
+    case .failed(let reason): throw Failure.extendsUnreadable(reason: reason)
+    case .answered(let answered?): extending = answered
+    }
+    var keys = layers.matchKeys
+    for (source, key) in zip(sources, extending.keys) { if let key { keys[ConfigLayers.sourceKey(source)] = key } }
+    if let url = extending.remoteFiles.first { throw Failure.extendsRemote(url: url) }
+    let before = try shape(extending.effective)
+    let next = ConfigLayers.overlay(own: own, before: before, after: config, base: extending.base) { keys[ConfigLayers.sourceKey($0)] }
+    return ownRequest(next, existing: existing, project: project)
+  }
+
+  /// The write request for the file's own value `next` (a config with `extends`).
+  static func ownRequest(_ next: JSONObject, existing: String, project: String) -> JSONObject {
+    var configuration = next["configuration"]?.objectValue ?? JSONObject()
+    let theme = configuration["theme"]?.objectValue ?? JSONObject()
+    configuration["theme"] = nil
+    let plugins: [JSONValue] = (next["plugins"]?.arrayValue ?? []).map { entry in
+      guard case .object(var object) = entry else { return entry }
+      if case .string(let source)? = object["source"], let own = FramePaths.ownFramePath(project: project, source) {
+        object["source"] = .string(own)
+      }
+      return .object(object)
+    }
+    var request = JSONObject([("op", .string("write")), ("text", .string(existing)), ("overlay", .bool(true)),
+                              ("configuration", .object(configuration)), ("theme", .object(theme)), ("plugins", .array(plugins))])
+    if let layout = next["layout"]?.objectValue { request["layout"] = .object(layout) }
+    return request
+  }
+
+  /// Takes the file's own entries for one plugin out of a config with `extends` (matched by Quartz's
+  /// key), so the base's settings apply again; what Quartz's `plugin remove` leaves of a base's plugin.
+  public static func removeOwnEntry(_ entry: PluginEntry, of config: QuartzConfig, project: String,
+                                    runtime: RuntimeLocation = .current, snapshot: SnapshotStore.Take? = nil) async throws {
+    guard let layers = config.layers, let key = layers.matchKey(entry.source) else { return }
+    if let snapshot { _ = try await snapshot(project, "configChange", "") }
+    try await ProjectLock.config.run(project) {
+      let url = path(project: project)
+      let existing = String(decoding: try Posix.read(url), as: UTF8.self)
+      let answer = try await Helper.call("yaml-edit", JSONObject([("op", .string("read")), ("text", .string(existing))]), runtime: runtime)
+      if let reason = firstError(answer) { throw Failure.notParseable(reason: reason) }
+      var own = answer["value"]?.objectValue ?? JSONObject()
+      guard ConfigLayers.mentionsExtends(own) else { return }
+      if let url = layers.remoteFiles.first { throw Failure.extendsRemote(url: url) }
+      let sources = sourcesOf(own["plugins"])
+      guard case .answered(let extending?) = await QuartzCall.extendsConfig(project: project, data: own, sources: sources, runtime: runtime)
+      else { return }
+      let drop = Set(zip(sources, extending.keys).compactMap { $0.1 == key ? ConfigLayers.sourceKey($0.0) : nil })
+      own["plugins"] = .array((own["plugins"]?.arrayValue ?? []).filter { item in
+        !drop.contains(ConfigLayers.sourceKey(item.objectValue?["source"]))
+      })
+      var request = ownRequest(own, existing: existing, project: project)
+      if case .answered(let header) = await QuartzCall.yamlHeader(project: project, runtime: runtime), !header.isEmpty {
+        request["header"] = .string(header)
+      }
+      let written = try await Helper.call("yaml-edit", request, runtime: runtime)
+      if let reason = firstError(written) { throw Failure.notParseable(reason: reason) }
+      guard let text = written["text"]?.stringValue else { throw Helper.Failure.broken("no text in \(written.keys)") }
+      try JSONStore.writeAtomic(Data(text.utf8), to: path(project: project))
+    }
+  }
+
   static func writeNow(_ config: QuartzConfig, project: String, runtime: RuntimeLocation) async throws {
     let url = path(project: project)
     let existing = Posix.exists(url) ? String(decoding: try Posix.read(url), as: UTF8.self) : ""
@@ -139,6 +251,9 @@ public enum ConfigFile {
                               ("configuration", .object(config.configuration)), ("theme", .object(config.theme)),
                               ("plugins", .array(plugins))])
     if let layout = config.layout { request["layout"] = .object(layout) }
+    if let layers = config.layers, let overlay = try await overlayRequest(config, layers, existing: existing, project: project, runtime: runtime) {
+      request = overlay
+    }
     // Quartz's CLI puts its schema line before a config without one; QuartzHub does the same, with
     // the line the project's Quartz writes (decisions/quartz-fragen.md, A2).
     if case .answered(let header) = await QuartzCall.yamlHeader(project: project, runtime: runtime), !header.isEmpty {

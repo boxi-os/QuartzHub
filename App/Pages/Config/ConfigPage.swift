@@ -113,6 +113,11 @@ struct ConfigPage: View {
         .padding(.horizontal, Spacing.page)
         .padding(.top, Spacing.s)
       }
+      if let layers = model.config?.layers {
+        ExtendsHint(layers: layers, project: project.path)
+          .padding(.horizontal, Spacing.page)
+          .padding(.top, Spacing.s)
+      }
       ContentFolderSection(project: project)
       if model.loadError == nil, model.config == nil {
         ProgressView(L10n.t("configEditor.loading")).frame(maxWidth: .infinity).padding(Spacing.xl)

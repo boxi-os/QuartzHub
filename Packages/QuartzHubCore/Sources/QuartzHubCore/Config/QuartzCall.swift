@@ -133,6 +133,32 @@ public enum QuartzCall {
 
   private static let headerCache = Mutex<[String: (stamp: String, reply: Reply<String>)]>([:])
 
+  public struct Extending: Sendable, Equatable {
+    public var effective: JSONObject
+    public var base: JSONObject
+    /// Quartz's match key per source asked, in order; nil where it named none.
+    public var keys: [String?]
+    public var localFiles: [String]
+    public var remoteFiles: [String]
+  }
+
+  /// A config file's value with its `extends` applied as the build does (Quartz 5.3+): nil inside
+  /// `.answered` when Quartz says the file extends nothing. `sources` are matched with Quartz's
+  /// `pluginMatchKey`. A base that cannot be loaded is `.failed` with Quartz's sentence.
+  public static func extendsConfig(project: String, data: JSONObject, sources: [JSONValue],
+                                   runtime: RuntimeLocation = .current) async -> Reply<Extending?> {
+    let input = JSONObject([("data", .object(data)), ("sources", .array(sources))])
+    let result = await ask(project: project, [("extendsConfig", input)], runtime: runtime, timeout: .seconds(60))
+    return reply(result, "extendsConfig") { answer -> Extending?? in
+      guard answer["extending"] == .bool(true) else { return .some(nil) }
+      guard case .object(let effective)? = answer["effective"], case .object(let base)? = answer["base"],
+            case .array(let keys)? = answer["keys"], keys.count == sources.count else { return nil }
+      return .some(Extending(effective: effective, base: base, keys: keys.map(\.stringValue),
+                             localFiles: answer["localFiles"]?.arrayValue?.compactMap(\.stringValue) ?? [],
+                             remoteFiles: answer["remoteFiles"]?.arrayValue?.compactMap(\.stringValue) ?? []))
+    }
+  }
+
   public struct SourceReading: Sendable, Equatable {
     public var name: String
     public var npm: Bool

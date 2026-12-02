@@ -142,6 +142,8 @@ struct ConfigFileTests {
     case .notAMapping: "configNotAMapping"
     case .pluginsNotAList: "configPluginsNotAList"
     case .pluginEntryInvalid(let index): "configPluginEntryInvalid \(index)"
+    case .extendsUnreadable(let reason): "configExtendsUnreadable \(reason)"
+    case .extendsRemote(let url): "configExtendsRemote \(url)"
     }
   }
 

@@ -53,6 +53,44 @@ struct QuartzCallTests {
                                 "\(realProject)/.quartz/plugins/quartz-forms", "\(realProject)/.quartz/plugins/z"]))
   }
 
+  /// `extends` through Quartz's own merge: a stand-in that merges `plugins` by last path segment;
+  /// `ConfigFile.read` hands the merged list out, a write puts only the change into the file, and a
+  /// base that cannot be loaded is Quartz's sentence.
+  @Test func extendsIsMergedByQuartzAndWrittenAsChanges() async throws {
+    try write("quartz/cli/plugin-data.js", """
+    export function configExtends(d) { return d != null && d.extends != null }
+    export async function loadConfigExtendsModule() {
+      const key = (s) => String(s).split("/").pop()
+      const base = { configuration: { pageTitle: "Base" }, plugins: [
+        { source: "@q/graph", enabled: true }, { source: "@q/explorer", enabled: true }] }
+      return {
+        pluginMatchKey: key,
+        fetchRemoteConfig: async () => { throw new Error("no web") },
+        localExtendsFiles: async () => [process.cwd() + "/quartz.config.default.yaml"],
+        resolveExtends: async (d) => {
+          if (d.extends === "broken") throw new Error("broken not found")
+          const plugins = base.plugins.map((p) => ({ ...p, ...((d.plugins ?? []).find((o) => key(o.source) === key(p.source)) ?? {}) }))
+          return { configuration: { ...base.configuration, ...(d.configuration ?? {}) }, plugins }
+        },
+      }
+    }
+    """)
+    try write("quartz.config.yaml", "extends: default\nplugins:\n  - source: \"@q/graph\"\n    enabled: false\n")
+    var config = try await ConfigFile.read(project: project, runtime: HelperRuntime.runtime)
+    #expect(config.plugins.map(\.name) == ["graph", "explorer"])
+    #expect(config.configuration["pageTitle"] == .string("Base"))
+    #expect(config.layers?.baseNames(project: project) == [L10n.t("config.extends.default")])
+    config.configuration["pageTitle"] = .string("Mine")
+    try await ConfigFile.write(config, project: project, runtime: HelperRuntime.runtime)
+    let text = String(decoding: try Posix.read("\(project)/quartz.config.yaml"), as: UTF8.self)
+    #expect(text == "extends: default\nplugins:\n  - source: \"@q/graph\"\n    enabled: false\nconfiguration:\n  pageTitle: Mine\n", "\(text)")
+
+    try write("quartz.config.yaml", "extends: broken\n")
+    await #expect(throws: ConfigFile.Failure.extendsUnreadable(reason: "broken not found")) {
+      try await ConfigFile.read(project: project, runtime: HelperRuntime.runtime)
+    }
+  }
+
   @Test func withoutTheFunctionItIsMissingAndAThrowIsFailed() async throws {
     #expect(await QuartzCall.pluginDirs(project: project, sources: [.string("a")], runtime: HelperRuntime.runtime) == .missing)
     try write("quartz/cli/plugin-data.js", "export const other = 1\n")

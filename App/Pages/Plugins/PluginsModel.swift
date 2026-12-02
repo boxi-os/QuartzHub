@@ -275,6 +275,23 @@ final class PluginsModel {
     return true
   }
 
+  /// Takes the file's own entry for a plugin a base brings (`extends`): the base's settings apply again.
+  func removeOwnEntry(_ item: IndexedPlugin) async {
+    guard let config, !busy else { return }
+    await writes?.value
+    let environment = await AppServices.current()
+    do {
+      try await ConfigFile.removeOwnEntry(item.entry, of: config, project: project.path, runtime: environment.runtime,
+                                          snapshot: SnapshotStore.live(environment: environment).take)
+      await reload()
+      flagSaved(item.index)
+    } catch {
+      failures += 1
+      await reload()
+      message = ConfigModel.message(error)
+    }
+  }
+
   /// Cancelling a setup's first run: the new entry out, the priorities the run renumbered back as
   /// they were before ➕, without a snapshot (➕ took the setup's one).
   func cancelSetup(index: Int, run: SetupRun?) async -> Bool {

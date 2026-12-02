@@ -4614,6 +4614,158 @@
         }
       }
     },
+    "config.extends.default" : {
+      "comment" : "Name of quartz.config.default.yaml (extends: default) inside config.extends.hint",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quartz’ Standard"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quartz’s defaults"
+          }
+        }
+      }
+    },
+    "config.extends.hint" : {
+      "comment" : "Callout on Configuration and Plugins when quartz.config.yaml uses extends; bases is a list of names",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Konfiguration baut auf {{bases}} auf. QuartzHub zeigt, was gilt, und schreibt nur deine Änderungen in quartz.config.yaml."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This configuration extends {{bases}}. QuartzHub shows what applies and writes only your changes to quartz.config.yaml."
+          }
+        }
+      }
+    },
+    "config.extends.inherited" : {
+      "comment" : "Plugin inspector: the plugin is configured by an extended config",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommt aus der Basis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comes from the base"
+          }
+        }
+      }
+    },
+    "config.extends.ownEntry" : {
+      "comment" : "Plugin inspector: the file has its own entry for an inherited plugin",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Einstellungen in quartz.config.yaml"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Own settings in quartz.config.yaml"
+          }
+        }
+      }
+    },
+    "config.extends.remote" : {
+      "comment" : "Error on save and callout when an extends chain includes an https URL",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Konfiguration baut auf einer Datei aus dem Netz auf ({{url}}). QuartzHub zeigt sie nur an; ändere quartz.config.yaml selbst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The configuration extends a file from the web ({{url}}). QuartzHub only shows it; edit quartz.config.yaml yourself."
+          }
+        }
+      }
+    },
+    "config.extends.resetEntry" : {
+      "comment" : "Plugin inspector button: removes the file's entry so the base's settings apply again",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Einstellungen entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove own settings"
+          }
+        }
+      }
+    },
+    "config.extends.resetEntryNote" : {
+      "comment" : "Note under the reset button in the plugin inspector",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach gilt wieder, was die Basis für {{name}} festlegt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afterwards, what the base sets for {{name}} applies again."
+          }
+        }
+      }
+    },
+    "config.extends.unreadable" : {
+      "comment" : "Error when quartz.config.yaml uses extends and a base cannot be loaded; reason is Quartz's message",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Konfiguration baut auf einer anderen auf, die nicht geladen werden konnte: {{reason}}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The configuration extends another one that could not be loaded: {{reason}}"
+          }
+        }
+      }
+    },
     "configEditor.descriptions.localization" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,

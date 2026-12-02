@@ -142,6 +142,7 @@ struct InstalledTab: View {
           .accessibilityIdentifier("plugins.count")
       }
       if filtering { Note(L10n.t("pluginsInstalled.reorderDisabledByFilter")) }
+      if let layers = model.config?.layers { ExtendsHint(layers: layers, project: model.project.path) }
       if model.markdownOrderProblem {
         Callout(.warning) {
           Text(L10n.t("pluginsInstalled.markdownOrder"))
