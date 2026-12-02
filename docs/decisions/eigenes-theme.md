@@ -369,3 +369,23 @@ Schritt; die neue Grundvorlage ersetzt `qc-basic.qtpl` unter derselben Adresse.
   kann oder aus `themes/` führt, wird nicht geschrieben (`outside` im Plan, `fileOutsideProject` beim Import).
 - Der Plan zählt jede Datei als neu, gleich oder ersetzt/behalten. Gegenprobe des Tests: „Projekt gewinnt“ ohne Ausnahme und
   ohne Namensprüfung machen ihn rot.
+
+### B6b: Umstellen im Kern
+
+- `ThemeMigration`: Snapshot (`styleChange`, „QuartzHub Basis“), dann das Theme aus der Config (ein vorhandener Ordner des
+  Namens wird genommen, wie er ist), die Variablen in Obsidians Namen aus `_quartzcontrol.scss` in dessen Block `variables`,
+  dann `content.scss` und `callouts.scss` auf die Website-Schicht aus B3 (`Resources/theme-basis/website/`). Gekürzt wird nur
+  eine Datei, die Byte für Byte eine Fassung ist, die qc-basic ausgeliefert hat (SHA-256 aus der Geschichte von
+  `Resources/templates/qc-basic.qtpl`: zwei Fassungen von `content.scss`, eine von `callouts.scss`; Example hat die neuere,
+  gui-test und QuartzHub-Web die ältere). Eine geänderte bleibt und wird genannt. Die Config schreibt die Seite über ihren
+  Speicherweg (Eintrag, Google-Schriften, `extends`).
+- Der Plan nennt außerdem Variablen in Quartz' Farbnamen (`--secondary`, gui-test hat eine): Sie bleiben, wirken mit einem Theme
+  aber innerhalb der Notiz nicht mehr (B1). Und ein Theme der Liste, das die Website gerade lädt, wird ersetzt.
+- **`components-note.scss` bleibt.** Die 20 px Mehrhöhe des Eigenschaften-Blocks aus B3 (Seite `2-formatierung`, 181 → 200 px)
+  kommen nicht von qc-basic: Quartz 5.4 rendert die Eigenschaften mit Obsidians Klassen (`metadata-container`,
+  `metadata-property` …), Quartz' eigene Regeln dafür liegen in `@layer quartz-base`, und mit einem Theme gewinnen Obsidians aus
+  `@layer obsidian` (Höhe je Zeile `--metadata-input-height`, Abstände, Schlüsselspalte, Pillen). Ein Versuch, sie über Obsidians
+  `--metadata-*`-Variablen an `.note-properties` zurückzubiegen, kam nicht hin (Schlüsselspalte 35 % und Ausrichtung sind Quartz'
+  Regeln, keine Variablen); ganz zurück hieße, Quartz' Regeln in die Website-Schicht abzuschreiben. Obsidians Darstellung ist
+  in Hell und Dunkel sauber und gleicht dem Vault. Die Datei selbst hat nur Website-Regeln (Gliederung, Rückverweise, Graph).
+- Gegenprobe der Tests: Kürzen ohne Prüfung der Fassung und der Snapshot nach dem Anlegen machen sie rot.
