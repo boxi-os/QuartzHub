@@ -408,7 +408,11 @@ struct StageTab: View {
         Group {
           if name == "center" {
             VStack(spacing: 12) {
+              // Its own height: with both areas stretchable the stack split the cell between them,
+              // and four chips before the body ran over "Seiteninhalt" while the empty area after it
+              // got the rest (2026-12-02). After the body takes what is left, as a drop target.
               areaBox(position: "beforeBody", facts)
+                .fixedSize(horizontal: false, vertical: true)
               pageContent
               areaBox(position: "afterBody", facts)
             }
