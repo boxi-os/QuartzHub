@@ -255,6 +255,16 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
    Snapshot; Vorlagenpakete (`TemplatePackage`, Teil Stile/Theme) anpassen. Der alte Weg (Basis-Farben in
    der Config, Variablen in `_quartzcontrol.scss`) bleibt eine Übergangsfassung lang lesbar und wird dann
    entfernt (entschieden). Neue Dateien liest QuartzControl 1.3 nicht, das ist unkritisch.
+
+   **Zuschnitt (Nutzer, 2026-12-02):** Die Config bleibt Quelle der Farben und Schriften, das eigene Theme folgt (wie
+   B4). Der Weg ohne eigenes Theme (Quartz' Standard oder ein Community-Theme unverändert, Variablen in Quartz' Namen in
+   `_quartzcontrol.scss`) bleibt vollwertig und wird **nicht** entfernt; das ersetzt den Satz oben. „Auf eigenes Theme
+   umstellen…“ macht an einem qc-basic-Projekt alles in einem Schritt nach einem Snapshot: „QuartzHub Basis“ anlegen und
+   verwenden, Variablen in Obsidians Namen hinein, qc-basics `content`, `callouts` und `components-note` auf die
+   Website-Schicht kürzen, nur wo die Datei unverändert qc-basics ist (geänderte bleiben und werden genannt). Die neue
+   Grundvorlage ersetzt `qc-basic.qtpl` unter derselben Adresse; ältere Fassungen bekommen damit ein Projekt ohne Theme-Ordner.
+   In vier Schritten: a) der Vorlagenteil „Theme“ trägt den Ordner eines eigenen Themes, b) Umstellen im Kern, c) Umstellen
+   in der App, d) die Grundvorlage mit QuartzHub Basis.
 7. **Handbuch** Teil Gestaltung (4), Aufnahmen, `decisions/`, Rauchtest.
 
 ## Noch offen

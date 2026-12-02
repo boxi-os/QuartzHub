@@ -44,7 +44,12 @@ public enum ThemeExport {
   @discardableResult
   public static func toFolder(project: String, name: String, parent: String, replace: Bool = false) throws -> String {
     let target = NodePath.join(parent, name)
-    let entries = try entries(project: project, name: name)
+    try write(try entries(project: project, name: name), to: target, replace: replace)
+    return target
+  }
+
+  /// A theme's files into `target`, the rule of `toFolder`; also a template's theme folder (B6).
+  static func write(_ entries: [(name: String, data: Data)], to target: String, replace: Bool) throws {
     switch Posix.kind(target) {
     case nil: break
     case .directory?: if !replace { throw Failure.exists(target) }
@@ -58,7 +63,6 @@ public enum ThemeExport {
     for entry in entries { try JSONStore.writeAtomic(entry.data, to: NodePath.join(target, entry.name)) }
     let license = NodePath.join(target, ThemeAuthoring.licenseFile)
     if !entries.contains(where: { $0.name == ThemeAuthoring.licenseFile }), Posix.kind(license) == .file { try Posix.unlink(license) }
-    return target
   }
 
   /// Whether `<parent>/<name>` is there (the sheet asks before replacing).

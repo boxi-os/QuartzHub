@@ -61627,13 +61627,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das gewählte Theme mit allen seinen Einstellungen. Geladen wird es beim nächsten Build."
+            "value" : "Das gewählte Theme mit allen seinen Einstellungen, ein eigenes mit seinem Ordner unter themes/. Geladen wird es beim nächsten Build."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The chosen theme with all its settings. It is loaded at the next build."
+            "value" : "The chosen theme with all its settings, an own one with its folder under themes/. It is loaded at the next build."
           }
         }
       }
@@ -61645,13 +61645,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Community-Theme"
+            "value" : "Theme"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Community theme"
+            "value" : "Theme"
           }
         }
       }
@@ -64309,6 +64309,25 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "templates.warnings.themeFolderKept" : {
+      "comment" : "Template import, Projekt gewinnt: the project already has an own theme folder of the package's theme's name",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner des Themes „{{detail}}“ blieb, wie er im Projekt ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The theme folder “{{detail}}” was left as it is in the project."
           }
         }
       }

@@ -351,3 +351,21 @@ Entschieden (Nutzer, 2026-12-02): drei Ziele (Ordner, ZIP, direkt in einen Vault
   einem Sheet heraus fragt sie deshalb als eigenes Fenster (`window: nil`). Und `strings.mjs` bekam `\n\n` aus der Shell
   wörtlich: Absätze in einem Text über die Shell mit `$'…'` übergeben oder danach im Katalog prüfen.
 
+
+## B6: Übergang
+
+Entschieden (Nutzer, 2026-12-02): Die Config bleibt Quelle, das eigene Theme folgt. Der Weg ohne eigenes Theme bleibt und
+wird nicht entfernt (das ersetzt den Satz im Plan, der alte Weg gehe nach einer Übergangsfassung). Umstellen in einem
+Schritt; die neue Grundvorlage ersetzt `qc-basic.qtpl` unter derselben Adresse.
+
+### B6a: Der Vorlagenteil „Theme“ trägt den Ordner
+
+- Lädt der Eintrag ein eigenes Theme (`theme: ./themes/<Name>` mit Ordner), nimmt der Teil `theme.css`, `manifest.json` und,
+  wenn da, `LICENSE` mit (`files/themes/<Name>/…`, im Teil `own` mit Name und Dateien); der Eintrag allein zeigte sonst ins
+  Leere. Der Teil heißt in der Liste „Theme“ statt „Community-Theme“.
+- Der Import schreibt den Ordner vor dem Eintrag, mit derselben Regel wie der Export in einen Ordner (`ThemeExport.write`):
+  nur die drei Dateien, eine `LICENSE`, die das Paket nicht hat, geht, kein Schreiben durch einen Link. „Projekt gewinnt“
+  lässt einen vorhandenen Ordner des Namens, wie er ist (Warnung `themeFolderKept`). Ein Name, der kein Theme-Ordner sein
+  kann oder aus `themes/` führt, wird nicht geschrieben (`outside` im Plan, `fileOutsideProject` beim Import).
+- Der Plan zählt jede Datei als neu, gleich oder ersetzt/behalten. Gegenprobe des Tests: „Projekt gewinnt“ ohne Ausnahme und
+  ohne Namensprüfung machen ihn rot.

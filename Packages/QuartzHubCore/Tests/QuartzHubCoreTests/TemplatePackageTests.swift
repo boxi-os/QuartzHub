@@ -432,6 +432,59 @@ struct TemplatePackageTests {
     }
   }
 
+  /// An own theme (B6) goes with its folder: the entry alone would load nothing. The import writes
+  /// the folder before the entry; "Projekt gewinnt" keeps a folder of the name, "Vorlage gewinnt"
+  /// changes only the theme's files.
+  @Test func anOwnThemeTravelsWithItsFolder() async throws {
+    let scratch = try HostPathTests.Scratch(umlaut: true)
+    let work = Self.realpath(scratch.path)
+    let initial = try JSJSON.parse(Data(contentsOf: Self.fixtures.appendingPathComponent("initial.json"))).objectValue!
+    let blobs = try JSJSON.parse(Data(contentsOf: Self.fixtures.appendingPathComponent("blobs.json"))).objectValue!
+    let environment = await ToolEnvironment.resolve(runtime: .repository, nodeMode: .embedded)
+    let read: LayoutFrames.ReadConfig = { try await ConfigFile.read(project: $0, runtime: .repository) }
+    let stub = PluginCommands.Result(success: true, output: "")
+    let templates = TemplatePackage(
+      runtime: .repository, locales: LocaleFiles(environment: environment), frames: LayoutFrames(readConfig: read),
+      fonts: FontService(readConfig: read), npm: { _, _ in stub }, addPlugin: { _, _ in stub }, head: { _ in nil },
+      snapshot: { _, _, _ in }, app: ("QuartzHub", "0.0.0-test"))
+    let source = "\(work)/quelle", target = "\(work)/ziel"
+    for project in [source, target] {
+      try Self.build(project, initial["fresh"]!.objectValue!, blobs: blobs, work: work)
+      try Self.core3Stub(project)
+    }
+    try await ThemeAuthoring.create(project: source, name: "Grün", start: .basis)
+    let config = try await ConfigFile.read(project: source, runtime: .repository)
+    try await ConfigFile.write(ThemeAuthoring.using(config, name: "Grün"), project: source, runtime: .repository)
+    let package = "\(work)/grün.qtpl"
+    let exported = try await templates.export(project: source, to: package, name: "Grün", parts: ["theme"], scope: .changed)
+    #expect(exported.parts.first?.stats["files"] == .number(3))
+
+    let plan = try #require(try await templates.plan(project: target, package: package)?.parts.first { $0.id == "theme" })
+    #expect(plan.additions == [.string("./themes/Grün"), .string("themes/Grün/theme.css"), .string("themes/Grün/manifest.json"), .string("themes/Grün/LICENSE")])
+    _ = try await templates.importPackage(project: target, package: package, parts: ["theme"], strategy: .packageWins)
+    let folder = ThemeAuthoring.folder(project: target, name: "Grün")
+    for file in ["theme.css", "manifest.json", "LICENSE"] {
+      #expect(try Posix.read(NodePath.join(folder, file)) == Posix.read(NodePath.join(ThemeAuthoring.folder(project: source, name: "Grün"), file)), "\(file)")
+    }
+    #expect(ThemeAuthoring.active(try await ConfigFile.read(project: target, runtime: .repository)) == "Grün")
+    let again = try #require(try await templates.plan(project: target, package: package)?.parts.first { $0.id == "theme" })
+    #expect(again.notes.filter { $0.hasPrefix("identical:") }.count == 3 && again.conflicts == [.string("./themes/Grün")])
+
+    // The project's own changes: kept under projectWins, replaced under packageWins.
+    let css = NodePath.join(folder, "theme.css")
+    try Posix.write(css, Data("/* meins */\n".utf8))
+    let kept = try await templates.importPackage(project: target, package: package, parts: ["theme"], strategy: .projectWins)
+    #expect(kept.warnings == ["themeFolderKept:Grün", "themeSkipped"])
+    #expect(String(decoding: try Posix.read(css), as: UTF8.self) == "/* meins */\n")
+    _ = try await templates.importPackage(project: target, package: package, parts: ["theme"], strategy: .packageWins)
+    #expect(try Posix.read(css) == Posix.read(NodePath.join(ThemeAuthoring.folder(project: source, name: "Grün"), "theme.css")))
+
+    // A name that leaves themes/, or a link on the way, is not written.
+    #expect(TemplatePackage.ownThemeTarget(target, "../x") == nil && TemplatePackage.ownThemeTarget(target, "..") == nil)
+    try Posix.symlink(work, "\(source)/themes/Link")
+    #expect(TemplatePackage.ownThemeTarget(source, "Link") == nil)
+  }
+
   /// One run with a strategy per part (user, 2026-11-22) writes what two runs wrote before, one per
   /// strategy, the parts in the same order: "own" has frames, presets, styles and variables of its
   /// own, so both strategies change something.

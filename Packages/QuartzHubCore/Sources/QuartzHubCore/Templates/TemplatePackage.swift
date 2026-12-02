@@ -738,9 +738,39 @@ public struct TemplatePackage: Sendable {
     let entry = config.plugins[index].object
     let themeId = entry["options"]?["theme"]?.stringValue
     let settings = entry["options"]?["styleSettings"]
-    return Collected(payload: .object(JSONObject([("entry", .object(entry)), ("themeId", themeId.map(JSONValue.string) ?? .null)])),
-                     stats: JSONObject([("styleSettings", .number(Double(JS.truthy(settings) && JS.isObject(settings) ? JS.keyCount(settings!) : 0)))]),
+    var payload = JSONObject([("entry", .object(entry)), ("themeId", themeId.map(JSONValue.string) ?? .null)])
+    var stats = JSONObject([("styleSettings", .number(Double(JS.truthy(settings) && JS.isObject(settings) ? JS.keyCount(settings!) : 0)))])
+    var files: [ZipArchive.Entry] = []
+    // An own theme (B6) travels with its folder: the entry alone would point at nothing.
+    if let name = themeId.flatMap(ThemeAuthoring.name(ofEntry:)), ThemeAuthoring.names(project: project).contains(name) {
+      let own = try ThemeExport.entries(project: project, name: name)
+      payload["own"] = .object(JSONObject([("name", .string(name)), ("files", .array(own.map { .string($0.name) }))]))
+      files = own.map { ZipArchive.Entry(name: Self.ownThemeFile(name, $0.name), data: $0.data) }
+      stats["files"] = .number(Double(own.count))
+    }
+    return Collected(payload: .object(payload), files: files, stats: stats,
                      requires: [Dependency(name: Self.themeCore, version: Self.installedVersion(project, Self.themeCore))])
+  }
+
+  static func ownThemeFile(_ name: String, _ file: String) -> String { "files/themes/\(name)/\(file)" }
+
+  /// The own theme a payload brings, with each file's bytes; a file that is not one of a theme
+  /// folder's three, or not in the package, is left out. nil without one.
+  static func ownTheme(_ payload: JSONValue, _ files: ZipArchive.Files) throws -> (name: String, entries: [(name: String, data: Data)])? {
+    guard let own = payload["own"], own != .null else { return nil }
+    let name = own["name"].map(JS.string) ?? "undefined"
+    var entries: [(name: String, data: Data)] = []
+    for file in try names(own["files"], "files") where ThemeExport.files.contains(file) {
+      if let data = files[ownThemeFile(name, file)] { entries.append((file, data)) }
+    }
+    return (name, entries)
+  }
+
+  /// Where the theme's folder goes, nil for a name that is no theme folder's or a way out of
+  /// `themes/` (a package is no trust boundary).
+  static func ownThemeTarget(_ project: String, _ name: String) -> String? {
+    guard ThemeAuthoring.check(name: name) == nil else { return nil }
+    return PackagePaths.writable(project, NodePath.join(ThemeAuthoring.directory, name))
   }
 
   static let themeCore = "@quartz-themes/core"
@@ -758,6 +788,19 @@ public struct TemplatePackage: Sendable {
     } else {
       plan.additions.append(payload["themeId"].flatMap { $0 == .null ? nil : $0 } ?? .string(Self.themeCore))
     }
+    if let own = try Self.ownTheme(payload, run.files) {
+      let shown = NodePath.join(ThemeAuthoring.directory, own.name)
+      guard let target = Self.ownThemeTarget(run.project, own.name) else {
+        plan.notes.append("outside:\(shown)")
+        return plan
+      }
+      for entry in own.entries {
+        let path = NodePath.join(target, entry.name)
+        if !Self.exists(path) { plan.additions.append(.string(NodePath.join(shown, entry.name))) }
+        else if entry.data == FileManager.default.contents(atPath: path) { plan.notes.append("identical:\(NodePath.join(shown, entry.name))") }
+        else { plan.conflicts.append(.string(NodePath.join(shown, entry.name))) }
+      }
+    }
     return plan
   }
 
@@ -765,6 +808,16 @@ public struct TemplatePackage: Sendable {
     guard QuartzFeatures.read(project: run.project).themesCore3 else {
       run.warn("themeNeedsCore3")
       return
+    }
+    // The folder before the entry that loads it. A project's own folder of that name stays under
+    // "Projekt gewinnt"; under "Vorlage gewinnt" only the theme's files change (ThemeExport.write).
+    if let own = try Self.ownTheme(payload, run.files) {
+      if let target = Self.ownThemeTarget(run.project, own.name) {
+        if Posix.kind(target) != nil && run.strategy == .projectWins { run.warn("themeFolderKept:\(own.name)") }
+        else { try ThemeExport.write(own.entries, to: target, replace: true) }
+      } else {
+        run.warn("fileOutsideProject:\(NodePath.join(ThemeAuthoring.directory, own.name))")
+      }
     }
     let config = try await readConfig(run.project)
     let index = Self.themeEntryIndex(config.plugins)
