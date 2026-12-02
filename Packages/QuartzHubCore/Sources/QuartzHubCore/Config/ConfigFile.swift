@@ -49,6 +49,19 @@ public enum ConfigFile {
   // MARK: read
 
   public static func read(project: String, runtime: RuntimeLocation = .current) async throws -> QuartzConfig {
+    let (file, config) = try await readFile(project: project, runtime: runtime)
+    guard let file, ConfigLayers.mentionsExtends(file) else { return config }
+    return try await layered(file, plain: try shape(file), project: project, runtime: runtime)
+  }
+
+  /// The file as it is, without its `extends` applied: for what works on the file itself (paths
+  /// recorded in it), which also runs before `node_modules` is there to ask Quartz (a duplicate).
+  /// In a file with `extends` a missing `enabled` stays missing: it means "as inherited" there.
+  public static func readOwn(project: String, runtime: RuntimeLocation = .current) async throws -> QuartzConfig {
+    try await readFile(project: project, runtime: runtime).config
+  }
+
+  private static func readFile(project: String, runtime: RuntimeLocation) async throws -> (file: JSONObject?, config: QuartzConfig) {
     let text: String
     do {
       text = String(decoding: try Posix.read(path(project: project)), as: UTF8.self)
@@ -59,14 +72,12 @@ public enum ConfigFile {
                                        runtime: runtime)
     if let reason = firstError(answer) { throw Failure.notParseable(reason: reason) }
     switch answer["kind"]?.stringValue {
-    case "empty": return QuartzConfig()
+    case "empty": return (nil, QuartzConfig())
     case "mapping": break
     default: throw Failure.notAMapping
     }
     guard case .object(let file)? = answer["value"] else { throw Failure.notAMapping }
-    let config = try shape(file)
-    guard ConfigLayers.mentionsExtends(file) else { return config }
-    return try await layered(file, plain: config, project: project, runtime: runtime)
+    return (file, try shape(file, normalizeEnabled: !ConfigLayers.mentionsExtends(file)))
   }
 
   /// The merged configuration with its layers, as the project's Quartz merges it; the file as it is
@@ -102,7 +113,7 @@ public enum ConfigFile {
   /// next save (`configuration: abc` became `{ 0: "a", … }`, which `setIn` cannot put under a
   /// string) or on the read itself (`layout:` empty is `null`, and `null.groups` threw). Here such
   /// a key reads as absent, and the write then leaves it where it is.
-  static func shape(_ file: JSONObject) throws -> QuartzConfig {
+  static func shape(_ file: JSONObject, normalizeEnabled: Bool = true) throws -> QuartzConfig {
     var configuration = file["configuration"]?.objectValue ?? JSONObject()
     let theme = configuration["theme"]?.objectValue ?? JSONObject()
     configuration["theme"] = nil
@@ -116,7 +127,7 @@ public enum ConfigFile {
           throw Failure.pluginEntryInvalid(index: index + 1)
         }
         object["name"] = .string(name)
-        object["enabled"] = .bool(JS.truthy(object["enabled"] ?? .null))
+        if normalizeEnabled || object["enabled"] != nil { object["enabled"] = .bool(JS.truthy(object["enabled"] ?? .null)) }
         plugins.append(PluginEntry(object: object))
       }
     default:

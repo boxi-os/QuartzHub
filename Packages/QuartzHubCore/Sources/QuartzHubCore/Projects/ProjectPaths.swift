@@ -53,7 +53,9 @@ public enum ProjectPaths {
     // CLI's own writes are not under it; they rewrite the file themselves. No snapshot: this is a
     // repair, and a duplicate has no store to write into yet.
     try await ProjectLock.config.run(project) {
-      var config = try await ConfigFile.read(project: project, runtime: runtime)
+      // The file's own entries: a path is recorded in the file, and a duplicate gets here before its
+      // node_modules, without which a config with `extends` could not be merged.
+      var config = try await ConfigFile.readOwn(project: project, runtime: runtime)
       var changed = false
       for index in config.plugins.indices {
         guard case .string(let source)? = config.plugins[index].source, let next = rewrite(source) else { continue }

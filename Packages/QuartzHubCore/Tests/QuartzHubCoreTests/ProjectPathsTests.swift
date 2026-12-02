@@ -113,6 +113,17 @@ struct ProjectPathsTests {
     #expect(Array(try Posix.read("\(a)/quartz.lock.json")) == Array(expected.utf8))
   }
 
+  /// A duplicate of a config with `extends` is repointed before its node_modules exist: from the
+  /// file itself, and an entry without `enabled` (inherited) stays without.
+  @Test func aConfigWithExtendsIsRepointedFromTheFile() async throws {
+    try Posix.mkdirs(b)
+    let text = "extends: default\nplugins:\n  - source: \(a)/plugins-local/p\n    options:\n      x: 1\n"
+    try JSONStore.writeAtomic(Data(text.utf8), to: "\(b)/quartz.config.yaml")
+    try await ProjectPaths.repointProjectPaths(from: a, to: b, runtime: HelperRuntime.runtime)
+    let written = String(decoding: try Posix.read("\(b)/quartz.config.yaml"), as: UTF8.self)
+    #expect(Array(written.utf8) == Array("extends: default\nplugins:\n  - source: \(b)/plugins-local/p\n    options:\n      x: 1\n".utf8), "\(written)")
+  }
+
   @Test func anUnreadableConfigStopsBeforeTheLockfile() async throws {
     // As in QuartzControl: readConfig's failure ends the run, the other two places stay as they were.
     try Self.layOut(.object(JSONObject([

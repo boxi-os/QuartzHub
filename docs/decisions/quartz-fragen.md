@@ -365,3 +365,21 @@ Bleibt kein eigener Schlüssel unter `configuration`, fällt der Schlüssel ganz
 In der App (hell): Seitentitel „Eigener Wert · Zurücksetzen“, die übrigen Felder „Geerbt“; nach „Zurücksetzen“ zeigte das Feld
 „Quartz 5“ aus dem Standard, Speichern war aktiv, ⌘S nahm `pageTitle` aus der Datei. Kerntests `originSaysWhoSetsAValue`,
 `aResetTakesTheOwnValueOut` (Gegenprobe ohne das Herausnehmen: rot). Die Seiten Stile und Layout kennzeichnen nicht je Feld.
+
+## A3, Schritt 6: Duplizieren, Snapshots, Vorlagen (2026-12-02)
+
+- **Duplizieren** schlug mit `extends` fehl: `ProjectPaths.repointProjectPaths` las die Config der Kopie über `ConfigFile.read`,
+  bevor deren `node_modules` installiert sind; ohne sie lässt sich der Quartz der Kopie nicht fragen (gemessen: „Cannot find
+  package 'yaml' imported from …/quartz/cli/plugin-data.js“). Das Umschreiben aufgezeichneter Pfade arbeitet an der Datei selbst
+  und liest sie jetzt so (`ConfigFile.readOwn`): ohne Zusammenführen, und in einer Datei mit `extends` bleibt ein fehlendes
+  `enabled` fehlend (es heißt dort „wie geerbt“). Gemessen an einer Kopie ohne `node_modules`: läuft durch, Datei byte-gleich; ein
+  Eintrag mit dem alten Projektpfad wurde umgeschrieben, ohne dass `enabled` dazukam. Kerntest
+  `aConfigWithExtendsIsRepointedFromTheFile` (Gegenprobe mit `read`: rot). Dieselbe Funktion richtet Pfade nach einer
+  Wiederherstellung und an der Build-Tür.
+- Was mitkommt: Duplizieren kopiert das Projekt ohne `node_modules`, `public` und Teile von `.quartz-gui/`, also auch Dateien der
+  Kette im Projekt (`quartz.config.default.yaml`, `presets/…`). Eine Basis außerhalb des Projekts kommt nicht mit; ein relativer
+  Pfad trägt, solange die Kopie in derselben Tiefe liegt.
+- **Snapshots** nehmen den Projektordner (`git add -A` ohne Ausnahmen), also auch Dateien der Kette im Projekt, nicht eine
+  Basis außerhalb.
+- **Vorlagen** lesen und schreiben über `ConfigFile`: Erstellen nimmt die geltende (zusammengeführte) Config, Anwenden schreibt
+  in ein Projekt mit `extends` nur die Änderungen. Die Dateien der Kette brauchen sie nicht.
