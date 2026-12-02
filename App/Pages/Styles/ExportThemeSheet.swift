@@ -77,6 +77,7 @@ struct ExportThemeSheet: View {
         }
       }
       .formStyle(.grouped)
+      .fittingForm()
       .disabled(busy)
       .onChange(of: vault) { written = nil }
       HStack {
@@ -97,7 +98,6 @@ struct ExportThemeSheet: View {
       .padding()
     }
     .frame(width: 540)
-    .frame(minHeight: 360, idealHeight: 600)
     .interactiveDismissDisabled(busy)
     .task {
       let project = project, name = name

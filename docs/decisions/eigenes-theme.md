@@ -463,3 +463,10 @@ eine Kopie, und Basis blendete den Schalter „Schriften des Themes“ bei ihr a
 - In der App (dunkel, Basis auch hell): QuartzHub Basis → Catppuccin kopiert, der Eintrag ohne `themeFonts`; Schalter aus und
   gespeichert: `false`; QuartzHub Basis → Catppuccin aus der Liste und → Kopie: wieder ohne. Gegenprobe des Tests: jedes Theme unter
   `themes/` als eigenes behandelt und das `false` beim Wechsel behalten machen ihn rot.
+
+## Nach B7: Kleinigkeiten (2026-12-02)
+
+- **Die Fenster sind so hoch wie ihr Inhalt** (`fittingForm` in `Design.swift`). Ein gruppiertes Formular ist eine Scrollansicht
+  und nimmt jede angebotene Höhe; mit fester Wunschhöhe blieb unter einem kurzen Formular Leerraum. Die Höhe kommt jetzt aus
+  `onScrollGeometryChange`, ab 620 pt scrollt es. Gemessen am Export: Ordner 432 pt, ZIP 418 pt, Vault 496 pt, je beim Umschalten;
+  mit der Grenze auf 300 pt gesetzt scrollt das Formular, und die Knöpfe bleiben unten sichtbar.

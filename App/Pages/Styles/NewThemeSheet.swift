@@ -53,11 +53,11 @@ struct NewThemeSheet: View {
         }
       }
       .formStyle(.grouped)
+      .fittingForm()
       .disabled(busy)
       buttons
     }
     .frame(width: 520)
-    .frame(minHeight: 280, idealHeight: copyOf == nil ? 300 : 360)
     .interactiveDismissDisabled(busy)
     .onAppear {
       guard name.isEmpty else { return }

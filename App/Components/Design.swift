@@ -483,6 +483,25 @@ struct PaneHeight<Content: View>: View {
 }
 
 extension View {
+  /// A sheet's form as tall as what it holds: a grouped form is a scroll view and takes whatever height it
+  /// is offered, so a fixed height left empty space under a short one. From `maxHeight` on it scrolls.
+  func fittingForm(maxHeight: CGFloat = 620) -> some View { modifier(FittingForm(maxHeight: maxHeight)) }
+}
+
+private struct FittingForm: ViewModifier {
+  let maxHeight: CGFloat
+  @State private var content: CGFloat?
+
+  func body(content form: Content) -> some View {
+    form
+      .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom } action: { _, height in
+        content = height
+      }
+      .frame(height: min(content ?? 240, maxHeight))
+  }
+}
+
+extension View {
   /// One pane of a workspace split: on the card surface, its content clipped to the card's corners.
   /// A list in it leaves its own background off, so the card shows through.
   func paneCard() -> some View {

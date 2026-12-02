@@ -31,6 +31,7 @@ struct MigrateThemeSheet: View {
         }
       }
       .formStyle(.grouped)
+      .fittingForm()
       .disabled(busy)
       HStack {
         if busy { ProgressView().controlSize(.small) }
@@ -46,7 +47,6 @@ struct MigrateThemeSheet: View {
       .padding()
     }
     .frame(width: 540)
-    .frame(minHeight: 280, idealHeight: 340)
     .interactiveDismissDisabled(busy)
     .task {
       let path = styles.project.path
