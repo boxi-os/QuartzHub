@@ -251,6 +251,27 @@ import Testing
     #expect(!(try ThemeAuthoring.readCss(project: project, name: "Leer")).contains("@settings"))
   }
 
+  /// Two themes from QuartzHub Basis do not share their Style Settings: name and id are the theme's,
+  /// everything after them the same.
+  @Test func aThemeFromBasisHasItsOwnSettings() async throws {
+    let scratch = try HostPathTests.Scratch(umlaut: true)
+    let name = "Gärten \"Nord\" #1"
+    try await ThemeAuthoring.create(project: scratch.path, name: name, start: .basis)
+    let css = try ThemeAuthoring.readCss(project: scratch.path, name: name)
+    let id = ThemeAuthoring.basisSettingsId(name)
+    #expect(css.contains("/* @settings\n\nname: \"Gärten \\\"Nord\\\" #1\"\nid: \(id)\nsettings:\n"))
+    #expect(!css.contains("id: quartzhub-basis\n"))
+    let rest = try #require(try ThemeAuthoring.basisRules().components(separatedBy: ThemeAuthoring.basisSettingsHead).last)
+    #expect(css.hasSuffix(rest))
+
+    #expect(ThemeAuthoring.basisSettingsId("Mein Garten") == "quartzhub-basis-mein-garten")
+    let ids = ["Gärten", "Görten", "G-rten", "庭", "園"].map(ThemeAuthoring.basisSettingsId)
+    #expect(Set(ids).count == ids.count, "\(ids)")
+    #expect(ids.allSatisfy { JSText.test($0, #"\A[a-z0-9_-]+\z"#) }, "\(ids)")
+    // The disk may hand the name back decomposed.
+    #expect(ThemeAuthoring.basisSettingsId("Ga\u{308}rten") == ids[0])
+  }
+
   /// The blocks a new theme starts with come from the config's palettes and typography.
   @Test func blocksFromTheConfig() {
     var config = QuartzConfig()

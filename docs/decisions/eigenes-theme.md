@@ -470,3 +470,7 @@ eine Kopie, und Basis blendete den Schalter „Schriften des Themes“ bei ihr a
   und nimmt jede angebotene Höhe; mit fester Wunschhöhe blieb unter einem kurzen Formular Leerraum. Die Höhe kommt jetzt aus
   `onScrollGeometryChange`, ab 620 pt scrollt es. Gemessen am Export: Ordner 432 pt, ZIP 418 pt, Vault 496 pt, je beim Umschalten;
   mit der Grenze auf 300 pt gesetzt scrollt das Formular, und die Knöpfe bleiben unten sichtbar.
+- **Ein Theme aus QuartzHub Basis hat seine eigene Style-Settings-Kennung** (`basisSettingsId`, aus dem Namen; „QuartzHub Basis“ behält
+  `quartzhub-basis`). Gewählte Werte hängen an der Kennung (`styleSettings` im Eintrag, im Vault die Daten des Plugins), zwei Themes
+  mit derselben teilten sie also. In der App mit `Gärten "Nord" #1`: core liest den Block (5 Optionen), „Text füllt die Spalte“
+  aus steht unter der eigenen Kennung, QuartzHub Basis zeigt weiter den Standard. Schon angelegte Themes bleiben, wie sie sind.

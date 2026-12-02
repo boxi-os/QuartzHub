@@ -222,6 +222,28 @@ public enum ThemeAuthoring {
   /// after the blocks. The colors and fonts are the project's, written into the blocks.
   public static func basisRules() throws -> String { try basisResource("basis.css") }
 
+  static let basisSettingsHead = "name: QuartzHub Basis\nid: quartzhub-basis\n"
+
+  /// The rules for a theme of another name: its `@settings` block under that name and an id of its
+  /// own. Chosen values are kept under the id, in the entry's `styleSettings` and in the Style
+  /// Settings plugin's data in a vault, so two themes with one id shared them.
+  static func basisRules(for name: String) throws -> String {
+    let rules = try basisRules()
+    if name == basisName { return rules }
+    guard let head = rules.range(of: basisSettingsHead) else { throw CocoaError(.fileReadCorruptFile) }
+    return rules.replacingCharacters(in: head, with: "name: \(JSJSON.compact(.string(name)))\nid: \(basisSettingsId(name))\n")
+  }
+
+  /// `quartzhub-basis-` and the name in lower case with `-` for spaces. A name with anything beyond
+  /// ASCII letters, digits, space, `-` and `_` gets a piece of its hash, so „Gärten“ and „Görten“ differ.
+  static func basisSettingsId(_ name: String) -> String {
+    let name = name.precomposedStringWithCanonicalMapping
+    let lower = name.lowercased().replacingOccurrences(of: " ", with: "-")
+    let slug = JSText.replaceAll(lower, "[^a-z0-9_-]+", with: "-")
+    let hash = slug == lower ? "" : "-" + ThemeMigration.sha256(Data(name.utf8)).prefix(6)
+    return "quartzhub-basis-" + slug + hash
+  }
+
   /// The MIT license text that goes with every copy of QuartzHub Basis.
   public static func basisLicense() throws -> String { try basisResource(licenseFile) }
 
@@ -308,7 +330,7 @@ public enum ThemeAuthoring {
   public static func create(project: String, name: String, author: String = "", colors: Declarations = Declarations(),
                             fonts: Declarations = Declarations(), start: Start = .empty) async throws {
     if let problem = check(name: name) { throw CreateError.name(problem) }
-    let rules = start == .basis ? try basisRules() : nil
+    let rules = start == .basis ? try basisRules(for: name) : nil
     let license = start == .basis ? try basisLicense() : nil
     try await ProjectLock.styles.run(project) {
       let folder = folder(project: project, name: name)
