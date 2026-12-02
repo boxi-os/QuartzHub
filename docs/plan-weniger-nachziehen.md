@@ -177,6 +177,30 @@ An einer Wegwerf-Kopie von gui-test (Quartz 5.4.2):
 Ergebnis als Abschnitt in `decisions/` mit Messung; danach die Fragen unten entscheiden.
 Gemessen am 2026-12-02: [`decisions/eigenes-theme.md`](decisions/eigenes-theme.md).
 
+### Zuschnitt nach B0 (Vorschlag, 2026-12-02)
+
+Entschieden (Nutzer, 2026-12-02, nach B0): Ein eigenes Theme beginnt bei Obsidians Standard und sagt alles in
+Obsidians Namen, auch Zeilenbreite und Überschriften; qc-basics Inhaltsregeln werden dafür umgeschrieben. Das
+Randmenü wird im Plugin behoben (quartz-navigations `!important`, lokal f450574, ohne Release).
+
+Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
+
+- **Ort:** `themes/<Name>/` im Projekt (`theme.css`, `manifest.json`, bei einer Kopie `LICENSE`), geladen mit
+  `theme: ./themes/<Name>`. core nimmt den Ordner so an und liest den Namen aus `manifest.json`; Obsidian nimmt
+  denselben Ordner unter `.obsidian/themes/`, Export ist Kopieren.
+- **Schriften bleiben bei Quartz:** `themeFonts: false`. Dann entfernt core die Schriften des Themes und nimmt die der
+  Config; Lieferung (lokal, Google) und „Stile ▸ Basis“ bleiben, wie sie sind. Dieselbe `theme.css` darf trotzdem
+  `--font-*-theme` sagen, damit die Vault im Export dieselben Schriften nennt.
+- **Variablen wandern ins Theme:** Basis-Farben und die Variablen, die Quartz' Namen tragen (`--secondary` …), wirken mit
+  einem Theme innerhalb der Seite nicht mehr aus `custom.scss` (core's Brücke an `#quartz-root`, `.center`). Sie werden in
+  `theme.css` zu Obsidians Namen (`--background-primary`, `--text-normal`, `--text-accent`, dazu `--color-accent`/
+  `--accent-h/s/l` für Obsidians Akzente), je `.theme-light`/`.theme-dark`. Die Variablen der eigenen Plugins
+  (`--quartz-nav-…`) bleiben Website-Schicht.
+- **Quelle:** die Datei selbst, mit verwalteten Blöcken wie in `custom.scss`; was außerhalb steht, gehört dem Nutzer.
+- **QuartzHub Basis:** qc-basics `content` und `callouts` (rund 475 Deklarationen) in `.markdown-rendered …` und Obsidians
+  Variablen umgeschrieben, Zeilenbreite und Zeilenhöhe als `@settings`; Rahmen, Kopf, Navigation, Plugins bleiben in der
+  Website-Schicht der Vorlage.
+
 ### B1 bis B6 (Zuschnitt nach B0)
 
 1. **Format:** wo das Theme im Projekt liegt (Vorschlag: ein Ordner im Format von Obsidians
