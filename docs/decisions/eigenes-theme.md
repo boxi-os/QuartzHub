@@ -1,0 +1,113 @@
+# Eigenes Theme (Plan B)
+
+Messungen zu Teil B von [`plan-weniger-nachziehen.md`](../plan-weniger-nachziehen.md): Die Gestaltung einer Website
+als eigenes Theme in Obsidians Vokabular, das Quartz über `@quartz-themes/core` lädt, plus eine Website-Schicht.
+
+## B0: Messung (2026-12-02)
+
+Wegwerf-Kopie von gui-test, mit QuartzHubs `CoreUpdate` auf Quartz 5.4.2 gehoben (core 3.2.1), `origin` entfernt.
+Gebaut mit `npx quartz build`, angesehen und gemessen in Chrome (QuartzControls `playwright-core`, 1400 × 1000,
+Seite `grundlagen/farben`, hell und dunkel; Messskript liest Lage, Schrift und Variablen per `getComputedStyle`).
+core's Quelltext aus der Source-Map von `dist/index.js` gelesen.
+
+### Wie core 3 arbeitet
+
+core ist kein Theme-Lader, sondern ein **Umsetzer**: Er schreibt Obsidian-CSS auf Quartz' DOM um (`convertObsidianCss`,
+Spezifität bleibt erhalten) und legt Obsidians eigenes `app.css`, schon umgesetzt und mitgeliefert, **unter jedes
+Theme**, auch unter ein lokales und unter „Obsidian default“. Quartz 5.4 rendert den Inhalt schon in Obsidians Form:
+`markdown-preview-view markdown-rendered` am Inhalt, `el-p`, `el-h2` usw. um jeden Block.
+
+Die Schichten der fertigen Website (Quartz `componentResources.ts`, core `compose.ts`):
+
+1. `@layer quartz-base`: Quartz' Farben und Schriften aus der Config, Grundstile, **das CSS aller Komponenten und
+   Plugins** (`componentCss.ts` packt es immer hier hinein).
+2. `@layer obsidian`: zuerst `all: revert` für Quartz' Grundstile im Notizinhalt, dann Obsidians `app.css`, das Theme,
+   die Style Settings. Dazu eine Brücke `:where(body, #quartz-root, .center) { --secondary: var(--text-accent); … }`,
+   die Quartz' neun Farben und drei Schriften auf Obsidians Variablen zeigt.
+3. Ohne Layer: `custom.scss`, also die Website-Schicht.
+
+Das Theme kommt als eigene Datei `static/resource-style-<hash>.css`; `index-<hash>.css` bleibt unverändert.
+
+### B0.1: Die heutige Gestaltung als `theme.css`
+
+gui-test (qc-basic) als Theme `themes/GuiTest/` (`theme.css` + `manifest.json`): die neun Farben je Modus auf
+Obsidians Variablen (`.theme-light`/`.theme-dark`, Umkehrung der Brücke), Noto über `--font-*-theme`, `themeFonts: false`.
+core: „GuiTest: 3 rules converted“. Ergebnis neben der heutigen Fassung:
+
+- **Farben** kommen an, hell und dunkel; Quartz' eigene Bausteine (Inhaltsverzeichnis, Explorer) folgen über die Brücke.
+- **Die Variablen der Website-Schicht verlieren innerhalb der Seite.** gui-test setzt `--secondary: #399617` auf
+  `:root body` (`_quartzcontrol.scss`, ohne Layer). core setzt die Brücke aber auch auf `#quartz-root` und `.center`; dort
+  wird `--secondary` wieder `var(--text-accent)`, und ein Wert am Element schlägt jeden geerbten. Gemessen an `.center`:
+  heute `#399617`, mit Theme `#1463a3`.
+- **Das Randmenü von quartz-navigations bricht.** Obsidians `app.css` setzt `html, body { margin: 0; padding: 0 }` in
+  `@layer obsidian` und schlägt damit `html.quartz-nav-rail-push-left body { padding-left: … }` aus dem Komponenten-CSS
+  (`@layer quartz-base`). Gemessen: `body` `padding-left` 104 px → 0, Seitentitel x 118 → 14, `.center` x 124 → 20; Kopf und
+  Titel liegen unter dem Randmenü. **Dasselbe mit dem Community-Theme „Minimal“** (gemessen: 0 px), also schon heute für
+  jedes Projekt mit Randmenü und Community-Theme. Gegenprobe: dieselbe Regel ohne Layer in `custom.scss` → 104 px, alles an
+  seinem Platz. Ein Plugin selbst kommt nur mit `!important` darüber (wichtige Deklarationen einer früheren Schicht schlagen
+  spätere). Die übrigen eigenen Plugins (layout-box, forms, multilanguage) liegen ebenso unter dem Theme; einzeln nicht gemessen.
+- **Der Notizinhalt wird Obsidians:** lesbare Zeilenbreite 700 px zentriert (heute 892 px volle Spalte), Zeilenhöhe 24 statt
+  25,6 px, Anker-Symbole an Überschriften, Titel und Überschriften in `--text-normal` statt `--dark`. Wo qc-basic eine
+  Eigenschaft selbst setzt (ohne Layer), gewinnt qc-basic; wo es sich auf Quartz' Grundstile verlässt, gilt jetzt Obsidian.
+
+Folge für B: Ein eigenes Theme beginnt nicht bei qc-basic, sondern bei Obsidians Standard. Was die Website anders will,
+muss das Theme selbst sagen (`--file-line-width`, `--line-height-normal`, Überschriften-Variablen) oder die Website-Schicht.
+Variablen der Website-Schicht, die Quartz' Namen tragen (`--secondary` …), wirken mit Theme nur noch, wenn sie auch
+`#quartz-root` und `.center` treffen; richtiger ist, sie im Theme in Obsidians Namen zu sagen.
+
+### B0.2: Was core mit einem lokalen Theme tut
+
+- **Pfad:** angenommen, wenn er mit `./`, `../`, `/`, `~` beginnt oder auf `.css` endet; ein Ordner heißt `<ordner>/theme.css`,
+  der Name kommt aus `manifest.json` (sonst der Ordnername). Kein Cache: die Datei wird bei jedem Bau gelesen.
+- **`@settings`:** gelesen wie vom Style-Settings-Plugin. Mit einer Style-Settings-Datei (`styleSettings: <pfad>`) wirkten
+  eine `variable-themed-color` (`guitest@@guitest-accent@@light` → `#a20` an `.center`) und ein `class-toggle`
+  (Zeilenbreite 900 px). Quartz' Schema warnt bei einem Pfad „should be an object“, core nimmt ihn trotzdem.
+- **Modi:** `.theme-light`/`.theme-dark` werden zu Quartz' `[saved-theme]`; die Modi aus Obsidians Liste gibt es für ein
+  lokales Theme nicht, es gilt `mode` aus der Config.
+- **Eingebettete Schriften:** mit `themeFonts: true` legt core eine `@font-face` mit `data:`-Adresse als Datei ab
+  (`static/plugins/quartz-themes/fonts/<hash>.ttf`, „1 embedded fonts moved“); mit `false` entfernt er die Schriften des
+  Themes. Mit `true` beginnt die Schriftliste mit `"??"`, Obsidians Platzhalter für eine eigene Schrift.
+- **Fehler:** ein fehlender Ordner überspringt das Plugin mit „theme file not found: …“, der Bau läuft weiter (Exit 0,
+  „1 error — the build continued“). QuartzHubs `ThemeBuildLog` meldet solche Läufe schon.
+
+### B0.4: Ein Community-Theme kopieren
+
+- Minimals `theme.css` und `manifest.json` (9.1.4, aus core's Cache) als `themes/MinimalKopie/`: dasselbe Stylesheet wie
+  `theme: minimal`, **byte-gleich** (`resource-style-f58522a5.css` in beiden Bauten, `themeFonts: false`). `@settings` (drei
+  Blöcke) und Regeln bleiben, nur die Modi der Liste und die Versionsangabe im Log fallen weg.
+- **Lizenz:** `manifest.json` hat kein Feld dafür. GitHubs Angabe aller 1.017 Repos der Liste (`community-css-themes.json`,
+  per `gh api graphql`, `licenseInfo.spdxId`): 824 MIT, 67 GPL-3.0, 24 Unlicense, 7 CC0, 6 AGPL-3.0, 6 Apache-2.0, 5 GPL-2.0,
+  14 andere; **33 ohne Lizenz, 34 mit einer Datei, die GitHub nicht erkennt** (`NOASSERTION`). 67 von 1.017 (6,6 %) haben
+  also keine erkennbare Lizenz. Die Kopie braucht die Lizenz im Kopf von `theme.css` oder als `LICENSE` im Ordner (Obsidian
+  ignoriert weitere Dateien im Theme-Ordner).
+
+### B0.5: qc-basic zerlegt
+
+Jede Teil-Datei mit dem Sass des Projekts kompiliert, jede Regel nach ihrem Selektor eingeordnet (Deklarationen gezählt;
+Heuristik, kein Urteil je Regel):
+
+| Datei | Inhalt | Rahmen | Variablen | unklar |
+|---|---:|---:|---:|---:|
+| content | 414 | 12 | 0 | 8 |
+| callouts | 61 | 0 | 1 | 0 |
+| components-note | 72 | 145 | 0 | 49 |
+| pages | 58 | 96 | 0 | 160 |
+| foundation | 22 | 23 | 16 | 11 |
+| layout, header, navigation, Plugins | 22 | 868 | 6 | 7 |
+| übrige (a11y, fix-heading-fonts) | 16 | 12 | 0 | 9 |
+| **Summe** (dazu 17 gemischt) | **665** | **1.146** | **23** | **244** |
+
+Ein Drittel betrifft den Notizinhalt und kann Theme werden: Überschriften, Absätze, Listen, Code, Tabellen, Callouts. Weil
+Quartz Obsidians Klassen rendert, greifen solche Regeln in Obsidians Selektoren (`.markdown-rendered h2`, `.callout`) und
+Variablen (`--h2-size`, `--callout-…`) in Quartz und in Obsidian. qc-basic schreibt heute `article …` und Quartz' Variablen;
+das müsste umgeschrieben werden. Gut die Hälfte ist Website-Rahmen (Kopf, Navigation, Layout, Plugins) und bleibt
+Website-Schicht. Die unklaren sind vor allem Bases-Ansichten und Notiz-Eigenschaften: Beides hat Obsidian auch, mit
+eigenem DOM (`.metadata-…`), das core umsetzt; ob qc-basics Regeln dort Theme werden können, ist offen.
+
+Ein Theme ist CSS, qc-basic SCSS. Von 23 Variablen-Deklarationen abgesehen nutzt qc-basic SCSS vor allem für `@use` und
+Verschachtelung; kompiliert ist es gewöhnliches CSS.
+
+### Nicht gemessen
+
+- **B0.3** (dasselbe `theme.css` in Obsidian): braucht die Obsidian-App mit einer Vault, in der geschrieben werden darf.
+- Bases-Seiten und Notiz-Eigenschaften mit Theme.
