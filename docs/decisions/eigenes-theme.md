@@ -389,3 +389,15 @@ Schritt; die neue Grundvorlage ersetzt `qc-basic.qtpl` unter derselben Adresse.
   Regeln, keine Variablen); ganz zurück hieße, Quartz' Regeln in die Website-Schicht abzuschreiben. Obsidians Darstellung ist
   in Hell und Dunkel sauber und gleicht dem Vault. Die Datei selbst hat nur Website-Regeln (Gliederung, Rückverweise, Graph).
 - Gegenprobe der Tests: Kürzen ohne Prüfung der Fassung und der Snapshot nach dem Anlegen machen sie rot.
+
+### B6c: Umstellen in der App
+
+- Stile ▸ Themes bietet es im Abschnitt „Eigene Themes“ an, als Zeile mit „Auf eigenes Theme umstellen…“, solange die
+  gespeicherte Config kein eigenes Theme lädt und eine der beiden Dateien so ist, wie das Basis-Template sie ausgeliefert hat.
+  Kein Banner über der Liste: Der Weg ohne eigenes Theme bleibt ein Weg.
+- Das Sheet zeigt den Plan des Kerns (Theme neu oder vorhanden, Variablen, gekürzte Dateien, ein ersetztes Theme der Liste; als
+  Warnung geänderte Dateien, als Hinweis Variablen in Quartz' Farbnamen). Mit Ungespeichertem ist „Umstellen“ gesperrt. Danach
+  verwendet die Seite das Theme und speichert über ihren gewohnten Weg; die Zeile verschwindet.
+- Gemessen an einer Kopie des Example-Projekts: Snapshot „styleChange · QuartzHub Basis“ vor dem Speichern
+  („configChange“), Eintrag `theme: ./themes/QuartzHub Basis`, `themeFonts: false`, beide Dateien gleich der Website-Fassung,
+  der Bau lädt das Theme („69 rules converted“), Callouts hell und dunkel wie in B3. Angesehen in Dunkel und Hell.

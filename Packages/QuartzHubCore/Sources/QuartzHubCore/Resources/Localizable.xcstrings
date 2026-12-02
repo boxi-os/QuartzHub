@@ -68216,6 +68216,344 @@
         }
       }
     },
+    "themes.migrate.action" : {
+      "comment" : "Stile ▸ Themes, button under the offer; opens the sheet",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf eigenes Theme umstellen…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to an own theme…"
+          }
+        }
+      }
+    },
+    "themes.migrate.changed" : {
+      "comment" : "Switch sheet, warning: qc-basic stylesheets the user changed are not cut",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Von dir geändert, bleibt, wie es ist: {{names}}. Seine Regeln gelten weiter über dem Theme."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Von dir geändert, bleiben, wie sie sind: {{names}}. Ihre Regeln gelten weiter über dem Theme."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Changed by you, stays as it is: {{names}}. Its rules keep applying over the theme."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Changed by you, stay as they are: {{names}}. Their rules keep applying over the theme."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "themes.migrate.confirm" : {
+      "comment" : "Switch sheet, default button",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch"
+          }
+        }
+      }
+    },
+    "themes.migrate.done" : {
+      "comment" : "Announced after the switch",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf das eigene Theme „{{name}}“ umgestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switched to the own theme “{{name}}”."
+          }
+        }
+      }
+    },
+    "themes.migrate.failed" : {
+      "comment" : "Switch sheet, error when the save after the switch failed without a sentence of its own",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Config konnte nicht gespeichert werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The config could not be saved."
+          }
+        }
+      }
+    },
+    "themes.migrate.intro" : {
+      "comment" : "Switch sheet, first line; name = QuartzHub Basis",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QuartzHub legt das Theme „{{name}}“ an, verwendet es und speichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QuartzHub creates the theme “{{name}}”, uses it and saves."
+          }
+        }
+      }
+    },
+    "themes.migrate.offer" : {
+      "comment" : "Stile ▸ Themes, section Eigene Themes: offer to move a qc-basic project to an own theme (B6)",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Projekt nutzt die Stylesheets des Basis-Templates. Als eigenes Theme gilt dieselbe Gestaltung auch in Obsidian."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project uses the base template's stylesheets. As an own theme, the same design also applies in Obsidian."
+          }
+        }
+      }
+    },
+    "themes.migrate.quartzNames" : {
+      "comment" : "Switch sheet, note: overrides in Quartz's color names (--secondary …)",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wirkt mit einem Theme in der Notiz nicht mehr: {{names}}. Die Farben kommen dann aus Stile ▸ Basis."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wirken mit einem Theme in der Notiz nicht mehr: {{names}}. Die Farben kommen dann aus Stile ▸ Basis."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No longer applies inside the note with a theme: {{names}}. The colors then come from Styles ▸ Basics."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No longer apply inside the note with a theme: {{names}}. The colors then come from Styles ▸ Basics."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "themes.migrate.replaces" : {
+      "comment" : "Switch sheet, step: the community theme the site loads now",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersetzt das Theme „{{name}}“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaces the theme “{{name}}”"
+          }
+        }
+      }
+    },
+    "themes.migrate.sheetTitle" : {
+      "comment" : "Title of the sheet that moves a qc-basic project to an own theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf eigenes Theme umstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to an own theme"
+          }
+        }
+      }
+    },
+    "themes.migrate.shortened" : {
+      "comment" : "Switch sheet, step: qc-basic stylesheets whose rules the theme now says; names = file names",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekürzt auf den Teil, den nur die Website hat: {{names}}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cut to the part only the website has: {{names}}"
+          }
+        }
+      }
+    },
+    "themes.migrate.themeExists" : {
+      "comment" : "Switch sheet, step: a theme folder of that name exists",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner „{{name}}“ ist schon da und wird verwendet, wie er ist"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder “{{name}}” is already there and is used as it is"
+          }
+        }
+      }
+    },
+    "themes.migrate.themeNew" : {
+      "comment" : "Switch sheet, step: the theme is created",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Theme „{{name}}“ mit den Farben und Schriften von Stile ▸ Basis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New theme “{{name}}” with the colors and fonts of Styles ▸ Basics"
+          }
+        }
+      }
+    },
+    "themes.migrate.variables" : {
+      "comment" : "Switch sheet, step: variables from _quartzcontrol.scss into the theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} Variable in Obsidians Namen zieht ins Theme"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} Variablen in Obsidians Namen ziehen ins Theme"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} variable in Obsidian's names moves into the theme"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} variables in Obsidian's names move into the theme"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "themes.mode.both" : {
       "comment" : "Styles ▸ Community-Themes, inspector: mode both",
       "extractionState" : "manual",

@@ -43,7 +43,11 @@ struct ThemeTab: View {
     .sheet(item: Binding(get: { theme.copyRequest }, set: { theme.copyRequest = $0 })) { item in
       NewThemeSheet(theme: theme, copyOf: item) { name in selection = ThemeModel.ownRow(name) }
     }
-    .task { await theme.reloadOwn() }
+    .sheet(isPresented: Binding(get: { theme.migrateRequest }, set: { theme.migrateRequest = $0 })) {
+      MigrateThemeSheet(theme: theme)
+    }
+    // Again after a save: what the saved config loads decides the offer to move (B6).
+    .task(id: savedRound) { await theme.reloadOwn() }
     // A deleted own theme takes its selection with it; the inspector showed the folder that was gone.
     .onChange(of: theme.ownThemes) {
       if let picked = selection.flatMap(ThemeModel.ownName(ofRow:)), !ownNames.contains(picked) { selection = nil }
@@ -155,6 +159,7 @@ struct ThemeTab: View {
           Text(L10n.t("themes.own.none")).foregroundStyle(.secondary).selectionDisabled()
         }
         ForEach(ownNames, id: \.self) { ownRow($0, active) }
+        if theme.offersMigration { migrationRow }
       }
       // The project's theme of another source; the rest below it once.
       if let active, ThemeModel.ownName(ofRow: active) == nil {
@@ -180,6 +185,19 @@ struct ThemeTab: View {
       }
     }
     .accessibilityIdentifier("themes.list")
+  }
+
+  /// The Basis-Template's stylesheets without an own theme: the move to QuartzHub Basis (B6), offered
+  /// where the own themes are, not as a banner: the way without one stays a way.
+  private var migrationRow: some View {
+    VStack(alignment: .leading, spacing: Spacing.xs) {
+      Text(L10n.t("themes.migrate.offer")).foregroundStyle(.secondary)
+      Button(L10n.t("themes.migrate.action")) { theme.migrateRequest = true }
+        .disabled(styles.config == nil)
+        .accessibilityIdentifier("themes.migrate")
+    }
+    .padding(.vertical, Spacing.xs)
+    .selectionDisabled()
   }
 
   @ViewBuilder private func badge(_ row: String, _ active: String?) -> some View {

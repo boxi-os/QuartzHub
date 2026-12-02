@@ -144,6 +144,40 @@ final class ThemeModel {
     let path = styles.project.path
     ownThemes = await Task.detached { ThemeAuthoring.names(project: path) }.value
     await styles.reloadCopies()
+    // B6: a qc-basic project without an own theme on disk is offered the move.
+    let saved = styles.configOnDisk
+    migration = await Task.detached { () -> ThemeMigration.Plan? in
+      guard let saved, ThemeAuthoring.active(saved) == nil, ThemeMigration.applies(project: path) else { return nil }
+      return try? ThemeMigration.plan(project: path, config: saved)
+    }.value
+  }
+
+  /// „Auf eigenes Theme umstellen“ while the saved config loads no own theme and a stylesheet of the
+  /// Basis-Template is as it shipped; nil otherwise.
+  private(set) var migration: ThemeMigration.Plan?
+  var migrateRequest = false
+
+  struct MigrationFailed: Error, CustomStringConvertible { var description: String }
+
+  var offersMigration: Bool {
+    guard ownActive == nil, let migration else { return false }
+    return migration.sheets.contains { if case .shortened = $0 { true } else { false } }
+  }
+
+  /// The move in one step (B6): snapshot and files in the core, then the theme used and the config
+  /// saved through the page's own save. Throws with the page's sentence when the save fails.
+  func migrate() async throws {
+    guard !styles.dirty, let saved = styles.configOnDisk else { return }
+    let environment = await AppServices.current()
+    let plan = try await ThemeMigration.apply(project: styles.project.path, config: saved,
+                                              snapshot: SnapshotStore.live(environment: environment).take)
+    await styles.load()
+    useOwn(plan.theme)
+    guard await styles.save(from: .theme) else {
+      throw MigrationFailed(description: styles.message ?? L10n.t("themes.migrate.failed"))
+    }
+    await reloadOwn()
+    Announce.post(L10n.t("themes.migrate.done", ["name": plan.theme]))
   }
 
   /// A new folder under `themes/` with the draft's colors and fonts, made the site's theme in the
