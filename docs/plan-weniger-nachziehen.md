@@ -247,6 +247,7 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
    Schalter mit Standard „an“).
    **b fertig am 2026-12-02** (B4b): Basis folgt ins Theme, nur in die Blöcke, die es hat.
    **c fertig am 2026-12-02** (B4c): Variablen in Obsidians Namen im Block `variables` des Themes, je Modus.
+   **d fertig am 2026-12-02** (B4d): Community-Theme als eigenes kopieren, mit der Lizenz, die GitHub nennt. **B4 ist fertig.**
 5. **Export:** als Obsidian-Theme (Ordner oder ZIP; wahlweise direkt in eine Vault), mit Liste dessen, was
    nur auf der Website gilt, und dem Lizenzhinweis einer Kopie.
 6. **Übergang:** bestehende Projekte (gui-test, Example, QuartzHub-Web) auf Wunsch umstellen, mit

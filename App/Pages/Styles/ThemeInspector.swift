@@ -41,6 +41,10 @@ struct ThemeInspector: View {
           .buttonStyle(.borderedProminent)
           .accessibilityIdentifier("themes.use")
         Note(L10n.t("themes.inspector.useNote"))
+        if let item {
+          Button(L10n.t("themes.copy.action")) { theme.copyRequest = item }
+            .accessibilityIdentifier("themes.copy")
+        }
       }
     }
     .formStyle(.grouped)
@@ -106,6 +110,7 @@ struct OwnThemeFolderSection: View {
 
   @State private var manifest: JSONObject?
   @State private var license: String?
+  @State private var origin: ThemeCopy.Origin?
 
   var body: some View {
     Section {
@@ -118,7 +123,16 @@ struct OwnThemeFolderSection: View {
       if let author = manifest?["author"]?.stringValue, !author.isEmpty {
         Text(L10n.t("themes.list.byAuthor", ["author": author])).foregroundStyle(.secondary)
       }
+      if let origin {
+        LabeledContent(L10n.t("themes.own.copyOf", ["name": origin.original])) {
+          Button(origin.repo) {
+            if let url = URL(string: "https://github.com/\(origin.repo)") { ExternalOpen.open(url) } // an address, not a path
+          }
+          .buttonStyle(.link)
+        }
+      }
       LabeledContent(L10n.t("themes.own.licenseLabel"), value: license ?? L10n.t("themes.own.licenseNone"))
+      if origin != nil, license == nil { Callout(.warning, L10n.t("themes.own.copyNoLicense")) }
       Button(L10n.t("shell.projects.showInFinder")) { ExternalOpen.openFolder(ThemeAuthoring.folder(project: project, name: name)) }
         .accessibilityIdentifier("themes.own.showInFinder")
     }
@@ -126,10 +140,12 @@ struct OwnThemeFolderSection: View {
       let (project, name) = (project, name)
       let read = await Task.detached {
         (ThemeAuthoring.readManifest(folder: ThemeAuthoring.folder(project: project, name: name)),
-         ThemeAuthoring.licenseTitle(project: project, name: name))
+         ThemeAuthoring.licenseTitle(project: project, name: name),
+         (try? ThemeAuthoring.readCss(project: project, name: name)).flatMap(ThemeCopy.origin))
       }.value
       manifest = read.0
       license = read.1
+      origin = read.2
     }
   }
 }
@@ -200,6 +216,10 @@ struct ThemeSettingsInspector: View {
         }
         Button(L10n.t("themes.disableAll")) { theme.setEnabled(false) }
           .accessibilityIdentifier("themes.disable")
+        if let item = theme.catalogTheme, theme.ownActive == nil {
+          Button(L10n.t("themes.copy.action")) { theme.copyRequest = item }
+            .accessibilityIdentifier("themes.copy")
+        }
       } else {
         Note(L10n.t("themes.active.disabledNote"))
         Button(L10n.t("themes.active.reactivate")) { theme.setEnabled(true) }
@@ -214,7 +234,7 @@ struct ThemeSettingsInspector: View {
     if let own = theme.ownActive, pendingKind == nil {
       OwnThemeFolderSection(project: styles.project.path, name: own)
       Section(L10n.t("themes.source.title")) {
-        Note(L10n.t("themes.own.sourceNote"))
+        Note(styles.isCopy(own) ? L10n.t("themes.own.copySourceNote") : L10n.t("themes.own.sourceNote"))
         modeRow
       }
     } else {

@@ -57631,6 +57631,25 @@
         }
       }
     },
+    "styles.cascade.ownCopy" : {
+      "comment" : "Stile, inspector page context: the active own theme is a copied community theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihenfolge: Basis → Theme → Stylesheets aus custom/ und imported/ → Variablen → eigenes CSS in custom.scss. Das Theme „{{name}}“, eine Kopie, ist aktiv und bringt eigene Farben und Schriften mit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order: basics → theme → stylesheets in custom/ and imported/ → variables → your CSS in custom.scss. The theme “{{name}}”, a copy, is active and brings its own colors and fonts."
+          }
+        }
+      }
+    },
     "styles.cascade.ownTheme" : {
       "comment" : "Stile: page context in the inspector when an own theme (themes/<Name>/) is active",
       "extractionState" : "manual",
@@ -66022,6 +66041,25 @@
         }
       }
     },
+    "themeEditor.ownThemeCopy" : {
+      "comment" : "Stile ▸ Basis: banner when the active own theme is a copied community theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Theme „{{name}}“ ist eine Kopie und bringt eigene Farben und Schriften mit; Basis schreibt nicht hinein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The theme “{{name}}” is a copy and brings its own colors and fonts; Basics does not write into it."
+          }
+        }
+      }
+    },
     "themeEditor.ownThemeFollows" : {
       "comment" : "Stile ▸ Basis: banner when an own theme (themes/<Name>/) is the site's theme",
       "extractionState" : "manual",
@@ -66854,6 +66892,234 @@
         }
       }
     },
+    "themes.copy.action" : {
+      "comment" : "Stile ▸ Themes, inspector of a list theme: opens the copy sheet",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als eigenes Theme kopieren…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy as your own theme…"
+          }
+        }
+      }
+    },
+    "themes.copy.create" : {
+      "comment" : "Stile ▸ Themes, copy sheet: confirming button",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        }
+      }
+    },
+    "themes.copy.defaultName" : {
+      "comment" : "Stile ▸ Themes, copy sheet: the suggested name",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{{name}} Kopie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{{name}} copy"
+          }
+        }
+      }
+    },
+    "themes.copy.licenseChecking" : {
+      "comment" : "Stile ▸ Themes, copy sheet: while the license is fetched",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frage GitHub nach der Lizenz…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asking GitHub for the license…"
+          }
+        }
+      }
+    },
+    "themes.copy.licenseFound" : {
+      "comment" : "Stile ▸ Themes, copy sheet: the repository's license",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{{license}}. Die Lizenzdatei kommt mit in den Ordner."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{{license}}. The license file goes into the folder too."
+          }
+        }
+      }
+    },
+    "themes.copy.licenseNone" : {
+      "comment" : "Stile ▸ Themes, copy sheet: no license file",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Repository nennt keine Lizenz. Ohne Lizenz darf die Kopie nicht weitergegeben werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The repository names no license. Without one, the copy may not be passed on."
+          }
+        }
+      }
+    },
+    "themes.copy.licenseOther" : {
+      "comment" : "Stile ▸ Themes, copy sheet: NOASSERTION",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Lizenzdatei, die GitHub keiner bekannten Lizenz zuordnet. Sie kommt mit in den Ordner; lies sie, bevor du die Kopie weitergibst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A license file GitHub matches to no known license. It goes into the folder too; read it before you pass the copy on."
+          }
+        }
+      }
+    },
+    "themes.copy.licenseUnknown" : {
+      "comment" : "Stile ▸ Themes, copy sheet: license unknown",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub konnte nicht gefragt werden ({{reason}}). Sieh im Repository nach, bevor du die Kopie weitergibst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub could not be asked ({{reason}}). Check the repository before you pass the copy on."
+          }
+        }
+      }
+    },
+    "themes.copy.notLoaded" : {
+      "comment" : "Stile ▸ Themes, copy sheet: core could not load the original",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Theme konnte nicht geladen werden: {{reason}}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The theme could not be loaded: {{reason}}"
+          }
+        }
+      }
+    },
+    "themes.copy.note" : {
+      "comment" : "Stile ▸ Themes, copy sheet: footer",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kopie ist das Theme, wie Quartz es heute lädt; spätere Fassungen des Originals kommen nicht mehr an. Basis schreibt nicht hinein, Farben und Schriften bleiben die des Themes."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy is the theme as Quartz loads it today; later releases of the original no longer arrive. Basics does not write into it, its colors and fonts stay the theme's."
+          }
+        }
+      }
+    },
+    "themes.copy.sheetTitle" : {
+      "comment" : "Stile ▸ Themes: title of the copy sheet",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{{name}}“ kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy “{{name}}”"
+          }
+        }
+      }
+    },
+    "themes.copy.sourceLabel" : {
+      "comment" : "Stile ▸ Themes, copy sheet: the repository the theme comes from",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From"
+          }
+        }
+      }
+    },
     "themes.disableAll" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -67342,6 +67608,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        }
+      }
+    },
+    "themes.own.copyNoLicense" : {
+      "comment" : "Stile ▸ Themes, own theme's inspector: a copy without LICENSE",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Repository nennt keine Lizenz: Die Kopie darf nicht weitergegeben werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The repository names no license: the copy may not be passed on."
+          }
+        }
+      }
+    },
+    "themes.own.copyOf" : {
+      "comment" : "Stile ▸ Themes, own theme's inspector: a copied community theme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie von „{{name}}“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy of “{{name}}”"
+          }
+        }
+      }
+    },
+    "themes.own.copySourceNote" : {
+      "comment" : "Stile ▸ Themes, inspector Quelle: the active own theme is a copy",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Kopie im Projekt. theme.css ist das Original unter seiner Lizenz; QuartzHub schreibt nicht hinein, Änderungen daran machst du selbst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy in the project. theme.css is the original under its license; QuartzHub does not write into it, changes to it are yours to make."
           }
         }
       }

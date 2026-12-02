@@ -89,10 +89,12 @@ struct VariablesTab: View {
         let themeId = model.config.flatMap(FontDelivery.activeThemeId)
         if themeId != nil || !collisions.isEmpty {
           VStack(alignment: .leading, spacing: Spacing.xs) {
-            if let own = model.config.flatMap(ThemeAuthoring.active) {
+            let own = model.config.flatMap(ThemeAuthoring.active)
+            if let own, !model.isCopy(own) {
               Callout(.info, L10n.t("styles.variables.ownThemeNote", ["name": own]))
             } else if let themeId {
-              Callout(.info, L10n.t("styles.variables.themeNote", ["themeId": themeId]))
+              // An own theme by its name, not by its entry (`./themes/<Name>`).
+              Callout(.info, L10n.t("styles.variables.themeNote", ["themeId": own ?? themeId]))
             }
             if !collisions.isEmpty {
               Callout(.warning, L10n.t("styles.variables.collisionNote", ["names": collisions.map { "--\($0)" }.joined(separator: ", ")],

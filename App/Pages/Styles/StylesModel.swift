@@ -72,6 +72,17 @@ final class StylesModel {
   /// What rewrote `_quartzcontrol.scss` under its unsaved draft.
   private(set) var managedStale: Writer?
   private(set) var fileSet: StyleFiles.FileSet?
+  /// Own themes that are copies of a community theme (`ThemeCopy`): QuartzHub writes nothing into them.
+  var copiedThemes: Set<String> = []
+
+  func isCopy(_ own: String?) -> Bool { own.map(copiedThemes.contains) ?? false }
+
+  func reloadCopies() async {
+    let path = project.path
+    copiedThemes = await Task.detached {
+      Set(ThemeAuthoring.names(project: path).filter { (try? ThemeAuthoring.readCss(project: path, name: $0)).flatMap(ThemeCopy.origin) != nil })
+    }.value
+  }
   /// Unsaved editor content per relativePath: only files someone typed in.
   private(set) var fileDrafts: [String: String] = [:]
   /// What the opened stylesheets hold on disk, so "changed" is a comparison; read when a file's
@@ -122,6 +133,7 @@ final class StylesModel {
       return
     }
     fileSet = try? await Task.detached { try StyleFiles.list(project: path) }.value
+    await reloadCopies()
     var list = (try? await Task.detached { try StyleSheets.variableOverrides(project: path) }.value) ?? []
     // With an own theme, the variables in Obsidian's names live in its theme.css (B4c); they are
     // the page's overrides as much as the ones in _quartzcontrol.scss.
@@ -338,9 +350,10 @@ final class StylesModel {
         let kept = overrides.filter { !Self.trim($0.value.light).isEmpty || !Self.trim($0.value.dark).isEmpty }
         let list = kept.map { VariableOverride(key: $0.key, light: $0.value.light, dark: $0.value.dark, lightOnly: $0.value.lightOnly) }
         // An own theme takes the ones in Obsidian's names and its own, so they travel with it to a
-        // vault (B4c); Quartz's names, plugin and template variables stay the site's.
-        if let own = ThemeAuthoring.active(config) {
-          let css = try ThemeAuthoring.readCss(project: path, name: own)
+        // vault (B4c); Quartz's names, plugin and template variables stay the site's. A copy of a
+        // community theme stays the original: its variables stay the site's too.
+        if let own = ThemeAuthoring.active(config), case let css = try ThemeAuthoring.readCss(project: path, name: own),
+           ThemeCopy.origin(css) == nil {
           let inTheme = list.filter { ThemeAuthoring.takesVariable($0.key, themeCss: css) }
           try await StyleSheets.saveVariableOverrides(list.filter { o in !inTheme.contains { $0.key == o.key } }, project: path)
           try await ThemeAuthoring.write(project: path, name: own, block: ThemeAuthoring.variablesBlock,

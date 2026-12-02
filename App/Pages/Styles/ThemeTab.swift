@@ -37,6 +37,9 @@ struct ThemeTab: View {
     .sheet(isPresented: $creating) {
       NewThemeSheet(theme: theme) { name in selection = ThemeModel.ownRow(name) }
     }
+    .sheet(item: Binding(get: { theme.copyRequest }, set: { theme.copyRequest = $0 })) { item in
+      NewThemeSheet(theme: theme, copyOf: item) { name in selection = ThemeModel.ownRow(name) }
+    }
     .task { await theme.reloadOwn() }
     // A deleted own theme takes its selection with it; the inspector showed the folder that was gone.
     .onChange(of: theme.ownThemes) {

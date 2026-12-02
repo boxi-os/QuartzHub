@@ -308,3 +308,20 @@ und das aktive eigene Theme folgt, vier Schritte a bis d (plan-weniger-nachziehe
   `#ddd` wie vorher. Die 75 Werte des Example-Projekts (`--tpl-…`) blieben, wo sie waren.
 - Stile ▸ Variablen sagt oben, wohin die Werte gehen.
 
+### B4d: Ein Community-Theme kopieren
+
+- Im Inspektor eines Themes der Liste (und des aktiven) „Als eigenes Theme kopieren…“. Das Sheet fragt GitHub nach der Lizenz
+  (`GET /repos/<repo>/license`, ohne Anmeldung, 20 s) und sagt sie, bevor kopiert wird: eine erkannte Lizenz als Name, eine
+  Datei, die GitHub keiner Lizenz zuordnet (`NOASSERTION`), als Warnung, „keine“ (404) als Warnung, dass die Kopie nicht
+  weitergegeben werden darf. Kein Netz oder ein Limit (403) ist **nicht** „keine Lizenz“, sondern eine eigene Warnung
+  (`ThemeCopy.License.unknown`). QuartzHub prüft keine Rechte; es sagt, was das Repository sagt.
+- Der Inhalt ist, was core für den Eintrag lädt (`ThemeFetch`), unverändert unter einem Kopf (Name, Original mit Fassung,
+  Autor, Repository, Lizenz); `manifest.json` mit Fassung und Autor des Originals, `LICENSE` aus dem Repository. Die Kopie wird
+  im Entwurf verwendet wie ein neues Theme.
+- **Eine Kopie bleibt das Original:** keine Blöcke, Basis folgt nicht hinein (`follow` schreibt nur in vorhandene Blöcke),
+  Variablen bleiben in `_quartzcontrol.scss`, auch die in Obsidians Namen (der Kopf sagt „unchanged“). Erkannt wird sie an
+  ihrem Kopf (`ThemeCopy.origin`). Basis, Variablen und der Inspektor sagen es.
+- Gemessen an der Kopie des Example-Projekts mit Minimal 9.1.4 (kepano/obsidian-minimal): GitHub antwortete MIT, die
+  Lizenzdatei kam mit; core lud die Kopie („Geladen“, 223 Style Settings), am Bau „963 rules converted“, Minimals Variablen in
+  `@layer obsidian`. Gegenprobe der Tests: ein 403 als „keine Lizenz“ und ein anderer Kopf machen sie rot.
+

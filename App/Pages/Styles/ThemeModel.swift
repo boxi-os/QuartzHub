@@ -37,6 +37,8 @@ final class ThemeModel {
 
   /// The folders under `themes/` (ThemeAuthoring), read when the tab appears and after each change.
   private(set) var ownThemes: [String] = []
+  /// A theme of the list to copy as an own theme; the tab shows the sheet for it.
+  var copyRequest: ThemeCatalog.Theme?
 
   private(set) var presets: [JSONValue] = []
   private(set) var legacy = ThemeLegacy.Findings.none
@@ -137,6 +139,7 @@ final class ThemeModel {
   func reloadOwn() async {
     let path = styles.project.path
     ownThemes = await Task.detached { ThemeAuthoring.names(project: path) }.value
+    await styles.reloadCopies()
   }
 
   /// A new folder under `themes/` with the draft's colors and fonts, made the site's theme in the
@@ -144,6 +147,27 @@ final class ThemeModel {
   func createOwn(name: String, start: ThemeAuthoring.Start) async throws {
     let blocks = ThemeAuthoring.blocks(from: config)
     try await ThemeAuthoring.create(project: styles.project.path, name: name, colors: blocks.colors, fonts: blocks.fonts, start: start)
+    await reloadOwn()
+    useOwn(name)
+    Announce.post(L10n.t("themes.own.createdAnnounce", ["name": name]))
+  }
+
+  struct NotLoaded: Error, CustomStringConvertible { var description: String }
+
+  /// A theme of the list copied as an own theme (B4d): its CSS as core loads it, the license GitHub
+  /// names, then used in the draft like a new one.
+  func copyOwn(name: String, from item: ThemeCatalog.Theme, license: ThemeCopy.License) async throws {
+    let answer: ThemeFetch.Answer
+    do throws(ThemeFetch.Failure) {
+      answer = try await ThemeFetch.fetch(project: styles.project.path, options: JSONObject([("theme", .string(item.name))]))
+    } catch {
+      throw NotLoaded(description: L10n.t("themes.copy.notLoaded", ["reason": error.description]))
+    }
+    guard case .loaded(let theme) = answer.outcome else {
+      if case .notLoaded(let sentence) = answer.outcome { throw NotLoaded(description: L10n.t("themes.copy.notLoaded", ["reason": sentence])) }
+      return
+    }
+    try await ThemeCopy.create(project: styles.project.path, name: name, from: theme, author: item.author, repo: item.repo, license: license)
     await reloadOwn()
     useOwn(name)
     Announce.post(L10n.t("themes.own.createdAnnounce", ["name": name]))

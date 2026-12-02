@@ -49,6 +49,7 @@ struct BasicsTab: View {
     }
     .task(id: "\(themeId ?? "")|\(FontDelivery.themeFontsEnabled(config))|\(savedRound)") { await reloadFaces() }
     .task(id: "\(draftFamilies.joined(separator: "|"))|\(faces.count)|\(savedRound)") { await reloadUnused() }
+
   }
 
   // MARK: The theme above
@@ -56,12 +57,14 @@ struct BasicsTab: View {
   /// Which of these values the active theme takes over, asked per variable of the installed theme:
   /// a theme that declares no `--textHighlight` leaves that field working. Nothing is disabled.
   private func overriddenByTheme(_ variable: String) -> Bool {
-    // An own theme takes these values from here (B4): nothing is overridden.
-    ownTheme == nil && model.graph?.vars[variable]?["origin"] == .string("theme")
+    // An own theme takes these values from here (B4): nothing is overridden. A copy brings its own.
+    (ownTheme == nil || ownIsCopy) && model.graph?.vars[variable]?["origin"] == .string("theme")
   }
 
   /// The own theme the draft loads (`themes/<Name>/`).
   private var ownTheme: String? { ThemeAuthoring.active(config) }
+  /// A copied community theme has no blocks: Basis does not write into it (ThemeCopy).
+  private var ownIsCopy: Bool { model.isCopy(ownTheme) }
 
   private var colorKeys: [String] {
     var keys: [String] = []
@@ -75,7 +78,14 @@ struct BasicsTab: View {
   }
 
   @ViewBuilder private var themeBanner: some View {
-    if let own = ownTheme {
+    if let own = ownTheme, ownIsCopy {
+      Callout(.info) {
+        Text(L10n.t("themeEditor.ownThemeCopy", ["name": own]))
+        Button(L10n.t("themeEditor.goToThemeTab")) { goTo(.theme) }.buttonStyle(.link)
+      }
+      .padding(.horizontal, Spacing.page)
+      .padding(.top, Spacing.s)
+    } else if let own = ownTheme {
       Callout(.info) {
         Text(L10n.t("themeEditor.ownThemeFollows", ["name": own]))
         Button(L10n.t("themeEditor.goToThemeTab")) { goTo(.theme) }.buttonStyle(.link)
