@@ -192,6 +192,7 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
 - **Schriften bleiben bei Quartz:** `themeFonts: false`. Dann entfernt core die Schriften des Themes und nimmt die der
   Config; Lieferung (lokal, Google) und „Stile ▸ Basis“ bleiben, wie sie sind. Dieselbe `theme.css` darf trotzdem
   `--font-*-theme` sagen, damit der Vault im Export dieselben Schriften nennt.
+  Ausnahme seit 2026-12-02 (Nutzer): Die Kopie eines Community-Themes behält ihre Schriften.
 - **Variablen wandern ins Theme:** Basis-Farben und die Variablen, die Quartz' Namen tragen (`--secondary` …), wirken mit
   einem Theme innerhalb der Seite nicht mehr aus `custom.scss` (core's Brücke an `#quartz-root`, `.center`). Sie werden in
   `theme.css` zu Obsidians Namen (`--background-primary`, `--text-normal`, `--text-accent`, dazu `--color-accent`/

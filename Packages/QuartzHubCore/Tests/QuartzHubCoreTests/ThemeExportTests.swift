@@ -76,7 +76,7 @@ struct ThemeExportTests {
   @Test func whatStaysOnTheWebsiteIsNamed() async throws {
     let scratch = try HostPathTests.Scratch(umlaut: true)
     let project = try await Self.project(scratch)
-    var config = ThemeAuthoring.using(QuartzConfig(), name: "Grün")
+    var config = ThemeAuthoring.using(QuartzConfig(), name: "Grün", copies: [])
     #expect(ThemeExport.websiteOnly(project: project, config: config, name: "Leer") == [])
     #expect(ThemeExport.websiteOnly(project: project, config: config, name: "Grün") == [.fonts(["Noto Sans", "Noto Sans Mono"])])
 

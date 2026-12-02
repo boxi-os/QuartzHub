@@ -14,7 +14,7 @@ import Foundation
 /// `BRIDGE`, checked against core by `scripts/theme-bridge-golden.mjs`), and a value in Quartz's
 /// names in custom.scss no longer reaches the page once a theme is on (B0.1). Fonts stay Quartz's
 /// (`themeFonts: false`); the theme's font block names the same families for Obsidian, and core
-/// takes it out on the site.
+/// takes it out on the site. A copied community theme (`ThemeCopy`) keeps its fonts (`themeFonts`).
 public enum ThemeAuthoring {
   public static let directory = "themes"
   public static let cssFile = "theme.css"
@@ -88,20 +88,32 @@ public enum ThemeAuthoring {
     return name(ofEntry: spec)
   }
 
-  /// `config` loading the own theme `name`, with Quartz's fonts. The entry of the theme plugin is
-  /// reused (its mode and Style Settings stay; a release pin and a 2.x variation belonged to the
-  /// theme before), or appended on in `both` modes, as the Community-Themes page does.
-  public static func using(_ config: QuartzConfig, name: String) -> QuartzConfig {
+  /// The entry's `themeFonts` when its theme changes from `previous` to `next` (decided 2026-12-02:
+  /// a copy keeps its fonts). A theme QuartzHub writes the fonts into takes Quartz's: `false`. That
+  /// `false` belongs to that theme and not to the user, so the next theme that brings fonts, a copy or
+  /// one of the list, starts without it. Between those, what is written is the choice made under
+  /// Basis and stays. `copies`: the own themes that are copies (`ThemeCopy.origin`).
+  public static func themeFonts(_ current: JSONValue?, from previous: String?, to next: String, copies: Set<String>) -> JSONValue? {
+    func takesQuartzFonts(_ spec: String) -> Bool { name(ofEntry: spec).map { !copies.contains($0) } ?? false }
+    if takesQuartzFonts(next) { return .bool(false) }
+    return previous.map(takesQuartzFonts) == true ? nil : current
+  }
+
+  /// `config` loading the own theme `name`, with Quartz's fonts unless it is one of `copies`. The
+  /// entry of the theme plugin is reused (its mode and Style Settings stay; a release pin and a 2.x
+  /// variation belonged to the theme before), or appended on in `both` modes, as the
+  /// Community-Themes page does.
+  public static func using(_ config: QuartzConfig, name: String, copies: Set<String>) -> QuartzConfig {
     var next = config
     let index = next.plugins.firstIndex { $0.source == .string(pluginSource) }
     var object = index.map { next.plugins[$0].object }
       ?? JSONObject([("source", .string(pluginSource)), ("enabled", .bool(true)),
                      ("options", .object(JSONObject([("mode", .string("both"))])))])
     var options = object["options"]?.objectValue ?? JSONObject()
+    options["themeFonts"] = themeFonts(options["themeFonts"], from: options["theme"]?.stringValue, to: entry(name: name), copies: copies)
     options["theme"] = .string(entry(name: name))
     options["version"] = nil
     options["variation"] = nil
-    options["themeFonts"] = .bool(false)
     object["options"] = .object(options)
     object["enabled"] = .bool(true)
     if let index { next.plugins[index] = PluginEntry(object: object) } else { next.plugins.append(PluginEntry(object: object)) }

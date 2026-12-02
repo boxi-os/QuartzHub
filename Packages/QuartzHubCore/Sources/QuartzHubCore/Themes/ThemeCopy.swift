@@ -7,7 +7,7 @@ import Foundation
 /// 67 of the list's 1,017 repositories have no license GitHub recognises).
 ///
 /// A copy has no managed blocks: Basis does not follow into it (`ThemeAuthoring.follow` writes only
-/// blocks a file has), so it keeps its own colors.
+/// blocks a file has), so it keeps its own colors, and its fonts (`ThemeAuthoring.themeFonts`).
 public enum ThemeCopy {
   public enum License: Equatable, Sendable {
     /// GitHub's license file of the repository. `spdx` nil: a file GitHub does not recognise

@@ -236,7 +236,7 @@ Review) stehen dort in `../QuartzControl/docs/decisions/conventions-full.md` unt
   (decisions/eigenes-theme.md). B3: QuartzHubs eigenes Theme „QuartzHub Basis“ (MIT, `Resources/theme-basis/`, `start: .basis`),
   qc-basics Inhalt in Obsidians Namen mit `@settings`, am Bau gegen qc-basic gemessen (Messgeschirr `decisions/eigenes-theme-harness/`).
   B4: Reiter „Themes“ mit eigenen Themes (anlegen, verwenden, löschen nach Snapshot, ein Community-Theme kopieren mit
-  GitHubs Lizenzangabe, `ThemeCopy`); Basis folgt ins Theme, Variablen in Obsidians Namen gehen hinein. B5: Export als Obsidian-Theme
+  GitHubs Lizenzangabe, `ThemeCopy`; eine Kopie behält Farben und Schriften, `ThemeAuthoring.themeFonts`); Basis folgt ins Theme, Variablen in Obsidians Namen gehen hinein. B5: Export als Obsidian-Theme
   (Ordner, ZIP, Vault; `ThemeExport`, mit Liste dessen, was nur auf der Website gilt). B6: Die Config bleibt Quelle, der Weg ohne
   eigenes Theme bleibt; der Vorlagenteil „Theme“ trägt den Ordner, „Auf eigenes Theme umstellen…“ unter Stile ▸ Themes
   (`ThemeMigration`), die Grundvorlage trägt QuartzHub Basis (`scripts/template-own-theme.mjs`, hochgeladen erst beim Release).

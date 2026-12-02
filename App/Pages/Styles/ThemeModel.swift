@@ -122,10 +122,14 @@ final class ThemeModel {
   }
 
   /// Makes `spec` the theme and turns the entry on. A release pin and a 2.x variation belonged to
-  /// the theme before; Style Settings and snippets stay (their keys name their own theme).
+  /// the theme before, as did an own theme's `themeFonts: false` (`ThemeAuthoring.themeFonts`); Style
+  /// Settings and snippets stay (their keys name their own theme).
   func use(_ spec: String) {
     let changes = StylesModel.trim(spec) != StylesModel.trim(self.spec ?? "")
     updateEntry { opts in
+      if changes {
+        opts["themeFonts"] = ThemeAuthoring.themeFonts(opts["themeFonts"], from: self.spec, to: spec, copies: styles.copiedThemes)
+      }
       opts["theme"] = .string(spec)
       if changes {
         opts["version"] = nil
@@ -135,9 +139,10 @@ final class ThemeModel {
     setEnabled(true)
   }
 
-  /// An own theme as the site's theme, with Quartz's fonts (`ThemeAuthoring.using`); in the draft.
+  /// An own theme as the site's theme, with Quartz's fonts, a copy with its own
+  /// (`ThemeAuthoring.using`); in the draft.
   func useOwn(_ name: String) {
-    styles.setConfig(ThemeAuthoring.using(config, name: name))
+    styles.setConfig(ThemeAuthoring.using(config, name: name, copies: styles.copiedThemes))
   }
 
   func reloadOwn() async {

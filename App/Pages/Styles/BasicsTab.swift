@@ -394,8 +394,9 @@ struct BasicsTab: View {
   /// the only way to stop the requests to unpkg is to drop them, which changes how the site looks;
   /// core 3 puts them into the site itself.
   @ViewBuilder private var themeFontsSection: some View {
-    // An own theme takes Quartz's fonts by design (themeFonts: false); the question is a community theme's.
-    if ownTheme == nil || FontDelivery.themeFontsEnabled(config), FontDelivery.themeFontsEnabled(config) || FontDelivery.hasTheme(config) {
+    // An own theme takes Quartz's fonts by design (themeFonts: false); the question is a community
+    // theme's, copied or not.
+    if ownTheme == nil || ownIsCopy || FontDelivery.themeFontsEnabled(config), FontDelivery.themeFontsEnabled(config) || FontDelivery.hasTheme(config) {
       let on = FontDelivery.themeFontsEnabled(config)
       let core3 = model.features.themesCore3
       SettingsSection(L10n.t("themeEditor.themeFonts.heading"),

@@ -437,11 +437,29 @@ Schritt; die neue Grundvorlage ersetzt `qc-basic.qtpl` unter derselben Adresse.
   anderes Theme, das Katalogbild zeigte Minimal statt Catppuccin (die Gegenprobe). Das eigene Theme für die Aufnahmen kommt aus
   der Grundvorlage in den Demo-Ordner und geht danach wieder; der Entwurf bleibt dabei unverändert.
 - Englisch: Das Angebot zum Umstellen sagte „base template“, die App sonst „basic template“; angeglichen.
-- **Befund, offen (Entscheidung des Nutzers):** Die App sagt bei einer Kopie, Farben und Schriften blieben die des Themes
-  (`themes.copy.note`, `themeEditor.ownThemeCopy`, `styles.cascade.ownCopy`). Für die Schriften stimmt das auf der Website nicht:
-  `ThemeAuthoring.using` setzt auch für eine Kopie `themeFonts: false`, und core nimmt dann jede `@font-face` und jede
-  Schriftdeklaration aus dem Theme (`stripThemeFonts`, gelesen in core 3.2.1; gemessen in B0.2). Basis blendet den Schalter
-  „Schriften des Themes“ bei einer Kopie aus. Das Handbuch beschreibt, was geschieht: Schriften aus Basis, die des Originals
-  nur im Vault. Nicht an einer gebauten Kopie nachgemessen.
+- **Befund:** Die App sagt bei einer Kopie, Farben und Schriften blieben die des Themes. Für die Schriften stimmte das auf der
+  Website nicht; entschieden und behoben im nächsten Abschnitt.
 - Rauchtest am 2026-12-02: 31 UI-Tests (einer übersprungen, braucht `QH_SERVER_PROJECT`) und 840 Kerntests grün. Er öffnet die
   Seite Stile, aber nicht den Reiter „Themes“; Anlegen, Kopieren, Export und Umstellen sind nur von Hand gemessen (B4 bis B6).
+
+## Eine Kopie behält ihre Schriften (2026-12-02)
+
+Entschieden (Nutzer): Das Verhalten folgt den Texten, nicht umgekehrt. `ThemeAuthoring.using` setzte `themeFonts: false` auch für
+eine Kopie, und Basis blendete den Schalter „Schriften des Themes“ bei ihr aus.
+
+- **Eine Regel für jeden Wechsel** (`ThemeAuthoring.themeFonts`): Ein Theme, in das QuartzHub die Schriften schreibt, nimmt die von
+  Quartz (`false`). Dieses `false` gehört dem Theme und nicht dem Nutzer, beim Wechsel zu einer Kopie oder einem Theme der Liste geht
+  es deshalb. Zwischen Themes mit eigenen Schriften bleibt, was unter Basis gewählt ist.
+- **Dasselbe fehlte bei „Verwenden“ in Obsidians Liste:** Nach einem eigenen Theme blieb das `false` stehen, das Community-Theme
+  kam ohne seine Schriften, und eine Kopie davon hätte es geerbt. `ThemeModel.use` nimmt jetzt dieselbe Regel.
+- Gemessen am Bau (Kopie des Example-Projekts, Quartz 5.4.2, core 3.2.1), berechnete Schrift eines Absatzes in Chrome:
+
+  | Kopie | Schriften des Themes an | aus |
+  |---|---|---|
+  | Catppuccin | `Vollkorn`, 18 Dateien unter `static/plugins/quartz-themes/fonts/` | `Noto Sans` (Basis), keine Datei |
+  | Minimal (ohne Schriftdateien) | Systemschrift, wie in Obsidian | `Noto Sans` (Basis) |
+
+  Der Seitentitel steht in allen vier Bauten in der Schrift aus Basis.
+- In der App (dunkel, Basis auch hell): QuartzHub Basis → Catppuccin kopiert, der Eintrag ohne `themeFonts`; Schalter aus und
+  gespeichert: `false`; QuartzHub Basis → Catppuccin aus der Liste und → Kopie: wieder ohne. Gegenprobe des Tests: jedes Theme unter
+  `themes/` als eigenes behandelt und das `false` beim Wechsel behalten machen ihn rot.

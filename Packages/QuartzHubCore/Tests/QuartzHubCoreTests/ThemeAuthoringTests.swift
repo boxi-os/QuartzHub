@@ -118,7 +118,7 @@ import Testing
     ]))
     let config = QuartzConfig(plugins: [entry])
     #expect(ThemeAuthoring.active(config) == nil)
-    let next = ThemeAuthoring.using(config, name: "Garten")
+    let next = ThemeAuthoring.using(config, name: "Garten", copies: [])
     #expect(next.plugins.count == 1)
     let options = next.plugins[0].object["options"]?.objectValue
     #expect(options?["theme"] == .string("./themes/Garten"))
@@ -128,9 +128,33 @@ import Testing
     #expect(options?["styleSettings"] != nil)
     #expect(ThemeAuthoring.active(next) == "Garten")
 
-    let fresh = ThemeAuthoring.using(QuartzConfig(), name: "Garten")
+    let fresh = ThemeAuthoring.using(QuartzConfig(), name: "Garten", copies: [])
     #expect(fresh.plugins.count == 1 && fresh.plugins[0].object["options"]?["mode"] == .string("both"))
     #expect(ThemeAuthoring.active(fresh) == "Garten")
+  }
+
+  /// A copy keeps its fonts (decided 2026-12-02): the `false` an own theme needs goes with it, the one
+  /// chosen under Basis for a theme that brings fonts stays.
+  @Test func aCopyKeepsItsFonts() {
+    func fonts(_ config: QuartzConfig) -> JSONValue? { config.plugins.first?.object["options"]?["themeFonts"] }
+    let copies: Set<String> = ["Kopie", "Zweite"]
+    let fresh = ThemeAuthoring.using(QuartzConfig(), name: "Kopie", copies: copies)
+    #expect(fresh.plugins.count == 1 && fonts(fresh) == nil)
+    #expect(FontDelivery.themeFontsEnabled(fresh))
+
+    let own = ThemeAuthoring.using(fresh, name: "Garten", copies: copies)
+    #expect(fonts(own) == .bool(false))
+    #expect(fonts(ThemeAuthoring.using(own, name: "Kopie", copies: copies)) == nil)
+
+    let off = FontDelivery.withThemeFonts(fresh, false)
+    #expect(fonts(off) == .bool(false))
+    #expect(fonts(ThemeAuthoring.using(off, name: "Zweite", copies: copies)) == .bool(false))
+
+    // The same for a theme of the list, which the page sets itself.
+    #expect(ThemeAuthoring.themeFonts(.bool(false), from: "./themes/Garten", to: "Catppuccin", copies: copies) == nil)
+    #expect(ThemeAuthoring.themeFonts(.bool(false), from: "minimal", to: "Catppuccin", copies: copies) == .bool(false))
+    #expect(ThemeAuthoring.themeFonts(nil, from: "minimal", to: "./themes/Garten/theme.css", copies: copies) == .bool(false))
+    #expect(ThemeAuthoring.themeFonts(nil, from: nil, to: "Catppuccin", copies: copies) == nil)
   }
 
   /// A block is rewritten where it stands; the user's rules before and after stay, a rule under a

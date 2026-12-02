@@ -454,7 +454,7 @@ struct TemplatePackageTests {
     }
     try await ThemeAuthoring.create(project: source, name: "Grün", start: .basis)
     let config = try await ConfigFile.read(project: source, runtime: .repository)
-    try await ConfigFile.write(ThemeAuthoring.using(config, name: "Grün"), project: source, runtime: .repository)
+    try await ConfigFile.write(ThemeAuthoring.using(config, name: "Grün", copies: []), project: source, runtime: .repository)
     let package = "\(work)/grün.qtpl"
     let exported = try await templates.export(project: source, to: package, name: "Grün", parts: ["theme"], scope: .changed)
     #expect(exported.parts.first?.stats["files"] == .number(3))
