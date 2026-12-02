@@ -70,7 +70,9 @@ import Testing
   @Test func findsAsQuartzControl() async throws {
     let scratch = try HostPathTests.Scratch(umlaut: true)
     let work = TemplatePackageTests.realpath(scratch.path)
-    var packages: [String: Data] = ["bundled": try Posix.read(Self.repositoryCopy)]
+    // The golden's bundled copy was QuartzControl 1.3.0's (its date is the one of "same"). The
+    // repository's moves on and is newer than "newer" since B6d (2026-12-02).
+    var packages: [String: Data] = ["bundled": try Posix.read(TemplatePackageTests.basic)]
     let stored = try JSJSON.parse(Data(contentsOf: Self.fixtures.appendingPathComponent("packages.json"))).objectValue!
     for name in stored.keys { packages[name] = Data(base64Encoded: stored[name]!.stringValue!)! }
     // Exactly the ceiling and one byte more, as the golden builds them.

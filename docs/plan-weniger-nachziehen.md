@@ -265,6 +265,9 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
    Grundvorlage ersetzt `qc-basic.qtpl` unter derselben Adresse; ältere Fassungen bekommen damit ein Projekt ohne Theme-Ordner.
    In vier Schritten: a) der Vorlagenteil „Theme“ trägt den Ordner eines eigenen Themes, b) Umstellen im Kern, c) Umstellen
    in der App, d) die Grundvorlage mit QuartzHub Basis.
+   **Fertig am 2026-12-02** (decisions/eigenes-theme.md, B6a bis B6d). `components-note.scss` bleibt: Die Mehrhöhe der
+   Eigenschaften kommt von Obsidians Regeln für Quartz' Klassen, nicht von qc-basic (B6b). Hochladen der Grundvorlage und
+   Neuerzeugen der Example-Vorlage gehören zum Release.
 7. **Handbuch** Teil Gestaltung (4), Aufnahmen, `decisions/`, Rauchtest.
 
 ## Noch offen

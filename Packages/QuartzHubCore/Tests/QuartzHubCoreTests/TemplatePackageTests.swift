@@ -485,6 +485,38 @@ struct TemplatePackageTests {
     #expect(TemplatePackage.ownThemeTarget(source, "Link") == nil)
   }
 
+  /// The Basis-Template since B6d: a new project gets QuartzHub Basis as its own theme, made from the
+  /// template's own colors, and the site's part of content.scss and callouts.scss, so there is
+  /// nothing left to move (`ThemeMigration`).
+  @Test func theBasisTemplateBringsQuartzHubBasis() async throws {
+    let package = try #require(BuiltinTemplate.developmentCopy)
+    let scratch = try HostPathTests.Scratch(umlaut: true)
+    let work = Self.realpath(scratch.path)
+    let initial = try JSJSON.parse(Data(contentsOf: Self.fixtures.appendingPathComponent("initial.json"))).objectValue!
+    let blobs = try JSJSON.parse(Data(contentsOf: Self.fixtures.appendingPathComponent("blobs.json"))).objectValue!
+    let environment = await ToolEnvironment.resolve(runtime: .repository, nodeMode: .embedded)
+    let read: LayoutFrames.ReadConfig = { try await ConfigFile.read(project: $0, runtime: .repository) }
+    let stub = PluginCommands.Result(success: true, output: "")
+    let templates = TemplatePackage(
+      runtime: .repository, locales: LocaleFiles(environment: environment), frames: LayoutFrames(readConfig: read),
+      fonts: FontService(readConfig: read), npm: { _, _ in stub }, addPlugin: { _, _ in stub }, head: { _ in nil },
+      snapshot: { _, _, _ in }, app: ("QuartzHub", "0.0.0-test"))
+    let project = "\(work)/neu"
+    try Self.build(project, initial["fresh"]!.objectValue!, blobs: blobs, work: work)
+    try Self.core3Stub(project)
+    let result = try await templates.importPackage(project: project, package: package, parts: ["appearance", "theme", "styles"], strategy: .packageWins)
+    #expect(result.warnings.isEmpty)
+    let config = try await ConfigFile.read(project: project, runtime: .repository)
+    #expect(ThemeAuthoring.active(config) == "QuartzHub Basis")
+    let css = try ThemeAuthoring.readCss(project: project, name: "QuartzHub Basis")
+    // The blocks say the template's colors: following them changes nothing.
+    #expect(ThemeAuthoring.declarations(css, block: "colors") == ThemeAuthoring.blocks(from: config).colors)
+    #expect(try await ThemeAuthoring.follow(project: project, name: "QuartzHub Basis", config: config) == [])
+    #expect(ThemeAuthoring.licenseTitle(project: project, name: "QuartzHub Basis") == "MIT License")
+    let plan = try ThemeMigration.plan(project: project, config: config)
+    #expect(plan.themeExists && plan.sheets == [.current("content.scss"), .current("callouts.scss")])
+  }
+
   /// One run with a strategy per part (user, 2026-11-22) writes what two runs wrote before, one per
   /// strategy, the parts in the same order: "own" has frames, presets, styles and variables of its
   /// own, so both strategies change something.

@@ -401,3 +401,21 @@ Schritt; die neue Grundvorlage ersetzt `qc-basic.qtpl` unter derselben Adresse.
 - Gemessen an einer Kopie des Example-Projekts: Snapshot „styleChange · QuartzHub Basis“ vor dem Speichern
   („configChange“), Eintrag `theme: ./themes/QuartzHub Basis`, `themeFonts: false`, beide Dateien gleich der Website-Fassung,
   der Bau lädt das Theme („69 rules converted“), Callouts hell und dunkel wie in B3. Angesehen in Dunkel und Hell.
+
+### B6d: Die Grundvorlage trägt QuartzHub Basis
+
+- `Resources/templates/qc-basic.qtpl` neu (`scripts/template-own-theme.mjs`, dort der Ablauf): der Eintrag lädt
+  `./themes/QuartzHub Basis` mit Quartz' Schriften und ist an, der Teil „Theme“ trägt den Ordner (B6a), `content.scss` und
+  `callouts.scss` sind die Website-Schicht. Das Theme ist aus dem Teil `appearance` der Vorlage selbst gemacht
+  (`ThemeAuthoring.create`, wie „Neues Theme“), Byte für Byte gleich dem des umgestellten Example-Projekts (B6c, dort gebaut).
+  `createdAt` 2026-12-02, die Beschreibung nennt das Theme.
+- `TemplatePackageTests.theBasisTemplateBringsQuartzHubBasis`: Ein frisches Projekt bekommt das Theme aktiv, dessen Farben
+  gleich denen der Config (Folgen ändert nichts), MIT, und `ThemeMigration` findet nichts mehr zu tun. Mit der alten Vorlage rot.
+- `BuiltinTemplateTests.findsAsQuartzControl` nahm die Repo-Kopie als die mitgelieferte des Goldlaufs; das ging, solange
+  ihr Datum vor dem „neueren“ Paket des Goldlaufs lag (2026-12-01). Jetzt das Paket von QuartzControl 1.3.0, mit dem der
+  Goldlauf wirklich lief.
+- Dieselbe Adresse wie bisher (Nutzer, 2026-12-02): QuartzHub bis 1.2.1 setzt beim Anlegen den Eintrag, kennt den Ordner im
+  Teil aber nicht; core überspringt das Theme dann beim Bau mit Meldung, und Inhalt und Callouts stehen ohne qc-basics alte
+  Regeln da. Hochgeladen wird die Datei erst beim Release (docs/release.md, Punkt 10), auf Wort des Nutzers.
+- Texte der Vorlagen-Seite sagen „Theme“ statt „Community-Theme“. Die Texte zu „Schriften des Themes“ bleiben: Sie betreffen
+  nur Themes der Liste, ein eigenes nimmt immer Quartz' Schriften.

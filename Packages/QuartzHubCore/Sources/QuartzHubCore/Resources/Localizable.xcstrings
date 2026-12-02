@@ -60888,13 +60888,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bündelt dieses Projekt in einer Datei: Notizen, Farben und Schriften, Community-Theme, CSS-Variablen, eigenes CSS, Schriftdateien, statische Dateien, Layout, eigene Frames, Plugins, Übersetzungen und Theme-Presets, vollständig oder in Teilen. Ein anderes Projekt übernimmt beim Import die gewählten Bausteine; was es selbst schon hat, regelt die Konfliktregel."
+            "value" : "Bündelt dieses Projekt in einer Datei: Notizen, Farben und Schriften, Theme, CSS-Variablen, eigenes CSS, Schriftdateien, statische Dateien, Layout, eigene Frames, Plugins, Übersetzungen und Theme-Presets, vollständig oder in Teilen. Ein anderes Projekt übernimmt beim Import die gewählten Bausteine; was es selbst schon hat, regelt die Konfliktregel."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bundles this project into a single file: notes, colors and fonts, community theme, CSS variables, custom CSS, font files, static files, layout, custom frames, plugins, translations and theme presets, in whole or in part. Another project takes over the chosen parts on import; the conflict rule decides about what it already has."
+            "value" : "Bundles this project into a single file: notes, colors and fonts, theme, CSS variables, custom CSS, font files, static files, layout, custom frames, plugins, translations and theme presets, in whole or in part. Another project takes over the chosen parts on import; the conflict rule decides about what it already has."
           }
         }
       }
@@ -62661,13 +62661,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird nicht übernommen: Community-Themes brauchen in diesem Projekt erst ein Kern-Update auf Quartz 5.2.1 oder neuer."
+            "value" : "Wird nicht übernommen: Themes brauchen in diesem Projekt erst ein Kern-Update auf Quartz 5.2.1 oder neuer."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not applied: community themes need a core update to Quartz 5.2.1 or later in this project first."
+            "value" : "Not applied: themes need a core update to Quartz 5.2.1 or later in this project first."
           }
         }
       }
