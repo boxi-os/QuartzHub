@@ -222,6 +222,10 @@ Review) stehen dort in `../QuartzControl/docs/decisions/conventions-full.md` unt
   Kommt mit 1.2.1 (2026-11-28). Offen aus 5.3: `extends`, `before`/`after`, Kopf einer Transklusion im Export.
   Seit 2026-12-01 gehen Kern-Updates und neue Projekte nur bis `testedQuartz` (Plan [`plan-weniger-nachziehen.md`](docs/plan-weniger-nachziehen.md), C;
   dort auch A „Quartz fragen statt nachbauen“ und B „eigenes Theme“).
+- **Quartz fragen statt nachbauen (A1–A3) seit 2026-12-02** (decisions/quartz-fragen.md): Helfer `quartz-call` beantwortet
+  Plugin-Ordner, npm-Pins, Slugs, Schriftgewichte, YAML-Kopf und `extends` aus dem Quartz des Projekts. Eine Config mit `extends`
+  lesen die Seiten zusammengeführt, gespeichert werden nur Änderungen (`ConfigLayers`); was an der Datei selbst arbeitet (Pfade
+  umschreiben), liest `ConfigFile.readOwn`.
 
 ## Arbeitsweise
 
