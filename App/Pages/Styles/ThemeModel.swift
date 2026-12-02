@@ -39,6 +39,10 @@ final class ThemeModel {
   private(set) var ownThemes: [String] = []
   /// A theme of the list to copy as an own theme; the tab shows the sheet for it.
   var copyRequest: ThemeCatalog.Theme?
+  /// An own theme to export; the tab shows the sheet for it.
+  var exportRequest: ExportRequest?
+
+  struct ExportRequest: Identifiable { let name: String; var id: String { name } }
 
   private(set) var presets: [JSONValue] = []
   private(set) var legacy = ThemeLegacy.Findings.none

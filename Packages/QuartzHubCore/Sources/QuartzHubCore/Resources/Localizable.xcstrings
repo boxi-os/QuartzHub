@@ -4248,6 +4248,25 @@
         }
       }
     },
+    "common.done" : {
+      "comment" : "Generic: closes a sheet after success",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
     "common.edit" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -67134,6 +67153,724 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn the theme off"
+          }
+        }
+      }
+    },
+    "themes.export.action" : {
+      "comment" : "Stile ▸ Themes, own theme's inspector: opens the export sheet",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Obsidian-Theme exportieren…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export as Obsidian theme…"
+          }
+        }
+      }
+    },
+    "themes.export.appearanceUnreadable" : {
+      "comment" : "Stile ▸ Themes, export sheet: failure",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obsidians appearance.json im Vault ist nicht lesbar; QuartzHub hat nichts geschrieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obsidian's appearance.json in the vault is unreadable; QuartzHub wrote nothing."
+          }
+        }
+      }
+    },
+    "themes.export.chooseFolderMessage" : {
+      "comment" : "Stile ▸ Themes, export sheet: open panel message for Ordner",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle den Ordner, in den „{{name}}“ kommt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the folder “{{name}}” goes into."
+          }
+        }
+      }
+    },
+    "themes.export.chooseVault" : {
+      "comment" : "Stile ▸ Themes, export sheet: button",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vault wählen…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose vault…"
+          }
+        }
+      }
+    },
+    "themes.export.chooseVaultMessage" : {
+      "comment" : "Stile ▸ Themes, export sheet: open panel message",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle den Ordner eines Obsidian-Vaults."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the folder of an Obsidian vault."
+          }
+        }
+      }
+    },
+    "themes.export.confirmReplace" : {
+      "comment" : "Stile ▸ Themes, export: folder exists",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{{name}}“ gibt es dort schon. Ersetzen?\n\nNur theme.css, manifest.json und LICENSE werden ersetzt; andere Dateien im Ordner bleiben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{{name}}” is already there. Replace it?\n\nOnly theme.css, manifest.json and LICENSE are replaced; other files in the folder stay."
+          }
+        }
+      }
+    },
+    "themes.export.confirmReplaceAction" : {
+      "comment" : "Stile ▸ Themes, export: confirm button",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace"
+          }
+        }
+      }
+    },
+    "themes.export.done" : {
+      "comment" : "Stile ▸ Themes, export sheet: success, announced",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportiert nach {{path}}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exported to {{path}}"
+          }
+        }
+      }
+    },
+    "themes.export.export" : {
+      "comment" : "Stile ▸ Themes, export sheet: confirming button",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export"
+          }
+        }
+      }
+    },
+    "themes.export.failed" : {
+      "comment" : "Stile ▸ Themes, export sheet: failure",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Export konnte nicht geschrieben werden: {{reason}}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The export could not be written: {{reason}}"
+          }
+        }
+      }
+    },
+    "themes.export.folderNote" : {
+      "comment" : "Stile ▸ Themes, export sheet: note for Ordner",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ordner „{{name}}“ mit theme.css und manifest.json, wie Obsidian ihn unter .obsidian/themes/ erwartet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A folder “{{name}}” with theme.css and manifest.json, as Obsidian expects it under .obsidian/themes/."
+          }
+        }
+      }
+    },
+    "themes.export.licenseCopy" : {
+      "comment" : "Stile ▸ Themes, export sheet: copy with a license",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Kopie von „{{name}}“ unter {{license}}; die Lizenzdatei geht mit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy of “{{name}}” under {{license}}; the license file goes along."
+          }
+        }
+      }
+    },
+    "themes.export.notAVault" : {
+      "comment" : "Stile ▸ Themes, export sheet: chosen folder is no vault",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{{name}}“ ist kein Vault: Der Ordner hat kein .obsidian."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{{name}}” is not a vault: the folder has no .obsidian."
+          }
+        }
+      }
+    },
+    "themes.export.sheetTitle" : {
+      "comment" : "Stile ▸ Themes: title of the export sheet",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{{name}}“ exportieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export “{{name}}”"
+          }
+        }
+      }
+    },
+    "themes.export.showInFinder" : {
+      "comment" : "Stile ▸ Themes, export sheet: after success",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Finder zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "themes.export.targetFolder" : {
+      "comment" : "Stile ▸ Themes, export sheet: target option",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        }
+      }
+    },
+    "themes.export.targetLabel" : {
+      "comment" : "Stile ▸ Themes, export sheet: radio group",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destination"
+          }
+        }
+      }
+    },
+    "themes.export.targetVault" : {
+      "comment" : "Stile ▸ Themes, export sheet: target option",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt in einen Vault"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straight into a vault"
+          }
+        }
+      }
+    },
+    "themes.export.targetZip" : {
+      "comment" : "Stile ▸ Themes, export sheet: target option",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP-Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP file"
+          }
+        }
+      }
+    },
+    "themes.export.unsaved" : {
+      "comment" : "Stile ▸ Themes, export sheet: styles page is dirty",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungespeicherte Änderungen unter Stile gehen nicht mit; exportiert wird, was gespeichert ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsaved changes under Styles do not go out; what is saved is exported."
+          }
+        }
+      }
+    },
+    "themes.export.useInVault" : {
+      "comment" : "Stile ▸ Themes, export sheet: toggle, sets cssTheme",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Vault verwenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use in the vault"
+          }
+        }
+      }
+    },
+    "themes.export.useInVaultNote" : {
+      "comment" : "Stile ▸ Themes, export sheet: note under the toggle",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt das Theme in Obsidians Darstellung ein. Ausgeschaltet liegt es dort nur bereit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets the theme in Obsidian's appearance. Switched off, the theme is only ready there."
+          }
+        }
+      }
+    },
+    "themes.export.vaultHas" : {
+      "comment" : "Stile ▸ Themes, export sheet: theme folder exists in the vault",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Vault hat schon ein Theme „{{name}}“. Exportieren ersetzt dessen Dateien."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The vault already has a theme “{{name}}”. Exporting replaces its files."
+          }
+        }
+      }
+    },
+    "themes.export.vaultLabel" : {
+      "comment" : "Stile ▸ Themes, export sheet: the chosen vault",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vault"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vault"
+          }
+        }
+      }
+    },
+    "themes.export.vaultNone" : {
+      "comment" : "Stile ▸ Themes, export sheet: no vault chosen yet",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keiner gewählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None chosen"
+          }
+        }
+      }
+    },
+    "themes.export.websiteOnlyCustomCss" : {
+      "comment" : "Stile ▸ Themes, export sheet: website-only item",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenes CSS in custom.scss"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your CSS in custom.scss"
+          }
+        }
+      }
+    },
+    "themes.export.websiteOnlyFonts" : {
+      "comment" : "Stile ▸ Themes, export sheet: website-only item",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schriftdateien. Obsidian zeigt {{names}} nur, wenn sie auf dem Rechner installiert sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font files. Obsidian shows {{names}} only when they are installed on the computer."
+          }
+        }
+      }
+    },
+    "themes.export.websiteOnlyLayout" : {
+      "comment" : "Stile ▸ Themes, export sheet: always website-only",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout, Frames und Plugins"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout, frames and plugins"
+          }
+        }
+      }
+    },
+    "themes.export.websiteOnlySnippets" : {
+      "comment" : "Stile ▸ Themes, export sheet: website-only item",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snippets: {{names}}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snippets: {{names}}"
+          }
+        }
+      }
+    },
+    "themes.export.websiteOnlyStyleSettings" : {
+      "comment" : "Stile ▸ Themes, export sheet: website-only item",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eine gewählte Style-Settings-Option; im Vault stellst du sie im Plugin Style Settings ein"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} gewählte Style-Settings-Optionen; im Vault stellst du sie im Plugin Style Settings ein"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One chosen Style Settings option; in the vault you set it in the Style Settings plugin"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} chosen Style Settings options; in the vault you set them in the Style Settings plugin"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "themes.export.websiteOnlyStylesheets" : {
+      "comment" : "Stile ▸ Themes, export sheet: website-only item",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ein Stylesheet aus custom/ und imported/"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} Stylesheets aus custom/ und imported/"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One stylesheet from custom/ and imported/"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} stylesheets from custom/ and imported/"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "themes.export.websiteOnlyTitle" : {
+      "comment" : "Stile ▸ Themes, export sheet: section of what does not go out",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt nur auf der Website"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on the website"
+          }
+        }
+      }
+    },
+    "themes.export.websiteOnlyVariables" : {
+      "comment" : "Stile ▸ Themes, export sheet: website-only item",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eine Variable in _quartzcontrol.scss (Quartz’ Namen, Vorlage, Plugins)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} Variablen in _quartzcontrol.scss (Quartz’ Namen, Vorlage, Plugins)"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One variable in _quartzcontrol.scss (Quartz’s names, template, plugins)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} variables in _quartzcontrol.scss (Quartz’s names, template, plugins)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "themes.export.zipNote" : {
+      "comment" : "Stile ▸ Themes, export sheet: note for ZIP",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derselbe Ordner als ZIP, zum Weitergeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same folder as a ZIP, for passing on."
           }
         }
       }

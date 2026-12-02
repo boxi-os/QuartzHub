@@ -250,6 +250,7 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
    **d fertig am 2026-12-02** (B4d): Community-Theme als eigenes kopieren, mit der Lizenz, die GitHub nennt. **B4 ist fertig.**
 5. **Export:** als Obsidian-Theme (Ordner oder ZIP; wahlweise direkt in einen Vault), mit Liste dessen, was
    nur auf der Website gilt, und dem Lizenzhinweis einer Kopie.
+   **Fertig am 2026-12-02** (decisions/eigenes-theme.md, B5): Ordner, ZIP, Vault (einschalten auf Wunsch), Style Settings nur genannt.
 6. **Übergang:** bestehende Projekte (gui-test, Example, QuartzHub-Web) auf Wunsch umstellen, mit
    Snapshot; Vorlagenpakete (`TemplatePackage`, Teil Stile/Theme) anpassen. Der alte Weg (Basis-Farben in
    der Config, Variablen in `_quartzcontrol.scss`) bleibt eine Übergangsfassung lang lesbar und wird dann

@@ -37,6 +37,9 @@ struct ThemeTab: View {
     .sheet(isPresented: $creating) {
       NewThemeSheet(theme: theme) { name in selection = ThemeModel.ownRow(name) }
     }
+    .sheet(item: Binding(get: { theme.exportRequest }, set: { theme.exportRequest = $0 })) { request in
+      ExportThemeSheet(theme: theme, name: request.name)
+    }
     .sheet(item: Binding(get: { theme.copyRequest }, set: { theme.copyRequest = $0 })) { item in
       NewThemeSheet(theme: theme, copyOf: item) { name in selection = ThemeModel.ownRow(name) }
     }

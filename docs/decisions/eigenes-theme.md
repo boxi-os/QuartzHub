@@ -325,3 +325,29 @@ und das aktive eigene Theme folgt, vier Schritte a bis d (plan-weniger-nachziehe
   Lizenzdatei kam mit; core lud die Kopie („Geladen“, 223 Style Settings), am Bau „963 rules converted“, Minimals Variablen in
   `@layer obsidian`. Gegenprobe der Tests: ein 403 als „keine Lizenz“ und ein anderer Kopf machen sie rot.
 
+## B5: Export als Obsidian-Theme
+
+Entschieden (Nutzer, 2026-12-02): drei Ziele (Ordner, ZIP, direkt in einen Vault); im Vault einschalten nur auf Wunsch
+(Schalter, aus); die in QuartzHub gewählten Style Settings werden genannt, nicht in die Daten des Obsidian-Plugins geschrieben.
+
+- **Export ist Kopieren** (`ThemeExport`): `theme.css`, `manifest.json` und, wenn da, `LICENSE` aus `themes/<Name>/`, so wie
+  sie gespeichert sind; Ungespeichertes unter Stile geht nicht mit, das Sheet sagt es. Die verwalteten Blöcke bleiben in der Datei
+  (Kommentare, Obsidian liest sie als CSS). Das ZIP trägt den Ordner `<Name>/` an der Wurzel.
+- **Ein Ziel, das es schon gibt,** wird nur nach Frage ersetzt, und dann nur die drei Dateien des Themes: eine `LICENSE`, die das
+  Theme nicht mehr hat, geht, alles andere im Ordner bleibt. Ein Link an der Stelle des Ordners wird nicht durchschrieben.
+- **Vault:** ein Ordner mit `.obsidian/`, Ziel `.obsidian/themes/<Name>/`. „Im Vault verwenden“ setzt `cssTheme` in
+  `.obsidian/appearance.json` und lässt jeden anderen Schlüssel an seinem Platz; eine unlesbare `appearance.json` bleibt, wie sie
+  ist, und dann wird gar nichts geschrieben.
+- **Gilt nur auf der Website** (`ThemeExport.websiteOnly`): Variablen in `_quartzcontrol.scss`, eigenes CSS in `custom.scss`
+  (ohne die verwalteten Blöcke, `@use`-Zeilen und Kommentare), Stylesheets aus `custom/` und `imported/`, Style-Settings-Werte
+  und Snippets des Eintrags (nur, wenn die Website dieses Theme lädt), die Schriften des Blocks `fonts` (Obsidian zeigt sie nur
+  installiert), immer dazu Layout, Frames und Plugins. Bei einer Kopie die Lizenz, ohne Lizenz die Warnung aus B4d.
+- Gemessen in der App an der Kopie des Example-Projekts: QuartzHub Basis in einen Wegwerf-Vault mit `appearance.json`
+  (drei Dateien, `cssTheme: "QuartzHub Basis"`, `accentColor` und `baseFontSize` unverändert); Minimal Kopie als ZIP
+  (`unzip -l`: `Minimal Kopie/theme.css`, `manifest.json`, `LICENSE`) und als Ordner, beim zweiten Mal mit „Ersetzen“
+  (eine fremde `notiz.txt` im Ordner blieb). Gegenprobe der Tests: `use` immer gesetzt, Ersetzen ohne Frage und Schreiben vor der
+  Prüfung der `appearance.json` machen sie rot.
+- **Beim Ansehen gefunden:** Die Frage „Ersetzen?“ als Sheet am Fenster wartete hinter dem Export-Sheet, bis dieses zu war; aus
+  einem Sheet heraus fragt sie deshalb als eigenes Fenster (`window: nil`). Und `strings.mjs` bekam `\n\n` aus der Shell
+  wörtlich: Absätze in einem Text über die Shell mit `$'…'` übergeben oder danach im Katalog prüfen.
+

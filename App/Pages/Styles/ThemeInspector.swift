@@ -70,7 +70,7 @@ struct OwnThemeInspector: View {
         Text(name).font(.title3).fontWeight(.semibold)
         Text(L10n.t("themes.own.detail", ["name": name])).foregroundStyle(.secondary)
       }
-      OwnThemeFolderSection(project: styles.project.path, name: name)
+      OwnThemeFolderSection(project: styles.project.path, name: name) { theme.exportRequest = .init(name: name) }
       Section {
         Button(L10n.t("themes.inspector.use")) { theme.useOwn(name) }
           .buttonStyle(.borderedProminent)
@@ -107,6 +107,8 @@ struct OwnThemeInspector: View {
 struct OwnThemeFolderSection: View {
   let project: String
   let name: String
+  /// Opens the export sheet (B5).
+  var export: (() -> Void)?
 
   @State private var manifest: JSONObject?
   @State private var license: String?
@@ -135,6 +137,10 @@ struct OwnThemeFolderSection: View {
       if origin != nil, license == nil { Callout(.warning, L10n.t("themes.own.copyNoLicense")) }
       Button(L10n.t("shell.projects.showInFinder")) { ExternalOpen.openFolder(ThemeAuthoring.folder(project: project, name: name)) }
         .accessibilityIdentifier("themes.own.showInFinder")
+      if let export {
+        Button(L10n.t("themes.export.action"), action: export)
+          .accessibilityIdentifier("themes.export")
+      }
     }
     .task(id: name) {
       let (project, name) = (project, name)
@@ -232,7 +238,7 @@ struct ThemeSettingsInspector: View {
 
   @ViewBuilder private var sourceSection: some View {
     if let own = theme.ownActive, pendingKind == nil {
-      OwnThemeFolderSection(project: styles.project.path, name: own)
+      OwnThemeFolderSection(project: styles.project.path, name: own) { theme.exportRequest = .init(name: own) }
       Section(L10n.t("themes.source.title")) {
         Note(styles.isCopy(own) ? L10n.t("themes.own.copySourceNote") : L10n.t("themes.own.sourceNote"))
         modeRow
