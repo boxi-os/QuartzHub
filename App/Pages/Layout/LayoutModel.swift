@@ -43,8 +43,13 @@ final class LayoutModel {
   private(set) var measures: ScssCheck.MeasuresResult?
   /// Instance classes the stylesheets already name, for the class of a copy.
   private(set) var styled: Set<String> = []
-  /// Enabled components without a layout block that Quartz places by their manifest (`LayoutDefaults`).
-  private(set) var unplaced: [LayoutDefaults.Unplaced] = []
+  /// Enabled components without a layout block that Quartz places by their manifest (`LayoutDefaults`),
+  /// as read with the plugins; `unplaced` drops those the draft has given a place since.
+  private var unplacedRead: [LayoutDefaults.Unplaced] = []
+  var unplaced: [LayoutDefaults.Unplaced] {
+    let plugins = config?.plugins ?? []
+    return unplacedRead.filter { plugins.indices.contains($0.index) && plugins[$0.index].name == $0.name && !LayoutEntries.hasLayout(plugins[$0.index]) }
+  }
 
   /// The frame being edited on the Frames tab, as its JSON; nil shows Quartz's standard frame.
   var draft: JSONValue?
@@ -115,7 +120,7 @@ final class LayoutModel {
     let path = project.path
     let directories = await PluginDirectories.ask(project: path, sources: plugins.compactMap { PluginSource($0.source) },
                                                   runtime: environment.runtime)
-    unplaced = await Task.detached { LayoutDefaults.unplaced(project: path, plugins: plugins, directories: directories) }.value
+    unplacedRead = await Task.detached { LayoutDefaults.unplaced(project: path, plugins: plugins, directories: directories) }.value
     pluginFrames = await PluginSchemaReader.shared.pageTypeFrames(project: project.path, plugins: plugins.map { ($0.name, $0.source) },
                                                                   runtime: environment.runtime)
   }
@@ -130,7 +135,6 @@ final class LayoutModel {
   func adoptDefaults() {
     guard let plugins = config?.plugins, !unplaced.isEmpty else { return }
     config?.plugins = LayoutDefaults.adopt(plugins, unplaced)
-    unplaced = []
   }
 
   /// Whether it worked: the leave question goes on only then, and the error stays on the page.

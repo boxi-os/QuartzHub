@@ -16,6 +16,9 @@ struct StageFacts {
   let config: QuartzConfig
   let plugins: [PluginEntry]
   let parked: Set<Int>
+  /// Components Quartz places without a layout block (`LayoutDefaults`): in the tray, so they can be
+  /// dragged onto the stage like any other.
+  let unplaced: [LayoutDefaults.Unplaced]
   let positions: [String: [Int]]
   let counts: [String: Int]
   let ranks: [Int: Int]
@@ -32,6 +35,7 @@ struct StageFacts {
     self.config = config
     plugins = config.plugins
     parked = LayoutBoard.parked(plugins)
+    unplaced = model.unplaced
     positions = LayoutBoard.boardPositions(plugins, parked: parked)
     counts = LayoutBoard.nameCounts(plugins)
     ranks = LayoutEntries.duplicateRanks(plugins)
@@ -294,7 +298,7 @@ struct StageTab: View {
     return VStack(alignment: .leading, spacing: 6) {
       Text(hint).font(.caption.weight(.medium)).foregroundStyle(.secondary)
       FlowLayout(spacing: 6, minItem: 0, stretch: false) {
-        ForEach(LayoutBoard.trayChips(facts.plugins), id: \.self) { index in
+        ForEach(Self.trayIndices(facts), id: \.self) { index in
           PaletteChip(name: facts.plugins[index].name, off: facts.parked.contains(index))
             .fixedSize()
             .draggable("palette:\(index)") { PaletteChip(name: facts.plugins[index].name, off: facts.parked.contains(index)) }
@@ -540,6 +544,16 @@ struct StageTab: View {
     guard LayoutEntries.positions.contains(position) else { return false }
 
     if fromTray {
+      // Without a place of its own: Quartz's default placement as its block first (as "Standardposition
+      // übernehmen" writes it), then moved to where it was dropped.
+      if let item = facts.unplaced.first(where: { $0.index == index }) {
+        let adopted = LayoutDefaults.adopt(plugins, [item])
+        let positions = LayoutBoard.boardPositions(adopted, parked: facts.parked)
+        apply(LayoutEntries.place(adopted, index: index, position: position, insertIndex: insertAt, group: .some(group), positions: positions),
+              select: index)
+        Announce.post(L10n.t("dnd.dropped", ["name": name, "target": targetName]))
+        return true
+      }
       if facts.parked.contains(index) {
         let on = LayoutBoard.withEnabled(plugins, index, true)
         apply(LayoutEntries.place(on, index: index, position: position, insertIndex: insertAt, group: .some(group), positions: facts.positions), select: index)
@@ -561,6 +575,13 @@ struct StageTab: View {
     apply(next)
     Announce.post(L10n.t("dnd.dropped", ["name": facts.label(index), "target": targetName]))
     return true
+  }
+
+  /// The tray: one chip per placed component name, then the components without a place of their own.
+  static func trayIndices(_ facts: StageFacts) -> [Int] {
+    let placed = LayoutBoard.trayChips(facts.plugins)
+    let names = Set(placed.map { facts.plugins[$0].name })
+    return placed + facts.unplaced.filter { !names.contains($0.name) }.map(\.index)
   }
 
   static func resolve(_ stored: String, _ plugins: [PluginEntry]) -> Int? {

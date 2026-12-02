@@ -227,6 +227,12 @@ aktiv (angesehen in Dunkel). Kerntest `LayoutDefaultsTests` mit Gegenprobe (ohne
 mit Block). Offen: Ein Block ohne `priority` nimmt bei Quartz die des Manifests, bei QuartzHub zählt er wie in QuartzControl
 als „gleich“; QuartzHub und `plugin add` schreiben immer eine.
 
+Nachtrag 2026-12-02: Solche Komponenten fehlten auch unter „Komponente hinzufügen“ (die Leiste kannte nur Einträge mit
+Block). Jetzt stehen sie dort; abgelegt bekommen sie erst Quartz' Platz als Block (wie der Knopf) und rücken dann, wohin
+sie gezogen wurden. Der Hinweis oben fragt den Entwurf, nicht den Stand beim Laden: Eine abgelegte Komponente nennt er
+nicht mehr. Angesehen am 5.4.2-Klon (`backlinks` ohne Block, auf die rechte Seitenleiste gezogen, gespeichert: Block mit
+`position: right`, die Seitenleiste neu nummeriert wie bei jedem Ablegen).
+
 ## A2: Ausschluss je Seitentyp über den kurzen Namen (2026-12-01)
 
 Quartz schließt eine Komponente unter `layout.byPageType.<typ>.exclude` seit 2026-11-07 auch über den Teil nach dem Scope

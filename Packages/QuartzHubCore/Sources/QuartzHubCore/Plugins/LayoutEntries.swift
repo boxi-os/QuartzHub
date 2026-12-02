@@ -18,7 +18,7 @@ public enum LayoutEntries {
 
   /// Whether QuartzControl's `getLayout` found a block: any object, a list too (`typeof` says
   /// "object" for both). A list has no position and stands in no position's list.
-  static func hasLayout(_ entry: PluginEntry) -> Bool {
+  public static func hasLayout(_ entry: PluginEntry) -> Bool {
     switch entry.object["layout"] {
     case .object?, .array?: true
     default: false
