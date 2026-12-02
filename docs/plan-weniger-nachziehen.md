@@ -164,7 +164,7 @@ An einer Wegwerf-Kopie von gui-test (Quartz 5.4.2):
 2. Was core mit einem lokalen Theme tut: `@settings`, Modi (`.theme-light`/`.theme-dark`), eingebettete
    Schriften, Cache, Fehlermeldungen.
 3. Dasselbe `theme.css` als Theme in Obsidian (Vault **Example**, die einzige, in die geschrieben werden
-   darf; `.obsidian/themes/<Name>/` mit `manifest.json`) ansehen: Wie nah ist die Vault an der Website?
+   darf; `.obsidian/themes/<Name>/` mit `manifest.json`) ansehen: Wie nah ist der Vault an der Website?
 4. Ein Community-Theme kopieren: `theme.css` eines Katalog-Themes als eigenes Theme laden; bleiben
    `@settings`, eingebettete Schriften und Modi erhalten? Woher kommt die Lizenz (Repo-Metadaten,
    `LICENSE`-Datei), und wie viele Themes der Liste haben keine?
@@ -191,7 +191,7 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
   denselben Ordner unter `.obsidian/themes/`, Export ist Kopieren.
 - **Schriften bleiben bei Quartz:** `themeFonts: false`. Dann entfernt core die Schriften des Themes und nimmt die der
   Config; Lieferung (lokal, Google) und „Stile ▸ Basis“ bleiben, wie sie sind. Dieselbe `theme.css` darf trotzdem
-  `--font-*-theme` sagen, damit die Vault im Export dieselben Schriften nennt.
+  `--font-*-theme` sagen, damit der Vault im Export dieselben Schriften nennt.
 - **Variablen wandern ins Theme:** Basis-Farben und die Variablen, die Quartz' Namen tragen (`--secondary` …), wirken mit
   einem Theme innerhalb der Seite nicht mehr aus `custom.scss` (core's Brücke an `#quartz-root`, `.center`). Sie werden in
   `theme.css` zu Obsidians Namen (`--background-primary`, `--text-normal`, `--text-accent`, dazu `--color-accent`/
@@ -248,7 +248,7 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
    **b fertig am 2026-12-02** (B4b): Basis folgt ins Theme, nur in die Blöcke, die es hat.
    **c fertig am 2026-12-02** (B4c): Variablen in Obsidians Namen im Block `variables` des Themes, je Modus.
    **d fertig am 2026-12-02** (B4d): Community-Theme als eigenes kopieren, mit der Lizenz, die GitHub nennt. **B4 ist fertig.**
-5. **Export:** als Obsidian-Theme (Ordner oder ZIP; wahlweise direkt in eine Vault), mit Liste dessen, was
+5. **Export:** als Obsidian-Theme (Ordner oder ZIP; wahlweise direkt in einen Vault), mit Liste dessen, was
    nur auf der Website gilt, und dem Lizenzhinweis einer Kopie.
 6. **Übergang:** bestehende Projekte (gui-test, Example, QuartzHub-Web) auf Wunsch umstellen, mit
    Snapshot; Vorlagenpakete (`TemplatePackage`, Teil Stile/Theme) anpassen. Der alte Weg (Basis-Farben in

@@ -59662,7 +59662,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Variablen in Obsidians Namen speichert QuartzHub im Theme „{{name}}“, damit sie mit ihm in eine Vault gehen. Quartz’ eigene Namen und die Variablen der Plugins bleiben in der Website-Schicht (_quartzcontrol.scss)."
+            "value" : "Variablen in Obsidians Namen speichert QuartzHub im Theme „{{name}}“, damit sie mit ihm in einen Vault gehen. Quartz’ eigene Namen und die Variablen der Plugins bleiben in der Website-Schicht (_quartzcontrol.scss)."
           }
         },
         "en" : {

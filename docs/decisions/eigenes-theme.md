@@ -111,7 +111,7 @@ Verschachtelung; kompiliert ist es gewöhnliches CSS.
 
 ### B0.3: Dasselbe Theme in Obsidian
 
-`themes/GuiTest/` (ohne die Versuche aus B0.2) als `.obsidian/themes/GuiTest/` in die Vault QuartzHub-Example, eingeschaltet
+`themes/GuiTest/` (ohne die Versuche aus B0.2) als `.obsidian/themes/GuiTest/` in den Vault QuartzHub-Example, eingeschaltet
 über `appearance.json`, Obsidian 1.15.1, Vault im eingeschränkten Modus (CSS-Themes laden dort), Notiz
 `2-formatierung/02-struktur/ueberschriften` in der Leseansicht. Danach Ordner entfernt und `appearance.json` per git
 zurückgestellt.
@@ -122,7 +122,7 @@ zurückgestellt.
 - **Was ein Theme für Obsidian zusätzlich sagen muss:** Schlagwörter und andere Akzente färbt Obsidian über `--color-accent`
   (bzw. `--accent-h/s/l`), nicht über `--text-accent`; das Test-Theme ließ sie lila. Ein eigenes Theme setzt also Obsidians
   Akzent-Variablen, nicht nur die neun, die core's Brücke liest.
-- Die Vault zeigt den Text über die volle Breite, die Website (über core) mit 700 px: Obsidians „lesbare Zeilenlänge“ ist eine
+- Der Vault zeigt den Text über die volle Breite, die Website (über core) mit 700 px: Obsidians „lesbare Zeilenlänge“ ist eine
   Einstellung der Vault, die core für die Website als eingeschaltet annimmt. Wer beide gleich will, sagt die Breite im Theme.
 
 ### Nicht gemessen
@@ -140,7 +140,7 @@ Gebaut als `ThemeAuthoring` im Kern, noch ohne Oberfläche:
 - **Eintrag:** `theme: ./themes/<Name>`, `themeFonts: false`; ein vorhandener Eintrag von `@quartz-themes/core` wird
   übernommen (Modus und Style Settings bleiben, `version` und `variation` gehen), sonst einer angehängt.
 - **Quelle ist `theme.css`.** QuartzHub schreibt nur zwischen `/* --- QuartzHub:managed:<id>:start --- */` und `…:end --- */`,
-  eigener Name statt `QuartzControl`, weil QuartzControl die Datei nie liest und der Kommentar mit in jede Vault reist.
+  eigener Name statt `QuartzControl`, weil QuartzControl die Datei nie liest und der Kommentar mit in jeden Vault reist.
   Blöcke `fonts` (`body`) und `colors` (`.theme-light`, `.theme-dark`); eine Regel unter anderem Selektor im Block wird
   nicht gelesen und beim nächsten Schreiben verworfen. Alles außerhalb bleibt, auch wenn der Nutzer es zwischen Lesen und
   Schreiben ändert (gelesen unter der Sperre `styles`).
