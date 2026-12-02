@@ -31,6 +31,7 @@ struct ProcessingSections: View {
   private func links(_ plan: BuiltinProcessing.Plan) -> some View {
     SettingsSection(L10n.t("builtins.links.heading"), symbol: "link") {
       state(plan[.links])
+      origin(.links)
       // Its own switch, outside the rest: with the section disabled whole, a built-in turned off
       // could not be turned on again here (review 2026-11-13, nebenbei).
       Toggle(L10n.t("builtins.links.enabled"), isOn: enabled(.links, plan))
@@ -62,6 +63,7 @@ struct ProcessingSections: View {
   private func drafts(_ plan: BuiltinProcessing.Plan) -> some View {
     SettingsSection(L10n.t("builtins.drafts.heading"), symbol: "pencil.and.outline") {
       state(plan[.drafts])
+      origin(.drafts)
       FormField(hint: L10n.t("builtins.drafts.publishHint")) {
         Toggle(L10n.t("builtins.drafts.publish"), isOn: Binding(
           get: { !plan.removesDrafts },
@@ -80,6 +82,7 @@ struct ProcessingSections: View {
     let planned = plan[.contentIndex]
     return SettingsSection(L10n.t("builtins.contentIndex.heading"), symbol: "list.bullet.rectangle") {
       if case .replacedBy? = planned.note { state(planned) }
+      origin(.contentIndex)
       FormField(hint: L10n.t("builtins.contentIndex.enabledHint")) {
         Toggle(L10n.t("builtins.contentIndex.enabled"), isOn: Binding(
           get: { planned.enabled },
@@ -108,6 +111,7 @@ struct ProcessingSections: View {
   private func frontmatter(_ plan: BuiltinProcessing.Plan) -> some View {
     SettingsSection(L10n.t("builtins.frontmatter.heading"), symbol: "doc.text") {
       state(plan[.frontmatter])
+      origin(.frontmatter)
       Toggle(L10n.t("builtins.frontmatter.enabled"), isOn: enabled(.frontmatter, plan))
         .accessibilityIdentifier("config.frontmatter.enabled")
       Group {
@@ -131,6 +135,7 @@ struct ProcessingSections: View {
   private func fonts(_ planned: BuiltinProcessing.Planned) -> some View {
     SettingsSection(L10n.t("builtins.fonts.heading"), symbol: "textformat") {
       state(planned)
+      origin(.fonts)
       FormField(hint: L10n.t("builtins.fonts.enabledHint")) {
         Toggle(L10n.t("builtins.fonts.enabled"), isOn: Binding(
           get: { planned.enabled },
@@ -172,6 +177,11 @@ struct ProcessingSections: View {
   }
 
   /// Why a built-in is off, in one line; nothing while it runs.
+  /// The section's settings are one key of the config: inherited or the file's own (`extends`).
+  @ViewBuilder private func origin(_ builtin: BuiltinProcessing.Builtin) -> some View {
+    if let origin = model.origin([builtin.configKey]) { OriginLine(origin: origin) }
+  }
+
   @ViewBuilder private func state(_ planned: BuiltinProcessing.Planned) -> some View {
     switch planned.note {
     case .disabledInConfiguration?:

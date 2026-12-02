@@ -159,6 +159,13 @@ function write(r: Record<string, unknown>, text: string): Record<string, unknown
     }
   }
 
+  // A config that extends another and has no own `configuration` left (all reset) loses the key
+  // rather than keep `configuration: {}`.
+  if (r.overlay === true) {
+    const own = doc.get('configuration')
+    if (isMap(own) && own.items.length === 0) doc.delete('configuration')
+  }
+
   // The Quartz CLI writes this file with lineWidth 120 (writeDataToFile in
   // quartz/cli/plugin-data.js); with yaml's default of 80 every switch between the app and a CLI
   // plugin action folded the same long strings the other way.

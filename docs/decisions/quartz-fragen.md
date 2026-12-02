@@ -352,3 +352,16 @@ Gegenprobe ohne Zusammenführen: 4 Befunde). Nicht gemessen: eine Basis über ht
 Offen aus dem Plan: einzelne Felder der Konfiguration als geerbt kennzeichnen (Schritt 5, bisher nur je Plugin); Vorlagen,
 Duplizieren und Snapshots mit den Dateien der Kette (Schritt 6: Duplizieren kopiert das Projekt samt Dateien darin, eine Basis
 außerhalb bricht; Snapshots halten nur `quartz.config.yaml`); Handbuch Teil Konfiguration.
+
+## A3, Schritt 5: Felder als geerbt kennzeichnen (2026-12-02)
+
+Auf Konfiguration ▸ Website steht unter jedem Feld, woher sein Wert kommt (`ConfigLayers.origin`): „Geerbt“, wenn eine Basis ihn
+setzt, „Eigener Wert“ mit dem Link „Zurücksetzen“, wenn die eigene Datei ihn setzt; nichts, wenn keiner ihn setzt (Quartz'
+Vorgabe). Statistik und die eingebaute Verarbeitung sagen es je Abschnitt, weil der Abschnitt ein Schlüssel der Config ist.
+„Zurücksetzen“ holt den geerbten Wert in den Entwurf und merkt den Pfad (`ConfigLayers.resets`); Speichern nimmt den eigenen
+Wert dann aus der Datei, statt den geerbten als eigenen zu schreiben, und nur, solange das Feld noch den geerbten Wert zeigt.
+Bleibt kein eigener Schlüssel unter `configuration`, fällt der Schlüssel ganz weg (`yaml-edit`, Modus `overlay`).
+
+In der App (hell): Seitentitel „Eigener Wert · Zurücksetzen“, die übrigen Felder „Geerbt“; nach „Zurücksetzen“ zeigte das Feld
+„Quartz 5“ aus dem Standard, Speichern war aktiv, ⌘S nahm `pageTitle` aus der Datei. Kerntests `originSaysWhoSetsAValue`,
+`aResetTakesTheOwnValueOut` (Gegenprobe ohne das Herausnehmen: rot). Die Seiten Stile und Layout kennzeichnen nicht je Feld.

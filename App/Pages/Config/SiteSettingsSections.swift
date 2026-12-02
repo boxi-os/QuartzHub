@@ -11,25 +11,25 @@ struct SiteSettingsSections: View {
 
   var body: some View {
     SettingsSection(L10n.t("siteSettings.heading"), symbol: "gearshape") {
-      FormField(hint: L10n.t("siteSettings.pageTitleHint")) {
+      FormField(hint: L10n.t("siteSettings.pageTitleHint"), origin: model.origin(["pageTitle"])) {
         TextField(L10n.t("siteSettings.pageTitle"), text: binding("pageTitle"))
           .accessibilityIdentifier("config.pageTitle")
       }
-      FormField(hint: L10n.t("siteSettings.pageTitleSuffixHint")) {
+      FormField(hint: L10n.t("siteSettings.pageTitleSuffixHint"), origin: model.origin(["pageTitleSuffix"])) {
         TextField(L10n.t("siteSettings.pageTitleSuffix"), text: binding("pageTitleSuffix"))
       }
-      FormField(hint: L10n.t("siteSettings.baseUrlHint")) {
+      FormField(hint: L10n.t("siteSettings.baseUrlHint"), origin: model.origin(["baseUrl"])) {
         TextField(L10n.t("siteSettings.baseUrl"), text: binding("baseUrl"), prompt: Text(verbatim: "example.com"))
       }
       localeField
-      FormField(hint: L10n.t("siteSettings.spaHint")) {
+      FormField(hint: L10n.t("siteSettings.spaHint"), origin: model.origin(["enableSPA"])) {
         Toggle(L10n.t("siteSettings.spa"), isOn: flag("enableSPA"))
       }
-      FormField(hint: L10n.t("siteSettings.popoversHint")) {
+      FormField(hint: L10n.t("siteSettings.popoversHint"), origin: model.origin(["enablePopovers"])) {
         Toggle(L10n.t("siteSettings.popovers"), isOn: flag("enablePopovers"))
       }
       if model.features.prefetch {
-        FormField(hint: L10n.t("siteSettings.prefetchHint")) {
+        FormField(hint: L10n.t("siteSettings.prefetchHint"), origin: model.origin(["prefetch"])) {
           Picker(L10n.t("siteSettings.prefetch"), selection: choice("prefetch", default: "viewport")) {
             Text(L10n.t("siteSettings.prefetchViewport")).tag("viewport")
             Text(L10n.t("siteSettings.prefetchHover")).tag("hover")
@@ -42,7 +42,7 @@ struct SiteSettingsSections: View {
     }
 
     SettingsSection(L10n.t("siteSettings.ignoreHeading"), symbol: "eye.slash") {
-      FormField(hint: L10n.t("siteSettings.ignorePatternsHint")) {
+      FormField(hint: L10n.t("siteSettings.ignorePatternsHint"), origin: model.origin(["ignorePatterns"])) {
         VStack(alignment: .leading, spacing: 4) {
           Text(L10n.t("siteSettings.ignorePatterns"))
           TextEditor(text: $ignoreText)
@@ -57,7 +57,7 @@ struct SiteSettingsSections: View {
         }
       }
       if model.features.publishAssets {
-        FormField(hint: L10n.t("siteSettings.publishAssetsHint")) {
+        FormField(hint: L10n.t("siteSettings.publishAssetsHint"), origin: model.origin(["publishAssets"])) {
           Picker(L10n.t("siteSettings.publishAssets"), selection: choice("publishAssets", default: "all")) {
             Text(L10n.t("siteSettings.publishAssetsAll")).tag("all")
             Text(L10n.t("siteSettings.publishAssetsReferenced")).tag("referenced")
@@ -113,12 +113,12 @@ struct SiteSettingsSections: View {
     let locale = model.string("locale")
     let shipped = model.locales ?? []
     if shipped.isEmpty {
-      FormField(hint: L10n.t("siteSettings.localeHintFree")) {
+      FormField(hint: L10n.t("siteSettings.localeHintFree"), origin: model.origin(["locale"])) {
         TextField(L10n.t("siteSettings.locale"), text: binding("locale"), prompt: Text(verbatim: "en-US"))
       }
     } else {
       let options = Array(Set(shipped + [locale]).filter { !$0.isEmpty }).sorted()
-      FormField(hint: L10n.t("siteSettings.localeHint")) {
+      FormField(hint: L10n.t("siteSettings.localeHint"), origin: model.origin(["locale"])) {
         Picker(L10n.t("siteSettings.locale"), selection: binding("locale")) {
           if locale.isEmpty { Text(verbatim: "–").tag("") }
           ForEach(options, id: \.self) { code in
@@ -179,6 +179,7 @@ private struct AnalyticsSection: View {
         ForEach(Self.providers, id: \.name) { Text(verbatim: $0.name).tag($0.name) }
       }
       .accessibilityIdentifier("config.analytics")
+      if let origin = model.origin(["analytics"]) { OriginLine(origin: origin) }
       ForEach(fields, id: \.key) { field in
         FormField(hint: Self.hint(field, provider: provider, analytics51: model.features.analytics51)) {
           TextField(Self.label(field.key) + (field.required ? " *" : ""), text: text(field.key))

@@ -5,10 +5,13 @@ import SwiftUI
 /// grouped `Form`: the label stays the control's own, the hint is secondary text below it.
 struct FormField<Content: View>: View {
   let hint: String?
+  /// Where the value comes from when the config `extends` another (nil: say nothing).
+  let origin: FieldOrigin?
   @ViewBuilder var content: () -> Content
 
-  init(hint: String? = nil, @ViewBuilder content: @escaping () -> Content) {
+  init(hint: String? = nil, origin: FieldOrigin? = nil, @ViewBuilder content: @escaping () -> Content) {
     self.hint = hint
+    self.origin = origin
     self.content = content
   }
 
@@ -21,7 +24,37 @@ struct FormField<Content: View>: View {
           .foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
       }
+      if let origin { OriginLine(origin: origin) }
     }
+  }
+}
+
+/// A value's origin in a config with `extends` (`ConfigLayers.origin`): inherited from a base, or the
+/// file's own with a way back to the inherited one.
+enum FieldOrigin {
+  case inherited
+  case own(reset: () -> Void)
+}
+
+struct OriginLine: View {
+  let origin: FieldOrigin
+
+  var body: some View {
+    HStack(spacing: 6) {
+      switch origin {
+      case .inherited:
+        Label(L10n.t("config.extends.fieldInherited"), systemImage: "square.3.layers.3d.down.right")
+          .foregroundStyle(.secondary)
+      case .own(let reset):
+        Label(L10n.t("config.extends.fieldOwn"), systemImage: "pencil")
+          .foregroundStyle(.secondary)
+        Button(L10n.t("config.extends.fieldReset"), action: reset)
+          .buttonStyle(.link)
+          .help(L10n.t("config.extends.fieldResetHelp"))
+      }
+    }
+    .font(.caption)
+    .labelStyle(.titleAndIcon)
   }
 }
 

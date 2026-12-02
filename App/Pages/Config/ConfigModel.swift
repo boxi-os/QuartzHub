@@ -103,6 +103,35 @@ final class ConfigModel {
     return read
   }
 
+  /// Where a value under `configuration` comes from, nil without `extends` or when neither the file
+  /// nor a base sets it.
+  func origin(_ path: [String]) -> FieldOrigin? {
+    guard let layers = config?.layers else { return nil }
+    switch layers.origin(path) {
+    case .own: return .own(reset: { [weak self] in self?.resetToInherited(path) })
+    case .inherited: return .inherited
+    case .unset: return nil
+    }
+  }
+
+  /// The inherited value back in the draft; Speichern takes the file's own value out
+  /// (`ConfigLayers.resets`).
+  func resetToInherited(_ path: [String]) {
+    guard var next = config, var layers = next.layers, let key = path.first else { return }
+    let inherited = layers.inheritedValue(path)
+    if key == "theme" {
+      var theme = JSONValue.object(next.theme)
+      theme = ConfigLayers.setting(Array(path.dropFirst()), to: inherited, in: theme)
+      next.theme = theme.objectValue ?? JSONObject()
+    } else {
+      let configuration = ConfigLayers.setting(path, to: inherited, in: .object(next.configuration))
+      next.configuration = configuration.objectValue ?? JSONObject()
+    }
+    if !layers.resets.contains(path) { layers.resets.append(path) }
+    next.layers = layers
+    config = next
+  }
+
   static func message(_ error: Error) -> String {
     if let failure = error as? ConfigFile.Failure { return failure.message }
     return String(describing: error)

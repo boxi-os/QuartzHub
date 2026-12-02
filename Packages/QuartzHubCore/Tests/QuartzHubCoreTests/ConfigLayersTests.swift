@@ -109,6 +109,34 @@ import Testing
     #expect(plugins.contains { $0["source"] == .string("@quartz-community/darkmode") && $0["enabled"] == .bool(false) })
   }
 
+  static var layers: ConfigLayers { ConfigLayers(own: own, effective: effective, base: base) }
+
+  @Test func originSaysWhoSetsAValue() {
+    #expect(Self.layers.origin(["pageTitle"]) == .own)
+    #expect(Self.layers.origin(["locale"]) == .inherited)
+    #expect(Self.layers.origin(["theme", "cdnCaching"]) == .inherited)
+    #expect(Self.layers.origin(["analytics"]) == .unset)
+    var reset = Self.layers
+    reset.resets = [["pageTitle"]]
+    #expect(reset.origin(["pageTitle"]) == .inherited, "a reset counts as gone")
+  }
+
+  /// "Zurücksetzen" puts the inherited value in the draft; the save takes the file's value out
+  /// instead of writing the inherited one as its own. Typed over afterwards, the typed value stays.
+  @Test func aResetTakesTheOwnValueOut() throws {
+    let before = try ConfigFile.shape(Self.effective)
+    var after = before
+    after.layers = Self.layers
+    after.configuration["pageTitle"] = .string("Quartz")
+    after.layers?.resets = [["pageTitle"]]
+    let next = ConfigLayers.overlay(own: Self.own, before: before, after: after, base: Self.base, key: Self.key)
+    #expect(next["configuration"]?["pageTitle"] == nil, "\(JSJSON.compact(.object(next)))")
+
+    after.configuration["pageTitle"] = .string("Neu")
+    let typed = ConfigLayers.overlay(own: Self.own, before: before, after: after, base: Self.base, key: Self.key)
+    #expect(typed["configuration"]?["pageTitle"] == .string("Neu"))
+  }
+
   @Test func aNewPluginIsAppendedWhole() throws {
     let next = try save { config in
       config.plugins.append(PluginEntry(object: JSONObject([("source", .string("github:me/new")), ("enabled", .bool(true)),

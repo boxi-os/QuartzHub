@@ -32,6 +32,59 @@ public struct ConfigLayers: Equatable, Sendable {
   public var localFiles: [String]
   /// Bases fetched over https: read, not written by QuartzHub.
   public var remoteFiles: [String]
+  /// Paths under `configuration` a page set back to the inherited value: the file's own value goes
+  /// on save, as long as the page still shows the inherited one.
+  public var resets: [[String]] = []
+
+  public enum Origin: Sendable, Equatable {
+    /// The file sets it.
+    case own
+    /// A base sets it.
+    case inherited
+    /// Neither: Quartz's or the plugin's default.
+    case unset
+  }
+
+  /// Where a value under `configuration` comes from, as the file was read (a reset counts as gone).
+  public func origin(_ path: [String]) -> Origin {
+    if !resets.contains(path), Self.value(own["configuration"], path) != nil { return .own }
+    return Self.value(base["configuration"], path) != nil ? .inherited : .unset
+  }
+
+  /// What the bases give for a path under `configuration`.
+  public func inheritedValue(_ path: [String]) -> JSONValue? { Self.value(base["configuration"], path) }
+
+  static func value(_ root: JSONValue?, _ path: [String]) -> JSONValue? {
+    var node = root
+    for key in path {
+      guard case .object(let object)? = node else { return nil }
+      node = object[key]
+    }
+    if case .null? = node { return nil }
+    return node
+  }
+
+  /// `value` with `path` set to `new` (removed for nil), objects made on the way.
+  public static func setting(_ path: [String], to new: JSONValue?, in value: JSONValue) -> JSONValue {
+    guard let first = path.first else { return new ?? .null }
+    var object = value.objectValue ?? JSONObject()
+    if path.count == 1 {
+      object[first] = new
+    } else {
+      object[first] = setting(Array(path.dropFirst()), to: new, in: object[first] ?? .object(JSONObject()))
+    }
+    return .object(object)
+  }
+
+  static func removing(_ path: [String], from value: JSONValue?) -> JSONValue? {
+    guard let first = path.first, case .object(var object)? = value else { return value }
+    if path.count == 1 {
+      object[first] = nil
+    } else if let inner = object[first] {
+      object[first] = removing(Array(path.dropFirst()), from: inner)
+    }
+    return .object(object)
+  }
 
   public init(own: JSONObject, effective: JSONObject, base: JSONObject, matchKeys: [String: String] = [:],
               localFiles: [String] = [], remoteFiles: [String] = []) {
@@ -93,6 +146,10 @@ public struct ConfigLayers: Equatable, Sendable {
     afterConfiguration["theme"] = after.theme.isEmpty ? nil : .object(after.theme)
     set(&next, "configuration", delta(own: own["configuration"], before: .object(beforeConfiguration),
                                       after: .object(afterConfiguration), base: baseConfiguration))
+    // Back to inherited: the file's value goes where the page still shows what the bases give.
+    for path in after.layers?.resets ?? [] where same(value(.object(afterConfiguration), path), value(baseConfiguration, path)) {
+      if let configuration = next["configuration"] { next["configuration"] = removing(path, from: configuration) }
+    }
     if before.layout != nil || after.layout != nil {
       set(&next, "layout", delta(own: own["layout"], before: before.layout.map(JSONValue.object),
                                  after: after.layout.map(JSONValue.object), base: base["layout"]))

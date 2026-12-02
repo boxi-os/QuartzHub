@@ -4633,6 +4633,82 @@
         }
       }
     },
+    "config.extends.fieldInherited" : {
+      "comment" : "Under a configuration field when quartz.config.yaml extends another config and the value comes from a base",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geerbt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inherited"
+          }
+        }
+      }
+    },
+    "config.extends.fieldOwn" : {
+      "comment" : "Under a configuration field when quartz.config.yaml sets the value itself on top of a base",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigener Wert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Own value"
+          }
+        }
+      }
+    },
+    "config.extends.fieldReset" : {
+      "comment" : "Link button beside Own value: back to the inherited value (or Quartz's default); written with Save",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        }
+      }
+    },
+    "config.extends.fieldResetHelp" : {
+      "comment" : "Help tag of the reset link under a configuration field",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den eigenen Wert entfernen, damit wieder gilt, was die Basis festlegt. Wird mit Speichern geschrieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the own value so the base's applies again. Written with Save."
+          }
+        }
+      }
+    },
     "config.extends.hint" : {
       "comment" : "Callout on Configuration and Plugins when quartz.config.yaml uses extends; bases is a list of names",
       "extractionState" : "manual",
