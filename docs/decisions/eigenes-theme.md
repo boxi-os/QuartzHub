@@ -474,3 +474,11 @@ eine Kopie, und Basis blendete den Schalter „Schriften des Themes“ bei ihr a
   `quartzhub-basis`). Gewählte Werte hängen an der Kennung (`styleSettings` im Eintrag, im Vault die Daten des Plugins), zwei Themes
   mit derselben teilten sie also. In der App mit `Gärten "Nord" #1`: core liest den Block (5 Optionen), „Text füllt die Spalte“
   aus steht unter der eigenen Kennung, QuartzHub Basis zeigt weiter den Standard. Schon angelegte Themes bleiben, wie sie sind.
+- **`qh-check handbook` findet, was die App früher sagte.** B7 hatte gezeigt, dass „Community-Themes deaktivieren“ durchrutscht: Dem
+  heutigen „Theme ausschalten“ gleicht es nicht. Ein fetter Name ist jetzt auch ein Befund, wenn der Katalog ihn einmal hatte
+  (entfernte Zeilen aus `git log -p -U0`, 0,4 s) oder wenn ihn kein Aufruf mehr benutzt, und heute kein Text ihn sagt. Gelesen wird
+  absatzweise: Zeilenweise fiel ein fetter Name über einen Umbruch aus, und auf der Folgezeile lagen die Sternchen-Paare falsch
+  (2.198 → 2.261 fette Namen, 257 → 273 Zitate).
+  Gegenprobe am Handbuch von vor B7 (2dfc87e): genau die zwei alten Namen, in beiden Sprachen. Im heutigen Handbuch waren drei
+  Stellen falsch, zwei davon seit dem 13.11.: „Eingeschaltet“ (Mehrsprachigkeit aktiv), „Im Inhalt“ (Ohne Position) und „auf der
+  Platte“ (Festplatte).

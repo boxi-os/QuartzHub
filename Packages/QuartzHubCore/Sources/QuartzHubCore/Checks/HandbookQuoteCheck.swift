@@ -10,9 +10,12 @@ import Foundation
 ///    says is worse than none: it looks like evidence.
 /// 2. Paths with ▸ in bold (**Projekt ▸ Snapshot anlegen**): every step a text of the catalog,
 ///    or excepted.
-/// 3. Any other bold, which is a button's name as often as emphasis: only a near miss counts, bold
-///    that is almost a text of the catalog but not quite (**In den Vorrat ziehen** where the button
-///    says „In den Vorrat legen“). That is what a renamed button leaves behind.
+/// 3. Any other bold, which is a button's name as often as emphasis. Two things count: a near miss,
+///    bold that is almost a text of the catalog but not quite (**In den Vorrat ziehen** where the
+///    button says „In den Vorrat legen“), and a former text, bold that QuartzHub once said and says no
+///    more (**Community-Themes deaktivieren**, today „Theme ausschalten“). A renamed button leaves one
+///    or the other behind. Former texts are the ones the catalog's git history took out
+///    (`removedTexts`) and the ones no call uses any more.
 ///
 /// Compared after normalising as QuartzControl did: without placeholders, numbers, quotation marks,
 /// emphasis, punctuation and case, because a quote may shorten and fill in example values. A quote
@@ -20,7 +23,7 @@ import Foundation
 /// too, so the list does not hide a quote that later becomes wrong.
 public struct HandbookQuoteCheck: Sendable {
   /// `appLink`: a page the app links to (`Handbook.pages`) that the vault does not have.
-  public enum Kind: String, Sendable { case quote, path, nearMiss, staleException, appLink }
+  public enum Kind: String, Sendable { case quote, path, nearMiss, former, staleException, appLink }
 
   public struct Finding: Sendable, Equatable {
     public var file: String
@@ -40,6 +43,8 @@ public struct HandbookQuoteCheck: Sendable {
     public var files = 0
     /// Pages the app links to, both languages.
     public var appLinks = 0
+    /// Former texts the bold was compared with.
+    public var formerTexts = 0
   }
 
   /// One excepted text per line: language, a space, the text as the handbook has it, then
@@ -58,13 +63,19 @@ public struct HandbookQuoteCheck: Sendable {
 
   // MARK: - Running
 
-  public static func run(catalog: StringCatalog, vault: String) throws -> Report {
-    let matchers = Dictionary(uniqueKeysWithValues: ["de", "en"].map { ($0, Matcher(texts: texts(catalog, $0))) })
+  /// `unused`: the catalog's keys no call uses (`I18nCheck`), so the app does not say them. `removed`:
+  /// texts the catalog had once (`removedTexts`), whatever their language.
+  public static func run(catalog: StringCatalog, vault: String, unused: Set<String> = [], removed: [String] = []) throws -> Report {
+    let said = StringCatalog(sourceLanguage: catalog.sourceLanguage, entries: catalog.entries.filter { !unused.contains($0.key) })
+    let dropped = StringCatalog(sourceLanguage: catalog.sourceLanguage, entries: catalog.entries.filter { unused.contains($0.key) })
+    let matchers = Dictionary(uniqueKeysWithValues: ["de", "en"].map { ($0, Matcher(texts: texts(said, $0))) })
+    let former = Set((removed + texts(dropped, "de") + texts(dropped, "en")).map(normalize).filter { !$0.isEmpty && !$0.contains(gap) })
     let exceptionsPath = "\(vault)/\(exceptionsFile)"
     let exceptions = FileManager.default.fileExists(atPath: exceptionsPath)
       ? parseExceptions(String(decoding: try Posix.read(exceptionsPath), as: UTF8.self)) : []
     var used = Set<Int>()
     var report = Report()
+    report.formerTexts = former.count
     for relative in markdownFiles(vault) {
       let language = relative.hasPrefix("en/") ? "en" : "de"
       let text = String(decoding: try Posix.read("\(vault)/\(relative)"), as: UTF8.self)
@@ -90,12 +101,14 @@ public struct HandbookQuoteCheck: Sendable {
             }
           }
           if bad { report.findings.append(Finding(file: relative, line: item.line, kind: .path, language: language, text: item.text)) }
-        case .nearMiss, .staleException, .appLink:
+        case .nearMiss, .former, .staleException, .appLink:
           report.bold += 1
           if matcher.says(item.text) { continue }
-          guard let near = matcher.nearMiss(item.text) else { continue }
+          let near = matcher.nearMiss(item.text)
+          guard near != nil || former.contains(normalize(item.text)) else { continue }
           if let excepted { used.insert(excepted); continue }
-          report.findings.append(Finding(file: relative, line: item.line, kind: .nearMiss, language: language, text: item.text, resembles: near))
+          report.findings.append(Finding(file: relative, line: item.line, kind: near == nil ? .former : .nearMiss, language: language,
+                                         text: item.text, resembles: near))
         }
       }
     }
@@ -117,6 +130,15 @@ public struct HandbookQuoteCheck: Sendable {
       case .plural(let forms): Array(forms.values)
       case nil: []
       }
+    }
+  }
+
+  /// The texts `git log -p -U0` of the catalog shows as removed. A text that only moved is among them;
+  /// whoever compares asks today's catalog first.
+  public static func removedTexts(_ log: String) -> [String] {
+    log.split(separator: "\n").compactMap { line in
+      guard line.hasPrefix("-"), let start = line.range(of: "\"value\" : ") else { return nil }
+      return (try? JSJSON.parse(Data(line[start.upperBound...].utf8)))?.stringValue
     }
   }
 
@@ -148,40 +170,66 @@ public struct HandbookQuoteCheck: Sendable {
     var line: Int
   }
 
-  /// Quotes and bold of one page, without frontmatter, code and links.
+  /// Stands for a line break inside a paragraph, so a name may run over it and its line is still known.
+  static let lineBreak: Character = "\u{E001}"
+
+  /// Quotes and bold of one page, without frontmatter, code and links. Read by paragraph: the handbook
+  /// breaks its lines, and bold over a break paired the wrong asterisks on the next line.
   static func extract(_ markdown: String, language: String) -> [Item] {
     var items: [Item] = []
     var inFence = false
     var inFrontmatter = false
-    let (open, close): (Character, Character) = language == "de" ? ("„", "“") : ("“", "”")
+    var paragraph: (start: Int, lines: [String]) = (0, [])
+    func flush() {
+      if !paragraph.lines.isEmpty {
+        items += extract(paragraph: paragraph.lines.joined(separator: String(lineBreak)), from: paragraph.start, language: language)
+      }
+      paragraph = (0, [])
+    }
     for (index, raw) in markdown.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
       let trimmed = raw.trimmingCharacters(in: .whitespaces)
       if index == 0, trimmed == "---" { inFrontmatter = true; continue }
       if inFrontmatter { if trimmed == "---" { inFrontmatter = false }; continue }
-      if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") { inFence.toggle(); continue }
+      if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") { flush(); inFence.toggle(); continue }
       if inFence { continue }
-      let line = clean(String(raw))
-      // Bold first; quotes inside bold belong to it.
-      var boldRanges: [Range<String.Index>] = []
-      var search = line.startIndex
-      while let start = line.range(of: "**", range: search ..< line.endIndex),
-            let end = line.range(of: "**", range: start.upperBound ..< line.endIndex) {
-        let inner = String(line[start.upperBound ..< end.lowerBound])
-        if !inner.trimmingCharacters(in: .whitespaces).isEmpty {
-          items.append(Item(kind: inner.contains("▸") ? .path : .nearMiss, text: inner, line: index + 1))
-        }
-        boldRanges.append(start.lowerBound ..< end.upperBound)
-        search = end.upperBound
+      let line = trimmed.replacingOccurrences(of: #"^(>\s*)+"#, with: "", options: .regularExpression)
+      // A list item, a heading, a table row and a callout's title each begin something new.
+      if line.isEmpty || line.range(of: #"^([-*+]\s|[0-9]+[.)]\s|#|\||\[!)"#, options: .regularExpression) != nil { flush() }
+      if line.isEmpty { continue }
+      if paragraph.lines.isEmpty { paragraph.start = index + 1 }
+      paragraph.lines.append(line)
+      if line.hasPrefix("#") || line.hasPrefix("[!") { flush() }
+    }
+    flush()
+    return items
+  }
+
+  private static func extract(paragraph raw: String, from start: Int, language: String) -> [Item] {
+    var items: [Item] = []
+    let (open, close): (Character, Character) = language == "de" ? ("„", "“") : ("“", "”")
+    let text = clean(raw)
+    func line(_ index: String.Index) -> Int { start + text[..<index].count { $0 == lineBreak } }
+    func plain(_ range: Range<String.Index>) -> String { text[range].replacingOccurrences(of: String(lineBreak), with: " ") }
+    // Bold first; quotes inside bold belong to it.
+    var boldRanges: [Range<String.Index>] = []
+    var search = text.startIndex
+    while let from = text.range(of: "**", range: search ..< text.endIndex),
+          let to = text.range(of: "**", range: from.upperBound ..< text.endIndex) {
+      let inner = plain(from.upperBound ..< to.lowerBound)
+      if !inner.trimmingCharacters(in: .whitespaces).isEmpty {
+        items.append(Item(kind: inner.contains("▸") ? .path : .nearMiss, text: inner, line: line(from.lowerBound)))
       }
-      var position = line.startIndex
-      while let start = line[position...].firstIndex(of: open),
-            let end = line[line.index(after: start)...].firstIndex(of: close) {
-        let inner = String(line[line.index(after: start) ..< end])
-        if !boldRanges.contains(where: { $0.contains(start) }), !inner.isEmpty {
-          items.append(Item(kind: .quote, text: inner, line: index + 1))
-        }
-        position = line.index(after: end)
+      boldRanges.append(from.lowerBound ..< to.upperBound)
+      search = to.upperBound
+    }
+    var position = text.startIndex
+    while let from = text[position...].firstIndex(of: open),
+          let to = text[text.index(after: from)...].firstIndex(of: close) {
+      let inner = plain(text.index(after: from) ..< to)
+      if !boldRanges.contains(where: { $0.contains(from) }), !inner.isEmpty {
+        items.append(Item(kind: .quote, text: inner, line: line(from)))
       }
+      position = text.index(after: to)
     }
     return items
   }
@@ -191,7 +239,10 @@ public struct HandbookQuoteCheck: Sendable {
   static func clean(_ line: String) -> String {
     var out = line
     for pattern in [#"`[^`]*`"#, #"!?\[\[[^\]]*\]\]"#, #"\]\([^)]*\)"#] {
-      out = out.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
+      // The line breaks inside what goes stay, or every line after it would be counted short.
+      while let found = out.range(of: pattern, options: .regularExpression) {
+        out.replaceSubrange(found, with: " " + out[found].filter { $0 == lineBreak })
+      }
     }
     return out
   }

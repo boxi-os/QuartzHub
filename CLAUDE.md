@@ -37,7 +37,7 @@ Je Befehl eine Zeile; was ein Skript genau tut, steht in seinem Kopf.
 - `xcodebuild -project QuartzHub.xcodeproj -scheme QuartzHub -derivedDataPath build/DerivedData build` — Debug-Bau
 - `xcodebuild … -scheme QuartzHub -derivedDataPath build/DerivedData test` — UI-Rauchtest (jede
   Seite in zwei Fenstergrößen, Inspektor, Menü, ⌃⌘I) und die Kerntests. Braucht die Erlaubnis
-  für Bedienungshilfen; bewegt Maus und Tastatur, rund 4 min
+  für Bedienungshilfen; bewegt Maus und Tastatur, rund 19 min
 - `swift test --package-path Packages/QuartzHubCore` — nur die Kerntests, ohne Xcode-Projekt
 - `swift run --package-path Packages/QuartzHubCore qh-check i18n` — Schlüssel der Aufrufe gegen
   den Katalog, Parität de/en, Platzhalter. Exit 0 gut, 1 Befunde, 2 Aufruf falsch, 3 nicht alles geprüft
@@ -45,7 +45,8 @@ Je Befehl eine Zeile; was ein Skript genau tut, steht in seinem Kopf.
   wie viele Optionen je Plugin QuartzHub darstellen kann; dieselbe Tabelle wie QuartzControls
   `check:option-schema` (nur lesend; Exit 3, wenn etwas nicht lesbar war)
 - `swift run --package-path Packages/QuartzHubCore qh-check handbook [vault]` — Zitate („…“, “…”) und Menüpfade
-  (**A ▸ B**) des Handbuchs gegen den Katalog, je Sprache, dazu fette Namen, die einem Text fast gleichen;
+  (**A ▸ B**) des Handbuchs gegen den Katalog, je Sprache, dazu fette Namen, die einem Text fast gleichen
+  oder früher einer waren (git-Geschichte des Katalogs, ungenutzte Schlüssel; ohne git Exit 3);
   Ausnahmen mit Grund in `<vault>/private/zitat-ausnahmen.txt`, eine veraltete Ausnahme ist ein Befund; dazu,
   dass jede Seite, auf die die App verweist (`Handbook.pages`), im Vault steht
 - `swift run --package-path Packages/QuartzHubCore qh-check quartz-facts <projekt>` — was QuartzHub aus dem Quartz des

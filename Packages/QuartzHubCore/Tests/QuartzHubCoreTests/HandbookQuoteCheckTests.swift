@@ -85,6 +85,46 @@ import Testing
     #expect(report.findings.first?.resembles == "in den vorrat legen")
   }
 
+  /// Bold the app once said and says no more, far from any text of today: from the catalog's git
+  /// history, or a key no call uses. A text that only moved in the file is said today; emphasis is neither.
+  @Test func boldTheAppNoLongerSays() throws {
+    let log = """
+      --- a/Localizable.xcstrings
+      +++ b/Localizable.xcstrings
+      @@ -7 +7 @@
+      -            "value" : "Community-Themes \\"alt\\" deaktivieren"
+      +            "value" : "Theme ausschalten"
+      -            "value" : "Snapshot anlegen"
+      -          "state" : "translated",
+      """.replacingOccurrences(of: "\n      ", with: "\n").trimmingCharacters(in: .whitespaces)
+    let removed = HandbookQuoteCheck.removedTexts(log)
+    #expect(removed == ["Community-Themes \"alt\" deaktivieren", "Snapshot anlegen"])
+    let vault = try Vault(["seite.md": "**Community-Themes alt deaktivieren**, **Snapshot anlegen**, **Projekt** und **ganz wichtig**.\n"])
+    func findings(unused: Set<String>, removed: [String]) throws -> [String] {
+      try HandbookQuoteCheck.run(catalog: Self.catalog, vault: vault.path, unused: unused, removed: removed).findings
+        .filter { $0.kind != .appLink }.map { "\($0.kind.rawValue) \($0.text)" }
+    }
+    #expect(try findings(unused: [], removed: removed) == ["former Community-Themes alt deaktivieren"])
+    #expect(try findings(unused: ["g"], removed: []) == ["former Projekt"])
+    #expect(try findings(unused: [], removed: []) == [])
+  }
+
+  /// The handbook breaks its lines: a name over a break is one name, the bold after it is paired right,
+  /// and a finding names the line it starts on. A new list item does not continue the one before.
+  @Test func namesRunOverLineBreaks() {
+    let items = HandbookQuoteCheck.extract("""
+      Ein [[ziel|langer
+      Verweis]], dann **In den
+      Vorrat liegen** und **Projekt**.
+      - ein ** allein
+      - **Zweiter**
+      > [!info] **Titel**
+      > Mit „einem
+      > Zitat“.
+      """, language: "de")
+    #expect(items.map { "\($0.line) \($0.text)" } == ["2 In den Vorrat liegen", "3 Projekt", "5 Zweiter", "6 Titel", "7 einem Zitat"], "\(items)")
+  }
+
   /// An exception covers its text, in its language only; one that covers nothing is reported.
   @Test func exceptionsCoverAndGoStale() throws {
     let report = try Self.run([

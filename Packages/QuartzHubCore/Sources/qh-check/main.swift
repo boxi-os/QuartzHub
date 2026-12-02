@@ -23,7 +23,7 @@ func usage() -> Never {
                                       Platzhalter; --unused listet ungenutzte Schlüssel
     handbook [vault] [--root <repo>]  Zitate („…“, “…”) und Menüpfade (**A ▸ B**) des Handbuchs
                                       gegen den Katalog, je Sprache; fette Namen, die einem Text
-                                      fast gleichen; Ausnahmen in <vault>/private/zitat-ausnahmen.txt
+                                      fast gleichen oder früher einer waren; Ausnahmen in <vault>/private/zitat-ausnahmen.txt
                                       (ohne Angabe ~/Documents/Obsidian/QuartzHub-Handbuch)
     option-schema <projekt> [--plugin <name>] [--dump]
                                       wie viele Optionen je Plugin QuartzHub darstellen kann
@@ -143,18 +143,27 @@ case "handbook":
     exit(3)
   }
   let catalogPath = "\(root)/Packages/QuartzHubCore/Sources/QuartzHubCore/Resources/Localizable.xcstrings"
+  runAndExit {
+  // What the catalog said once, from its git history; without it, only near misses are found.
+  let history = await ProcessRunner.run(Command("/usr/bin/git", ["log", "-p", "-U0", "--format=", "--", catalogPath],
+                                                in: root, timeout: .seconds(60)))
+  let removed = history.success ? HandbookQuoteCheck.removedTexts(history.stdout) : []
   let report: HandbookQuoteCheck.Report
   do {
-    report = try HandbookQuoteCheck.run(catalog: try StringCatalog.load(from: catalogPath), vault: vault)
+    let catalog = try StringCatalog.load(from: catalogPath)
+    let sources = I18nCheck.swiftSources(in: ["\(root)/App", "\(root)/Packages/QuartzHubCore/Sources"])
+    let unused = Set(try I18nCheck.run(catalog: catalog, sources: sources, relativeTo: root).unusedKeys)
+    report = try HandbookQuoteCheck.run(catalog: catalog, vault: vault, unused: unused, removed: removed)
   } catch {
     print("Nicht lesbar: \(error)")
-    exit(3)
+    return 3
   }
-  print("\(report.files) Seiten: \(report.quotes) Zitate, \(report.paths) Menüpfade, \(report.bold) fette Namen, \(report.appLinks) Verweise aus der App")
+  print("\(report.files) Seiten: \(report.quotes) Zitate, \(report.paths) Menüpfade, \(report.bold) fette Namen gegen heutige und \(report.formerTexts) frühere Texte, \(report.appLinks) Verweise aus der App")
   let titles: [(HandbookQuoteCheck.Kind, String)] = [
     (.quote, "Zitate, die QuartzHub so nicht sagt"),
     (.path, "Menüpfade mit einem Schritt, den QuartzHub so nicht nennt"),
     (.nearMiss, "Fett, und fast ein Text von QuartzHub"),
+    (.former, "Fett, und früher ein Text von QuartzHub, heute nicht mehr"),
     (.staleException, "Ausnahmen, die nichts mehr betreffen"),
     (.appLink, "Verweise aus der App (Handbook.pages) auf Seiten, die es nicht gibt"),
   ]
@@ -167,8 +176,14 @@ case "handbook":
       print("  \(f.file):\(f.line) [\(f.language)] \(f.text)\(near)")
     }
   }
-  if !report.findings.isEmpty { exit(1) }
+  if !report.findings.isEmpty { return 1 }
+  if removed.isEmpty {
+    print("\nNicht alles geprüft: Die Geschichte des Katalogs war nicht lesbar (git), frühere Texte fehlen.")
+    return 3
+  }
   print("\nAlles geprüft, keine Befunde.")
+  return 0
+  }
 
 case "option-schema":
   // Report only, as QuartzControl's check:option-schema: an invisible option is a number in the

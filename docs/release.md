@@ -71,7 +71,7 @@ umgekehrt.
     swift run --package-path Packages/QuartzHubCore qh-check i18n
     swift run --package-path Packages/QuartzHubCore qh-check handbook
 
-Der Rauchtest bewegt Maus und Tastatur (rund 4 min, 2026-11-14). `docs/gleichstand.md` hat keine Zeile
+Der Rauchtest bewegt Maus und Tastatur (rund 19 min, 2026-12-02). `docs/gleichstand.md` hat keine Zeile
 „fehlt“ oder „gebaut“ (die Wörter stehen nur im Kopf der Übersichtstabelle).
 
 ## 4. Die eigenen Plugins sind veröffentlicht, und die App liest gegen sie
