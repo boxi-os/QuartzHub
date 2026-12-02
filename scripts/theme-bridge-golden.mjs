@@ -57,5 +57,6 @@ if (variables.length < 500) throw new Error(`app.css declares only ${variables.l
 
 mkdirSync(out, { recursive: true })
 writeFileSync(join(out, 'core.json'), JSON.stringify({ core: version, bridge, stripped }, null, 2) + '\n')
-writeFileSync(join(out, 'obsidian-variables.json'), JSON.stringify({ core: version, appSha: appStart[1], variables }, null, 1) + '\n')
+// Read at runtime too (ThemeAuthoring.obsidianVariables: which variables an own theme takes, B4c).
+writeFileSync(join(here, '..', 'Packages', 'QuartzHubCore', 'Sources', 'QuartzHubCore', 'Resources', 'obsidian-variables.json'), JSON.stringify({ core: version, appSha: appStart[1], variables }, null, 1) + '\n')
 console.log(`core ${version}: ${Object.keys(bridge).length} bridge entries, ${probe.length} font probes, ${variables.length} Obsidian variables → ${out}`)

@@ -11,9 +11,9 @@ import Testing
   static func core() throws -> JSONObject { try #require(try JSJSON.parse(Data(contentsOf: fixture)).objectValue) }
   /// The custom properties Obsidian's app.css declares (core lays it under every theme).
   static func obsidianVariables() throws -> Set<String> {
-    let url = fixture.deletingLastPathComponent().appendingPathComponent("obsidian-variables.json")
-    let list = try #require(try JSJSON.parse(Data(contentsOf: url)).objectValue?["variables"]?.arrayValue)
-    return Set(list.compactMap(\.stringValue))
+    let known = ThemeAuthoring.obsidianVariables
+    try #require(known.count > 500, "the resource obsidian-variables.json")
+    return known
   }
 
   /// The properties a stylesheet sets and the ones it reads, comments out.
@@ -275,6 +275,33 @@ import Testing
     try StyleSheets.writeText(copied, to: NodePath.join(copy, ThemeAuthoring.cssFile))
     #expect(try await ThemeAuthoring.follow(project: project, name: "Kopie", config: config(accent: "#a20000")) == [])
     #expect(try StyleSheets.readText(NodePath.join(copy, ThemeAuthoring.cssFile)) == copied)
+  }
+
+  /// Stile ▸ Variablen with an own theme: Obsidian's names and the theme's own go into its block,
+  /// per mode; Quartz's names do not. The block reads back as the same overrides.
+  @Test func variablesGoIntoTheTheme() throws {
+    let rules = try ThemeAuthoring.basisRules()
+    #expect(ThemeAuthoring.takesVariable("h1-size", themeCss: ""))
+    #expect(ThemeAuthoring.takesVariable("text-normal", themeCss: ""))
+    #expect(ThemeAuthoring.takesVariable("qh-callout-tint", themeCss: rules))
+    #expect(!ThemeAuthoring.takesVariable("qh-callout-tint", themeCss: "/* --qh-callout-tint: 1 */"))
+    #expect(!ThemeAuthoring.takesVariable("secondary", themeCss: rules))
+    #expect(!ThemeAuthoring.takesVariable("quartz-nav-rail-width", themeCss: rules))
+    #expect(!ThemeAuthoring.takesVariable("h1-size-x", themeCss: rules))
+
+    let overrides = [
+      VariableOverride(key: "h1-size", light: "2.5em"),
+      VariableOverride(key: "text-normal", light: "#222", dark: "#eee"),
+      VariableOverride(key: "background-primary", light: "#fff", lightOnly: true),
+    ]
+    let declarations = ThemeAuthoring.variableDeclarations(overrides)
+    #expect(declarations.body.keys.isEmpty)
+    #expect(declarations.light["--h1-size"] == .string("2.5em") && declarations.dark["--h1-size"] == .string("2.5em"))
+    #expect(declarations.dark["--text-normal"] == .string("#eee"))
+    #expect(declarations.light["--background-primary"] == .string("#fff") && declarations.dark["--background-primary"] == nil)
+    let css = ThemeAuthoring.with(rules, block: ThemeAuthoring.variablesBlock, declarations)
+    #expect(ThemeAuthoring.variableOverrides(css) == overrides)
+    #expect(css.hasPrefix(rules), "the block comes after the rules, so it wins at equal weight")
   }
 
   /// Delete takes its snapshot first, and a failing snapshot removes nothing; the license's title is

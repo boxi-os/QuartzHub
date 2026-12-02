@@ -59635,6 +59635,25 @@
         }
       }
     },
+    "styles.variables.ownThemeNote" : {
+      "comment" : "Stile ▸ Variablen: note when an own theme (themes/<Name>/) is active",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variablen in Obsidians Namen speichert QuartzHub im Theme „{{name}}“, damit sie mit ihm in eine Vault gehen. Quartz’ eigene Namen und die Variablen der Plugins bleiben in der Website-Schicht (_quartzcontrol.scss)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QuartzHub saves variables in Obsidian's names in the theme “{{name}}”, so they go with it into a vault. Quartz’s own names and the plugins’ variables stay in the site layer (_quartzcontrol.scss)."
+          }
+        }
+      }
+    },
     "styles.variables.panelEmptyText" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,

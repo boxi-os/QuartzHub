@@ -321,6 +321,67 @@ public enum ThemeAuthoring {
     return (colors, fonts(typography: config.theme["typography"]?.objectValue ?? JSONObject()))
   }
 
+  // MARK: Variables (B4c)
+
+  /// The custom properties Obsidian's app.css declares (from core's `OBSIDIAN_APP`,
+  /// `scripts/theme-bridge-golden.mjs`), with their `--`. Empty when the resource is missing.
+  public static let obsidianVariables: Set<String> = {
+    guard let resources = Bundle.module.resourceURL,
+          let data = try? Posix.read(NodePath.join(Posix.path(resources), "obsidian-variables.json")),
+          let list = (try? JSJSON.parse(data))?.objectValue?["variables"]?.arrayValue else { return [] }
+    return Set(list.compactMap(\.stringValue))
+  }()
+
+  /// The block Stile ▸ Variablen writes into an own theme.
+  public static let variablesBlock = "variables"
+
+  /// Whether a variable the page sets belongs in the own theme rather than the site's layer: one of
+  /// Obsidian's or one the theme declares itself (its Style Settings' `--qh-…`). Quartz's names
+  /// (`--secondary`), plugin and template variables stay in `_quartzcontrol.scss`. `key` without `--`.
+  public static func takesVariable(_ key: String, themeCss: String) -> Bool {
+    let name = "--" + key
+    if obsidianVariables.contains(name) { return true }
+    let bare = JSText.replaceAll(themeCss, #"/\*[\s\S]*?\*/"#, template: " ")
+    return JSText.test(bare, "(?<![\\w-])" + NSRegularExpression.escapedPattern(for: name) + "[" + JSText.space + "]*:")
+  }
+
+  /// Overrides as the theme says them. Always per mode, `.theme-light` and `.theme-dark` (core makes
+  /// both a rule on `body` of class weight, so they beat Obsidian's own `body` and come after its
+  /// `.theme-light`); a light-only value only in `.theme-light`.
+  public static func variableDeclarations(_ overrides: [VariableOverride]) -> Declarations {
+    var out = Declarations()
+    for override in overrides {
+      let light = JS.trim(override.light), dark = JS.trim(override.dark ?? "")
+      let name = "--" + override.key
+      if !light.isEmpty { out.light[name] = .string(light) }
+      if override.lightOnly && dark.isEmpty { continue }
+      let darkValue = dark.isEmpty ? light : dark
+      if !darkValue.isEmpty { out.dark[name] = .string(darkValue) }
+    }
+    return out
+  }
+
+  /// The theme's variables block back as the page's overrides: the same value in both modes is one
+  /// value, a light value alone is light only. A value on `body` counts for both modes.
+  public static func variableOverrides(_ css: String) -> [VariableOverride] {
+    let block = declarations(css, block: variablesBlock)
+    var keys: [String] = []
+    for key in block.body.keys + block.light.keys + block.dark.keys where !keys.contains(key) { keys.append(key) }
+    return keys.compactMap { name in
+      guard name.hasPrefix("--") else { return nil }
+      let key = String(name.dropFirst(2))
+      let both = block.body[name]?.stringValue
+      let light = block.light[name]?.stringValue ?? both
+      let dark = block.dark[name]?.stringValue ?? both
+      switch (light, dark) {
+      case let (l?, d?): return VariableOverride(key: key, light: l, dark: l == d ? nil : d)
+      case let (l?, nil): return VariableOverride(key: key, light: l, lightOnly: true)
+      case let (nil, d?): return VariableOverride(key: key, light: "", dark: d)
+      default: return nil
+      }
+    }
+  }
+
   /// The own theme follows the config (B4: the config stays the source of colors and fonts): each
   /// block the file already has is rewritten from `config`. A block the file lacks is not added (a
   /// copied theme keeps its own colors), one the config has nothing for is left as it is, and a

@@ -84,7 +84,7 @@ Je Befehl eine Zeile; was ein Skript genau tut, steht in seinem Kopf.
   `ProjectPaths`, `ProjectDuplicator`, `ProjectDependencies`, `PluginCommands`, `Marketplace`, die Build- und Server-Dienste, `LayoutFrames`, `StyleSheets`, `StyleFiles`, `ScssCheck`, `VariableGraph`, `SiteFonts`, `Snippets`, `InlineSvg` (dessen Skript in Chrome, über QuartzControls playwright-core), `FontFile` und `FontService`
   (`layout-frames` und `managed-styles` lesen Frames und Stylesheets von gui-test und Example, nur lesend)
 - `Runtime/node/bin/node scripts/theme-bridge-golden.mjs [projekt]` — Golden Files für `ThemeAuthoring`: `BRIDGE`,
-  `FONT_FAMILY_DECL` und die Variablen von Obsidians `app.css` aus dem `@quartz-themes/core` eines Projekts (Standard gui-test, nur lesend)
+  `FONT_FAMILY_DECL` und die Variablen von Obsidians `app.css` (auch Ressource des Kerns) aus dem `@quartz-themes/core` eines Projekts (Standard gui-test, nur lesend)
 - `Runtime/node/bin/node scripts/option-schema-golden.mjs [QuartzControl] [gui-test]` — Plugin-Namen,
   Normalisierer und Leser des Options-Schemas aus QuartzControls Code; liest gui-tests Plugins (nur lesend)
   und kopiert ihre package.json und `.d.ts` nach `Fixtures/option-schema/real`

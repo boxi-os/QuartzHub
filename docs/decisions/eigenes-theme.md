@@ -293,3 +293,18 @@ und das aktive eigene Theme folgt, vier Schritte a bis d (plan-weniger-nachziehe
 - In der App: `secondary` hell auf `#A20000`, Speichern; in `theme.css` danach `--text-accent: #A20000`, `--accent-h: 0`,
   `--accent-l: 32%`, dunkel unverändert.
 
+### B4c: Variablen ins Theme
+
+- Mit einem eigenen Theme speichert Stile ▸ Variablen jede Variable in Obsidians Namen (die 1.192 aus `app.css`, jetzt als
+  Ressource `obsidian-variables.json`, geschrieben von `scripts/theme-bridge-golden.mjs`) und jede, die das Theme selbst
+  deklariert (`--qh-…`), in dessen Block `variables`; Quartz' Namen (`--secondary`), Vorlagen- (`--tpl-…`) und Plugin-Variablen
+  bleiben in `_quartzcontrol.scss`. Gelesen werden beide Orte als eine Liste.
+- **Immer je Modus:** `.theme-light` und `.theme-dark`, ein Wert nur für Hell nur in `.theme-light`. core macht aus beiden eine
+  Regel auf `body` mit Klassengewicht (`convert.ts`, `:where(body)` vor der Modus-Klasse); so schlagen sie Obsidians `body`-Werte
+  und, weil der Block nach Obsidians `app.css` und nach den Regeln des Themes steht, auch dessen `.theme-light`. Ein Wert auf
+  `body` allein hätte gegen Obsidians `.theme-light` (Farben) verloren.
+- Gemessen: `--text-normal` hell auf `#222222` in der App gesetzt und gespeichert; im Theme steht `.theme-light { --text-normal:
+  #222222; }`, in `_quartzcontrol.scss` nichts. Bau (core: „70 rules converted“): Absatztext hell `rgb(34, 34, 34)`, dunkel
+  `#ddd` wie vorher. Die 75 Werte des Example-Projekts (`--tpl-…`) blieben, wo sie waren.
+- Stile ▸ Variablen sagt oben, wohin die Werte gehen.
+

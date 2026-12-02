@@ -122,7 +122,13 @@ final class StylesModel {
       return
     }
     fileSet = try? await Task.detached { try StyleFiles.list(project: path) }.value
-    let list = (try? await Task.detached { try StyleSheets.variableOverrides(project: path) }.value) ?? []
+    var list = (try? await Task.detached { try StyleSheets.variableOverrides(project: path) }.value) ?? []
+    // With an own theme, the variables in Obsidian's names live in its theme.css (B4c); they are
+    // the page's overrides as much as the ones in _quartzcontrol.scss.
+    if let own = configOnDisk.flatMap(ThemeAuthoring.active) {
+      let inTheme = await Task.detached { ((try? ThemeAuthoring.readCss(project: path, name: own)).map(ThemeAuthoring.variableOverrides)) ?? [] }.value
+      list = list.filter { o in !inTheme.contains { $0.key == o.key } } + inTheme
+    }
     // An empty dark, not a copy of light: the dark half is optional, and what goes back to the file
     // is this same list. A dark that repeats light is dropped on the way in (QuartzControl).
     overrides = list.map { o in
@@ -331,7 +337,17 @@ final class StylesModel {
         // the page drops it too.
         let kept = overrides.filter { !Self.trim($0.value.light).isEmpty || !Self.trim($0.value.dark).isEmpty }
         let list = kept.map { VariableOverride(key: $0.key, light: $0.value.light, dark: $0.value.dark, lightOnly: $0.value.lightOnly) }
-        try await StyleSheets.saveVariableOverrides(list, project: path)
+        // An own theme takes the ones in Obsidian's names and its own, so they travel with it to a
+        // vault (B4c); Quartz's names, plugin and template variables stay the site's.
+        if let own = ThemeAuthoring.active(config) {
+          let css = try ThemeAuthoring.readCss(project: path, name: own)
+          let inTheme = list.filter { ThemeAuthoring.takesVariable($0.key, themeCss: css) }
+          try await StyleSheets.saveVariableOverrides(list.filter { o in !inTheme.contains { $0.key == o.key } }, project: path)
+          try await ThemeAuthoring.write(project: path, name: own, block: ThemeAuthoring.variablesBlock,
+                                         ThemeAuthoring.variableDeclarations(inTheme))
+        } else {
+          try await StyleSheets.saveVariableOverrides(list, project: path)
+        }
         blocksWritten = .variables
         overrides = kept
         savedOverrides = kept
