@@ -55,15 +55,19 @@ import Testing
   /// A listener on 127.0.0.1 alone, as a foreign server holds a port; closed by the caller. It
   /// accepts, as a server does: one that never accepts fills its queue after a few probes, and the
   /// next probe's connect runs into its deadline and reads "free" (it did, 2 in 20 runs).
+  /// SO_REUSEADDR as Node sets it: without it, a connection of an earlier run still in TIME_WAIT on the
+  /// port refused the bind, nobody held the port, and the test saw a free one (4 binds in 14 runs).
   static func occupy(_ port: Int) -> Int32 {
     let fd = socket(AF_INET, SOCK_STREAM, 0)
+    var on: Int32 = 1
+    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, socklen_t(MemoryLayout<Int32>.size))
     var address = sockaddr_in()
     address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
     address.sin_family = sa_family_t(AF_INET)
     address.sin_port = in_port_t(UInt16(port).bigEndian)
     address.sin_addr.s_addr = inet_addr("127.0.0.1")
-    _ = withUnsafePointer(to: &address) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
-    listen(fd, 16)
+    let bound = withUnsafePointer(to: &address) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+    if bound != 0 || listen(fd, 16) != 0 { Issue.record("port \(port) could not be held: errno \(errno)") }
     Thread.detachNewThread {
       while true {
         let connection = accept(fd, nil, nil)
