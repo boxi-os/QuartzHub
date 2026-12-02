@@ -83,6 +83,8 @@ Je Befehl eine Zeile; was ein Skript genau tut, steht in seinem Kopf.
 - `Runtime/node/bin/node scripts/{paths,duplicate,deps,plugins,marketplace,running-servers,build-output,build-last-output,server-discovery,build-activity,layout-frames,managed-styles,font-file,fonts,style-files,scss-check,variable-graph,site-fonts,snippets,inline-svg,themes,zip,locales,templates,builtin-template,snapshots,content,git,package-deps,core-update,plugin-updates,remote-path,web-url,connections,targets,deploy,git-branch,webhook,github,sftp,rsync,forms-cli,relay-probe,relay,books,export-model,site-facts,document,epub,site-copy,project-overview,output-dir,project-image-box,content-index,option-form,readme-text,navigations,site-preview,layout-boxes,multilanguage,forms-options,form-usages,css-color,variable-resolve,font-delivery,style-settings,layout-board,stage-geometry}-golden.mjs` und `scripts/vm-golden.mjs <schlüssel>` (debian-vm, dazu `QH_VM_TESTS=1 QH_VM_KEY=<schlüssel> QH_FTP_PW=… QH_VM_CERT=<test-ca>` für `DebianVMTests`, `FTPSessionTests` und `FormsRelayVMTests`) — dasselbe für
   `ProjectPaths`, `ProjectDuplicator`, `ProjectDependencies`, `PluginCommands`, `Marketplace`, die Build- und Server-Dienste, `LayoutFrames`, `StyleSheets`, `StyleFiles`, `ScssCheck`, `VariableGraph`, `SiteFonts`, `Snippets`, `InlineSvg` (dessen Skript in Chrome, über QuartzControls playwright-core), `FontFile` und `FontService`
   (`layout-frames` und `managed-styles` lesen Frames und Stylesheets von gui-test und Example, nur lesend)
+- `Runtime/node/bin/node scripts/theme-bridge-golden.mjs [projekt]` — Golden File für `ThemeAuthoring`: `BRIDGE` und
+  `FONT_FAMILY_DECL` aus dem `@quartz-themes/core` eines Projekts (Standard gui-test, nur lesend)
 - `Runtime/node/bin/node scripts/option-schema-golden.mjs [QuartzControl] [gui-test]` — Plugin-Namen,
   Normalisierer und Leser des Options-Schemas aus QuartzControls Code; liest gui-tests Plugins (nur lesend)
   und kopiert ihre package.json und `.d.ts` nach `Fixtures/option-schema/real`
@@ -228,6 +230,9 @@ Review) stehen dort in `../QuartzControl/docs/decisions/conventions-full.md` unt
   Plugin-Ordner, npm-Pins, Slugs, Schriftgewichte, YAML-Kopf und `extends` aus dem Quartz des Projekts. Eine Config mit `extends`
   lesen die Seiten zusammengeführt, gespeichert werden nur Änderungen (`ConfigLayers`); was an der Datei selbst arbeitet (Pfade
   umschreiben), liest `ConfigFile.readOwn`.
+- **Eigenes Theme (Plan B) seit 2026-12-02:** B1 im Kern (`ThemeAuthoring`): `themes/<Name>/` im Format von Obsidians
+  Theme-Ordner, Quelle ist `theme.css` mit Blöcken unter `QuartzHub:managed`, alles in Obsidians Namen, Schriften von Quartz
+  (decisions/eigenes-theme.md). Noch ohne Oberfläche.
 
 ## Arbeitsweise
 

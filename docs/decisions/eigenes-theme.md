@@ -73,7 +73,9 @@ Variablen der Website-Schicht, die Quartz' Namen tragen (`--secondary` …), wir
 ### B0.4: Ein Community-Theme kopieren
 
 - Minimals `theme.css` und `manifest.json` (9.1.4, aus core's Cache) als `themes/MinimalKopie/`: dasselbe Stylesheet wie
-  `theme: minimal`, **byte-gleich** (`resource-style-f58522a5.css` in beiden Bauten, `themeFonts: false`). `@settings` (drei
+  `theme: minimal`, **byte-gleich** (`resource-style-915e8557.css`, 446.886 Byte, in beiden Bauten, `themeFonts: false`;
+  nachgeprüft am 2026-12-02, alle zehn `resource-style-*.css` der Seite gleich. Hier stand zuerst `f58522a5`, eine
+  473-Byte-Datei, die jeder Bau hat; das Ergebnis hält, der Beleg war die falsche Datei). `@settings` (drei
   Blöcke) und Regeln bleiben, nur die Modi der Liste und die Versionsangabe im Log fallen weg.
 - **Lizenz:** `manifest.json` hat kein Feld dafür. GitHubs Angabe aller 1.017 Repos der Liste (`community-css-themes.json`,
   per `gh api graphql`, `licenseInfo.spdxId`): 824 MIT, 67 GPL-3.0, 24 Unlicense, 7 CC0, 6 AGPL-3.0, 6 Apache-2.0, 5 GPL-2.0,
@@ -126,3 +128,55 @@ zurückgestellt.
 ### Nicht gemessen
 
 - Bases-Seiten und Notiz-Eigenschaften mit Theme.
+
+## B1: Format und Kern (2026-12-02)
+
+Entschieden nach B0 (plan-weniger-nachziehen.md, „Zuschnitt nach B0“): `themes/<Name>/` im Projekt, Schriften von Quartz.
+Gebaut als `ThemeAuthoring` im Kern, noch ohne Oberfläche:
+
+- **Ordner:** `theme.css` + `manifest.json` mit Obsidians Feldern (`name`, `version`, `minAppVersion`, `author`).
+  Ordnername und `name` sind derselbe Text, weil Obsidian ein Theme unter seinem Namen ablegt und `appearance.json` den
+  Ordner nennt; ein Name ohne `/ \ :`, ohne Punkt vorn, ohne Leerraum außen, höchstens 255 Byte.
+- **Eintrag:** `theme: ./themes/<Name>`, `themeFonts: false`; ein vorhandener Eintrag von `@quartz-themes/core` wird
+  übernommen (Modus und Style Settings bleiben, `version` und `variation` gehen), sonst einer angehängt.
+- **Quelle ist `theme.css`.** QuartzHub schreibt nur zwischen `/* --- QuartzHub:managed:<id>:start --- */` und `…:end --- */`,
+  eigener Name statt `QuartzControl`, weil QuartzControl die Datei nie liest und der Kommentar mit in jede Vault reist.
+  Blöcke `fonts` (`body`) und `colors` (`.theme-light`, `.theme-dark`); eine Regel unter anderem Selektor im Block wird
+  nicht gelesen und beim nächsten Schreiben verworfen. Alles außerhalb bleibt, auch wenn der Nutzer es zwischen Lesen und
+  Schreiben ändert (gelesen unter der Sperre `styles`).
+- **Quartz' Farben in Obsidians Namen:** je Farbe die Variable, die core's Brücke liest, dazu was Obsidian mit derselben
+  Farbe zeigt: `light` → `--background-primary`, `--background-secondary`; `lightgray` → `--background-modifier-border`;
+  `gray` → `--text-faint`, `--text-muted`; `darkgray` → `--text-normal`; `secondary` → `--text-accent` und Obsidians
+  `--accent-h/s/l` (mit Quartz' `hexToHsl`; B0.3: ohne sie blieben Schlagwörter lila); `tertiary` → `--text-accent-hover`;
+  `highlight` → `--background-modifier-hover`; `textHighlight` → `--text-highlight-bg`. `dark` hat in der Brücke keine eigene
+  Variable (core zeigt `--dark` wie `--darkgray` auf `--text-normal`) und geht auf `--h1-color` … `--h6-color`, nur wenn es
+  sich von `darkgray` unterscheidet.
+- **Schriften für Obsidian:** `--font-text-theme`, `--font-interface-theme`, `--font-monospace-theme`, die Überschriften-
+  schrift auf `--h1-font` … `--h6-font` und `--inline-title-font`, wenn sie sich von der Textschrift unterscheidet.
+- **Gegen core geprüft:** `scripts/theme-bridge-golden.mjs` schneidet `BRIDGE` und `FONT_FAMILY_DECL` aus core's Bündel
+  (3.2.1 in gui-test, Example und QuartzHub-Web). `ThemeAuthoringTests` prüft daran, dass jede der 18 Farben (9 je Modus)
+  über die Brücke mit Quartz' Wert zurückkommt, dass core jeden Namen des Schriftblocks herausnimmt und keinen der
+  Farben. Gegenprobe: `gray` nur auf `--text-muted` und ein Farbname im Schriftblock machen beide Tests rot.
+
+### Am Bau gemessen
+
+Ein Theme aus gui-tests Palette und Schriften, mit `ThemeAuthoring.create` erzeugt (Wegwerf-Paket im Scratchpad),
+in der Messkopie aus B0 gebaut (core: „GenB1: 3 rules converted“), Seite `grundlagen/farben`, hell und dunkel, gegen den
+Bau ohne Theme:
+
+- **Acht der neun Variablen** an `body` und `.center` gleich (`--light` … `--textHighlight` außer den beiden unten).
+- **`--secondary`** an `.center` `#1463a3` statt `#399617`: der Wert der Config kommt an; den heutigen setzt gui-tests
+  `custom.scss` ohne Layer auf `:root body`, und er verliert innerhalb der Seite (B0.1).
+- **`--dark`** wird `#333` (hell) und `#ddd` (dunkel) statt `#17171a` und `#fcfcfa`, Überschriften und Seitentitel damit
+  auch. Das macht die Brücke; die Überschriftenfarben aus dem Theme kommen an, werden heute aber von qc-basics eigener Regel
+  `h1, h2, … { color: var(--dark) }` (ohne Layer, `content.scss`) überdeckt. Gegenprobe im Browser: dieselbe Regel per
+  `revert-layer` aufgehoben, `h2` ist `rgb(23, 23, 26)` hell und `rgb(252, 252, 250)` dunkel, aus `--h2-color`. Mit dem
+  Umschreiben von qc-basics Inhaltsregeln (B3) entfällt die Regel.
+- **Akzent:** `--color-accent` ist `hsl(207, 78%, 36%)` hell und `hsl(205, 43%, 59%)` dunkel (ohne Theme leer).
+- **Schriften:** Text, Überschriften, Seitentitel in Noto Sans wie ohne Theme; im Stylesheet des Themes steht kein
+  `--font-text-theme: "Noto Sans"` mehr, nur Obsidians Platzhalter `"??"` aus `app.css`.
+
+### Noch nicht in B1
+
+- `@settings` schreiben (Akzent, Zeilenbreite, Abstände als Style Settings): mit QuartzHubs eigenem Theme (B3).
+- Oberfläche (B4), Export als Obsidian-Theme (B5), Umstellen bestehender Projekte (B6).

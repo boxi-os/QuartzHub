@@ -54,7 +54,7 @@ public enum ManagedBlocks {
 
   /// Every copy of a block in file order; one nested in another is part of that one's body (where
   /// beta.2 put its imports block inside QuartzControl's).
-  static func findBlocks(_ content: String, _ id: String) -> [Span] {
+  static func findBlocks(_ content: String, _ id: String, names: [String] = names) -> [Span] {
     let spans = names.flatMap { copies(content, id, $0) }
     let outer = spans.enumerated().filter { index, span in
       !spans.enumerated().contains { other, candidate in other != index && candidate.from < span.from && span.to <= candidate.to }
@@ -179,6 +179,31 @@ public enum ManagedBlocks {
       return migrateOnWrite(trimmed.isEmpty ? "\(block)\n" : "\(trimmed)\n\n\(block)\n")
     }
     return migrateOnWrite(replaceBlocks(content, spans, block))
+  }
+
+  /// A block of a file only QuartzHub writes (an own theme's `theme.css`), under one marker name and
+  /// without the migrations of the shared stylesheets.
+  public static func body(_ content: String, _ id: String, marker name: String) -> String? {
+    let spans = findBlocks(content, id, names: [name])
+    guard !spans.isEmpty else { return nil }
+    return spans.map { JS.trim($0.body) }.filter { !$0.isEmpty }.joined(separator: "\n\n")
+  }
+
+  /// `upsert` under one marker name; an empty body takes the block out.
+  public static func upsert(_ content: String, _ id: String, _ body: String, marker name: String) -> String {
+    let (start, end) = markers(id, name: name)
+    let spans = findBlocks(content, id, names: [name])
+    if JS.trim(body).isEmpty {
+      var next = content
+      for span in spans.reversed() { next = cutSpan(next, from: span.from, to: span.to) }
+      return next
+    }
+    let block = "\(start)\n\(body)\n\(end)"
+    if spans.isEmpty {
+      let trimmed = JSText.replaceAll(content, "[\(JSText.space)]+\\z", with: "")
+      return trimmed.isEmpty ? "\(block)\n" : "\(trimmed)\n\n\(block)\n"
+    }
+    return replaceBlocks(content, spans, block)
   }
 
   /// The text without the block, under either name, every copy.

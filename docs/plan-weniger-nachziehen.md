@@ -210,6 +210,11 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
    `.quartz-gui/`), wie core es lädt (`theme: ./…/theme.css`).
 2. **Kern:** Theme lesen/schreiben (`ThemeAuthoring`), Basis-Werte → Obsidian-Variablen, `@settings`-Block,
    Golden Files gegen core's Abbildung.
+
+   **1 und 2 fertig am 2026-12-02** (decisions/eigenes-theme.md, B1): Ordner, Eintrag, verwaltete Blöcke `fonts` und
+   `colors` unter `QuartzHub:managed`, Quartz' Farben und Schriften in Obsidians Namen, gegen core's `BRIDGE` und
+   `FONT_FAMILY_DECL` geprüft (`scripts/theme-bridge-golden.mjs`) und am Bau gemessen. Den `@settings`-Block schreibt
+   erst B3.
 3. **QuartzHubs eigenes Theme** aus qc-basic: der Teil aus B0.5, der Theme werden kann, als eingebautes
    Theme (Arbeitsname „QuartzHub Basis“) mit `@settings` für Akzentfarbe, Schriften und Abstände; der Rest
    bleibt Website-Schicht der Vorlage. qc-basic und neue Projekte nutzen es. Schriften: die Noto-Dateien der
@@ -235,4 +240,3 @@ Was B0 für die Punkte unten heißt (decisions/eigenes-theme.md):
 
 - Lizenz von QuartzHubs eigenem Theme (B3).
 - Ob QuartzHub neue Projekte mit `extends: default` anlegt (nach der Messung in A3).
-- Format und Quelle des eigenen Themes (B1, nach B0).
