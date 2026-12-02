@@ -175,7 +175,7 @@ An einer Wegwerf-Kopie von gui-test (Quartz 5.4.2):
    (`sass-check`) oder als CSS pflegen.
 
 Ergebnis als Abschnitt in `decisions/` mit Messung; danach die Fragen unten entscheiden.
-Gemessen am 2026-12-02 (ohne B0.3): [`decisions/eigenes-theme.md`](decisions/eigenes-theme.md).
+Gemessen am 2026-12-02: [`decisions/eigenes-theme.md`](decisions/eigenes-theme.md).
 
 ### B1 bis B6 (Zuschnitt nach B0)
 

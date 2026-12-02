@@ -107,7 +107,22 @@ eigenem DOM (`.metadata-…`), das core umsetzt; ob qc-basics Regeln dort Theme 
 Ein Theme ist CSS, qc-basic SCSS. Von 23 Variablen-Deklarationen abgesehen nutzt qc-basic SCSS vor allem für `@use` und
 Verschachtelung; kompiliert ist es gewöhnliches CSS.
 
+### B0.3: Dasselbe Theme in Obsidian
+
+`themes/GuiTest/` (ohne die Versuche aus B0.2) als `.obsidian/themes/GuiTest/` in die Vault QuartzHub-Example, eingeschaltet
+über `appearance.json`, Obsidian 1.15.1, Vault im eingeschränkten Modus (CSS-Themes laden dort), Notiz
+`2-formatierung/02-struktur/ueberschriften` in der Leseansicht. Danach Ordner entfernt und `appearance.json` per git
+zurückgestellt.
+
+- Das Theme lädt ohne Anpassung: Hintergrund hell `#FCFCFA` (gemessen `#FDFDFB` nach Farbprofil der Aufnahme; Obsidians
+  eigener wäre Weiß), Seitenleiste und Notiz gleich, Noto Sans, Links in `--text-accent`. Dunkel ebenso, Seitenleiste und Notiz
+  gleich (Obsidians eigenes Dunkel hat zwei Grautöne).
+- **Was ein Theme für Obsidian zusätzlich sagen muss:** Schlagwörter und andere Akzente färbt Obsidian über `--color-accent`
+  (bzw. `--accent-h/s/l`), nicht über `--text-accent`; das Test-Theme ließ sie lila. Ein eigenes Theme setzt also Obsidians
+  Akzent-Variablen, nicht nur die neun, die core's Brücke liest.
+- Die Vault zeigt den Text über die volle Breite, die Website (über core) mit 700 px: Obsidians „lesbare Zeilenlänge“ ist eine
+  Einstellung der Vault, die core für die Website als eingeschaltet annimmt. Wer beide gleich will, sagt die Breite im Theme.
+
 ### Nicht gemessen
 
-- **B0.3** (dasselbe `theme.css` in Obsidian): braucht die Obsidian-App mit einer Vault, in der geschrieben werden darf.
 - Bases-Seiten und Notiz-Eigenschaften mit Theme.
