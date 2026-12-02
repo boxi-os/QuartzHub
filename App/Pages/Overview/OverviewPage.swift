@@ -283,12 +283,13 @@ struct OverviewPage: View {
   }
 
   /// The active theme is no field of its own: it is the enabled `@quartz-themes/*` plugin's
-  /// `theme` option, named as Stile ▸ Community-Themes names it: the list's entry core finds for
-  /// it, Obsidian's own theme by its word, anything else (a path, a URL) as written.
+  /// `theme` option, named as Stile ▸ Themes names it: an own theme by its folder's name, the list's
+  /// entry core finds for it, Obsidian's own theme by its word, anything else (a path, a URL) as written.
   private var activeTheme: String? {
     let plugin = model.attention.config?.plugins.first { $0.enabled && FontDelivery.isThemePlugin($0) }
     guard let spec = plugin?.object["options"]?["theme"]?.stringValue else { return nil }
     if ThemeSource.isBuiltIn(spec) { return L10n.t("themes.list.builtIn") }
+    if let own = ThemeAuthoring.name(ofEntry: spec) { return own }
     return model.themeList.flatMap { ThemeCatalog.find(spec, in: $0) }?.name ?? spec
   }
 
