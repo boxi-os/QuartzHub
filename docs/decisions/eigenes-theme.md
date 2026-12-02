@@ -180,3 +180,66 @@ Bau ohne Theme:
 
 - `@settings` schreiben (Akzent, Zeilenbreite, Abstände als Style Settings): mit QuartzHubs eigenem Theme (B3).
 - Oberfläche (B4), Export als Obsidian-Theme (B5), Umstellen bestehender Projekte (B6).
+
+## B3: QuartzHub Basis (2026-12-02)
+
+Lizenz MIT (Nutzer, 2026-12-02; QuartzHub selbst bleibt GPL-3.0-or-later). Das Theme liegt im Kernpaket unter
+`Resources/theme-basis/`: `basis.css` (der `@settings`-Block und alle Regeln) und `LICENSE`. `ThemeAuthoring.create(…,
+start: .basis)` schreibt den Kopf mit „Based on QuartzHub Basis 1.0.0, MIT License“, die Blöcke `fonts` und `colors` aus
+der Config des Projekts, danach die Regeln, und legt `LICENSE` daneben. Name und Ordner `QuartzHub Basis`; core lädt
+`theme: ./themes/QuartzHub Basis` mit dem Leerzeichen ohne Weiteres.
+
+- **Inhalt:** qc-basics `content` und `callouts` in Obsidians Variablen: Überschriften (Größe, Gewicht, Laufweite,
+  Zeilenhöhe je Ebene), Seitentitel (`--inline-title-*`), Zeilenhöhe, Absatz- und Überschriftenabstand, Links, Listen,
+  Aufgaben mit sechs Zuständen, Zitate, Tabellen, Trennlinien, Markierung, Fußnoten, Code, Definitionen, Medien,
+  Einbettungen, Callouts mit qc-basics dreizehn Typfarben je Modus. Regeln nur, wo Obsidian keine Variable hat (Abstand nur
+  nach einem Absatz, Großbuchstaben für h5/h6, Masken der Aufgaben-Kästchen). Eigene Variable nur `--qh-callout-tint`.
+  `ThemeAuthoringTests.basisSpeaksObsidian` prüft, dass jede gesetzte Eigenschaft eine der 1.192 Variablen aus Obsidians
+  `app.css` ist (aus core's `OBSIDIAN_APP`, `scripts/theme-bridge-golden.mjs`) oder mit `--qh-` beginnt, und jede gelesene
+  dazu eine der Blöcke; Gegenprobe `--tpl-space-lg` und `var(--secondary)`.
+- **`@settings`** (Abschnitt `quartzhub-basis`, Titel de/en): „Text füllt die Spalte“ (an), Zeilenbreite (700 px, wenn aus),
+  Zeilenhöhe (1,6), Abstand zwischen Absätzen (1,5 rem), Abstand über Überschriften (2,5 rem). Jeder Standardwert steht im
+  Theme, wie das Plugin es erwartet (core schreibt nur gesetzte Werte; `basisSettingsHaveTheirDefaults`). Keine Akzentfarbe
+  und keine Schriften: Auf der Website kommen beide aus der Config (eine Stelle je Einstellung), in Obsidian aus dessen
+  eigenen Einstellungen.
+- **Code färbt Obsidian:** Mit Theme legt core `:where(.markdown-rendered pre) :where(span[data-token-type=…]) { color:
+  var(--code-…) }` in den Layer `obsidian`; Shikis Farben und qc-basics Korrekturblock (`QuartzControl:syntax`) wirken nicht
+  mehr. Das Theme setzt GitHubs Farben als `--code-*`, mit qc-basics Korrekturen, je Modus mindestens 4,5:1 auf dem
+  Code-Grund (gerechnet: hell 4,73 bis 11,6, dunkel 4,88 bis 9,07).
+- **Website-Schicht der Vorlage:** `content.scss` und `callouts.scss`, gekürzt auf das, was es nur auf der Website gibt
+  (Datum, Quartz' Codeblöcke mit Sprache, Kopier-Knopf, Zeilen, KaTeX, Mermaid, PDF, Falten der Callouts):
+  `eigenes-theme-harness/qc-basic-b3/`. Dazu kommt zurück, was core in der Notiz per `all: revert` auf Quartz' Grundstile
+  zurücksetzt und zum heutigen Bild gehört: Anker an Überschriften erst bei Hover, interne Links als getönte Pille, der
+  Zeilenzähler der Codeblöcke (`counter-reset` am `code`, sonst überall „1“). Auf der Website ausgeblendet: Obsidians
+  Pfeil an externen Links (Quartz hat seinen eigenen) und Obsidians Symbol-Link an Einbettungen (Quartz verlinkt darunter).
+
+### Am Bau gemessen
+
+Messkopie: Quartz 5.4.2 aus der B0-Kopie mit Config, Stilen und Inhalt des Example-Projekts (qc-basic), gebaut ohne
+Theme und mit „QuartzHub Basis“ (core: „69 rules converted“). 20 Seiten aus `2-formatierung`, 44 Selektoren mit 36
+Eigenschaften, hell und dunkel, Chrome 1400 × 1000 (`eigenes-theme-harness/`).
+
+- **Was zuerst abwich und warum:** Seitentitel 28 statt 36 px mit 32 px Rand oben (Obsidians `app.css` gibt `.inline-title`
+  keine Größe, nur `.inline-title h1`; so griff Quartz' eigene), Linkgewicht, Code- und Fettfarbe (Quartz' `--dark`),
+  Callout-Innenabstand (qc-basic stand innen auf Quartz' Abstand), Tabellenzeilen (Obsidians enge Zeilenhöhe), Codeblöcke
+  brachen um (`--code-white-space`), Zeilennummern, Bildabstand, `text-wrap: pretty`, Titel einer Einbettung, das Symbol des
+  Callouts „quote“ (Obsidians `quote-glyph` ist kein Lucide-Name; core malt dann ein Quadrat, das Theme nimmt `lucide-quote`).
+  Alles im Theme oder in der Website-Schicht behoben.
+- **Was bleibt:** Listen nach Obsidians Aufbau (Einzug am Punkt statt an der Liste, Punkt als `.list-bullet` statt
+  `::marker`, 4 px statt 8 px Abstand je Punkt; Lage gleich, Höhe ± 4 px). Eine Überschrift als Erstes in einer Einbettung
+  ohne Abstand oben (Obsidians eigene Regel, in der Vault ebenso). Die Kopfzeile einer Tabelle hat 1 px wie heute: qc-basics
+  2-px-Regel griff nie (`.table-container th` war spezifischer). Der Eigenschaften-Block unter der Notiz folgt Obsidians
+  Eingabehöhen (28 px je Zeile), jede Seite wird 50 bis 60 px länger: Das ist qc-basics `components-note.scss` und kommt mit B6.
+- **Aufnahmen:** in der Inhaltsspalte nur Verschiebungen durch die beiden Punkte oben; `Bilder` wich am stärksten ab, weil
+  ohne Theme drei Bilder beim Foto noch nicht geladen waren (`loading=lazy`), nicht wegen eines Stils. Callouts falten
+  weiter, obwohl `.callout-content` nun `display: block` statt Quartz' `grid` ist.
+- **Style Settings, Gegenprobe:** `styleSettings` mit Zeilenbreite aus, 560 px, Zeilenhöhe 1,8: Absatz 560 px breit und
+  28,8 px hoch statt 632 und 25,6 (core: „2 Style Settings applied“; der Schalter zählt dort nicht mit, wirkt aber).
+
+### Nicht gemessen
+
+- **In Obsidian:** Der Ordner lag in `.obsidian/themes/` der Vault QuartzHub-Example, Obsidian zeigte beim Öffnen die Frage nach
+  dem Vertrauen; weder System Events noch ein Mausklick per CGEvent erreichten den Knopf (Obsidians Fenster haben keine
+  Bedienungshilfen-Elemente). Steht aus.
+- Die Vorlage selbst: `qc-basic.qtpl` trägt das Theme noch nicht, `TemplatePackage` hat keinen Teil für `themes/`; mit B6.
+- Bases-Ansichten und Eigenschaften mit Theme (aus B0 offen).

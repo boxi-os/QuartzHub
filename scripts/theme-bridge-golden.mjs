@@ -7,8 +7,10 @@
 //   theme says Quartz's colors in Obsidian's names, so each one has to land where the bridge reads.
 // - `FONT_FAMILY_DECL`: the declarations core takes out of a theme with `themeFonts: false`. The
 //   theme's font block is for Obsidian only; on the site Quartz's fonts apply.
+// - `OBSIDIAN_APP`: Obsidian's app.css, which core lays under every theme. The custom properties it
+//   declares are Obsidian's names; QuartzHub Basis may set only those and its own `--qh-` ones.
 //
-// Neither table is exported, so both are cut out of dist/index.js; the script fails when the
+// None of them is exported, so they are cut out of dist/index.js; the script fails when the
 // shape changed.
 //
 //   Runtime/node/bin/node scripts/theme-bridge-golden.mjs [project, default ~/Documents/QuartzProjekte/gui-test]
@@ -44,6 +46,16 @@ const probe = ['--font-text-theme', '--font-interface-theme', '--font-monospace-
   '--background-modifier-hover', '--text-highlight-bg', '--accent-h', '--accent-s', '--accent-l']
 const stripped = Object.fromEntries(probe.map((name) => [name, fontDecl.test(name)]))
 
+// app.css is a template literal (`css: \`…\``); read up to the first unescaped backtick.
+const appStart = bundle.match(/\nvar OBSIDIAN_APP = \{ "sha": "([0-9a-f]+)", "css": `/)
+if (!appStart) throw new Error('OBSIDIAN_APP not found in dist/index.js')
+let end = appStart.index + appStart[0].length
+while (end < bundle.length && bundle[end] !== '`') end += bundle[end] === '\\' ? 2 : 1
+const appCss = bundle.slice(appStart.index + appStart[0].length, end)
+const variables = [...new Set([...appCss.matchAll(/(?<![\w-])(--[A-Za-z][\w-]*)\s*:/g)].map((m) => m[1]))].sort()
+if (variables.length < 500) throw new Error(`app.css declares only ${variables.length} variables`)
+
 mkdirSync(out, { recursive: true })
 writeFileSync(join(out, 'core.json'), JSON.stringify({ core: version, bridge, stripped }, null, 2) + '\n')
-console.log(`core ${version}: ${Object.keys(bridge).length} bridge entries, ${probe.length} font probes → ${out}`)
+writeFileSync(join(out, 'obsidian-variables.json'), JSON.stringify({ core: version, appSha: appStart[1], variables }, null, 1) + '\n')
+console.log(`core ${version}: ${Object.keys(bridge).length} bridge entries, ${probe.length} font probes, ${variables.length} Obsidian variables → ${out}`)

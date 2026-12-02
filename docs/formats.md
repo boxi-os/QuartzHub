@@ -86,7 +86,7 @@ Alles hier teilen sich beide Apps. QuartzHub liest und schreibt es ab dem Dienst
 | `quartz-forms/keys/*.asc` | öffentliche Schlüssel der Formular-Empfänger |
 | `package.json`, `package-lock.json` | Core-Update: Fassung von Quartz, eigene Pakete per npm zurück |
 | `.qtpl` | Vorlagen-Paket: ZIP mit `manifest.json`, `parts/<id>.json`, `files/…` |
-| `themes/<Name>/` | **nur QuartzHub** (seit 2026-12-02, Plan B): eigenes Theme im Format von Obsidians Theme-Ordner, `theme.css` + `manifest.json` (Obsidians Felder), bei einer Kopie `LICENSE`; geladen mit `theme: ./themes/<Name>`, `themeFonts: false`. Verwaltete Blöcke in `theme.css` unter eigenem Namen `/* --- QuartzHub:managed:<id>:start --- */` (`fonts`, `colors`), alles andere gehört dem Nutzer (`ThemeAuthoring`, decisions/eigenes-theme.md, B1) |
+| `themes/<Name>/` | **nur QuartzHub** (seit 2026-12-02, Plan B): eigenes Theme im Format von Obsidians Theme-Ordner, `theme.css` + `manifest.json` (Obsidians Felder), bei einer Kopie und bei QuartzHub Basis (MIT, B3) `LICENSE`; geladen mit `theme: ./themes/<Name>`, `themeFonts: false`. Verwaltete Blöcke in `theme.css` unter eigenem Namen `/* --- QuartzHub:managed:<id>:start --- */` (`fonts`, `colors`), alles andere gehört dem Nutzer (`ThemeAuthoring`, decisions/eigenes-theme.md, B1) |
 
 Dafür kommen die Leser und Schreiber mit dem jeweiligen Dienst in Phase 3. `quartz.config.yaml` geht
 über den Helfer `yaml-edit` (Phase 1, byte-gleich gemessen).

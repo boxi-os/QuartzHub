@@ -1,0 +1,584 @@
+/* @settings
+
+name: QuartzHub Basis
+id: quartzhub-basis
+settings:
+  - id: qh-full-width
+    title: Text fills the column
+    title.de: Text füllt die Spalte
+    description: Off - lines end at the line width below
+    description.de: Aus - Zeilen enden bei der Zeilenbreite darunter
+    type: class-toggle
+    default: true
+  - id: file-line-width
+    title: Line width
+    title.de: Zeilenbreite
+    type: variable-number-slider
+    default: 700
+    min: 480
+    max: 1200
+    step: 20
+    format: px
+  - id: line-height-normal
+    title: Line height
+    title.de: Zeilenhöhe
+    type: variable-number-slider
+    default: 1.6
+    min: 1.2
+    max: 2
+    step: 0.05
+  - id: p-spacing
+    title: Space between paragraphs
+    title.de: Abstand zwischen Absätzen
+    type: variable-number-slider
+    default: 1.5
+    min: 0.5
+    max: 3
+    step: 0.25
+    format: rem
+  - id: heading-spacing
+    title: Space above headings
+    title.de: Abstand über Überschriften
+    type: variable-number-slider
+    default: 2.5
+    min: 1
+    max: 4
+    step: 0.25
+    format: rem
+*/
+
+/* The note's typography: QuartzHub's basic template (qc-basic) said in Obsidian's names, so the same
+   file styles the site (through @quartz-themes/core) and a vault. The site's frame (header,
+   navigation, columns, plugins) is not here; it stays in the project's own stylesheets. */
+
+/* ------------------------------------------------------------------------------- measures */
+
+body {
+  --line-height-normal: 1.6;
+  --line-height-tight: 1.25;
+  --p-spacing: 1.5rem;
+  --heading-spacing: 2.5rem;
+  --file-line-width: 700px;
+
+  /* Headings: weight and tracking instead of ever smaller sizes below h4. */
+  --h1-size: 2.25em;
+  --h2-size: 1.75em;
+  --h3-size: 1.4em;
+  --h4-size: 1.15em;
+  --h5-size: 1em;
+  --h6-size: 0.875em;
+  --h1-weight: 600;
+  --h2-weight: 600;
+  --h3-weight: 600;
+  --h4-weight: 600;
+  --h5-weight: 700;
+  --h6-weight: 700;
+  --h1-line-height: var(--line-height-tight);
+  --h2-line-height: var(--line-height-tight);
+  --h3-line-height: var(--line-height-tight);
+  --h4-line-height: var(--line-height-tight);
+  --h5-line-height: var(--line-height-tight);
+  --h6-line-height: var(--line-height-tight);
+  --h1-letter-spacing: -0.011em;
+  --h2-letter-spacing: -0.011em;
+  --h3-letter-spacing: -0.011em;
+  --h4-letter-spacing: -0.011em;
+  --h5-letter-spacing: 0.06em;
+  --h6-letter-spacing: 0.08em;
+
+  --inline-title-size: 2.25em;
+  --inline-title-weight: 700;
+  --inline-title-line-height: var(--line-height-tight);
+  --inline-title-margin-bottom: var(--size-4-2);
+
+  /* Links: semibold, underlined, not colour alone. */
+  --link-weight: 600;
+  --link-decoration: underline;
+  --link-decoration-hover: underline;
+  --link-decoration-thickness: 1px;
+  --link-external-decoration: underline;
+  --link-external-decoration-hover: underline;
+  --link-unresolved-color: var(--text-muted);
+  --link-unresolved-opacity: 0.5;
+  --link-unresolved-decoration-style: dotted;
+  --link-unresolved-decoration-color: currentColor;
+
+  --list-marker-color: var(--text-muted);
+  --list-spacing: var(--size-4-1);
+  --list-indent: var(--size-4-6);
+  --checklist-done-color: var(--text-muted);
+
+  --blockquote-border-thickness: 3px;
+  --blockquote-border-color: var(--text-accent);
+  --blockquote-background-color: var(--background-modifier-hover);
+  --blockquote-color: var(--text-normal);
+  --blockquote-font-style: normal;
+
+  --table-border-color: var(--background-modifier-border);
+  --table-text-size: 1em;
+  --table-header-size: 1em;
+  --table-header-weight: 600;
+  --table-header-font: var(--h2-font, inherit);
+  --table-header-color: var(--h2-color);
+  --table-cell-vertical-alignment: top;
+  --table-line-height: var(--line-height-normal);
+  --table-white-space: normal;
+
+  --hr-color: var(--background-modifier-border);
+  --hr-thickness: 1px;
+
+  --code-size: 0.9em;
+  --code-radius: var(--radius-s);
+  --code-white-space: pre;
+
+  --footnote-size: 0.875em;
+
+  /* Bold text in the headings' colour. */
+  --bold-color: var(--h1-color);
+
+  --embed-border-start: 2px dashed var(--text-faint);
+  --embed-background: var(--background-modifier-hover);
+
+  /* Callouts: a hairline in the type's colour, a bar at the start, a light tint. */
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.35;
+  --callout-radius: var(--radius-m);
+  --callout-padding: var(--size-4-2) var(--size-4-4);
+  --callout-title-padding: var(--size-4-2) var(--size-4-4);
+  --callout-content-padding: 0 var(--size-4-4) var(--size-4-2);
+  --callout-title-weight: 600;
+  --callout-blend-mode: normal;
+}
+
+/* The column, unless the toggle above is off. */
+body.qh-full-width {
+  --file-line-width: 100%;
+}
+
+/* Callout type colours, contrast-checked (WCAG AA) against the page and the callout's tint; code
+   colours after GitHub's, darkened or lightened where they missed 4.5:1 on the code ground. */
+.theme-light {
+  --callout-default: #1D4ED8;
+  --callout-summary: #0369A1;
+  --callout-info: #0E7490;
+  --callout-todo: #0E7490;
+  --callout-important: #0E7490;
+  --callout-tip: #0F766E;
+  --callout-success: #136B34;
+  --callout-question: #8A5A00;
+  --callout-warning: #9A4B06;
+  --callout-fail: #B02020;
+  --callout-error: #B02020;
+  --callout-bug: #A21D62;
+  --callout-example: #6D28D9;
+  --callout-quote: var(--text-accent);
+  --qh-callout-tint: 8%;
+  --code-background: color-mix(in srgb, var(--background-modifier-border) 40%, var(--background-primary));
+  --code-comment: #636B74;
+  --code-function: #6F42C1;
+  --code-important: #B04C07;
+  --code-keyword: #CA2938;
+  --code-operator: #CA2938;
+  --code-property: #005CC5;
+  --code-punctuation: var(--text-normal);
+  --code-string: #032F62;
+  --code-tag: #1F7A35;
+  --code-value: #005CC5;
+}
+
+.theme-dark {
+  --callout-default: #93B8FF;
+  --callout-summary: #67C7EF;
+  --callout-info: #5AC8DE;
+  --callout-todo: #5AC8DE;
+  --callout-important: #5AC8DE;
+  --callout-tip: #5AD3BC;
+  --callout-success: #6DD68F;
+  --callout-question: #E8C25E;
+  --callout-warning: #F0A868;
+  --callout-fail: #FF9C93;
+  --callout-error: #FF9C93;
+  --callout-bug: #FF9BC8;
+  --callout-example: #C3A6F7;
+  --callout-quote: var(--text-accent);
+  --qh-callout-tint: 12%;
+  --code-background: var(--background-modifier-border);
+  --code-comment: #949CA4;
+  --code-function: #B392F0;
+  --code-important: #FFAB70;
+  --code-keyword: #F97583;
+  --code-operator: #F97583;
+  --code-property: #79B8FF;
+  --code-punctuation: var(--text-normal);
+  --code-string: #9ECBFF;
+  --code-tag: #85E89D;
+  --code-value: #79B8FF;
+}
+
+/* ---------------------------------------------------------------------------------- title */
+
+.inline-title {
+  margin-block-start: 0;
+  font-size: var(--inline-title-size);
+  font-weight: var(--inline-title-weight);
+  line-height: var(--inline-title-line-height);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@media (max-width: 720px) {
+  body {
+    --inline-title-size: 1.75em;
+  }
+}
+
+/* ------------------------------------------------------------------------------- rhythm */
+
+/* One gap after every block, none before; more room above a heading than below it. */
+.markdown-rendered p {
+  margin-block: 0 var(--p-spacing);
+}
+
+/* No single word alone on the last line. */
+.markdown-rendered :is(p, li, td) {
+  text-wrap: pretty;
+}
+
+.markdown-rendered :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: var(--heading-spacing) var(--size-4-3);
+}
+
+.markdown-rendered :is(h5, h6) {
+  text-transform: uppercase;
+}
+
+.markdown-rendered h6 {
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------------------------- links */
+
+.markdown-rendered a {
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.markdown-rendered a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------------------------------------------------------------------------------- lists */
+
+.markdown-rendered :is(ul, ol) {
+  margin-block: 0 var(--p-spacing);
+}
+
+.markdown-rendered li > :is(ul, ol) {
+  margin-block: var(--size-4-1);
+}
+
+.markdown-rendered :is(ul, ol) > li {
+  margin-inline-start: var(--list-indent);
+}
+
+.markdown-rendered ul > li.task-list-item {
+  margin-inline-start: var(--size-4-2);
+}
+
+/* Six task states from the typed character, each a glyph drawn as a mask on the checkbox:
+   accent for done and in progress, muted for cancelled, deferred and question. */
+.markdown-rendered .task-list-item-checkbox {
+  appearance: none;
+  font: inherit;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  border: none;
+  border-radius: 0;
+  background-color: var(--text-muted);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='5'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  vertical-align: -0.2em;
+}
+
+.markdown-rendered .task-list-item-checkbox:checked::after {
+  display: none;
+}
+
+.markdown-rendered :is([data-task="x"], [data-task="X"]) > .task-list-item-checkbox {
+  background-color: var(--text-accent);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='5'/%3E%3Cpath d='m8 12.4 2.6 2.6L16.2 9'/%3E%3C/svg%3E");
+}
+
+.markdown-rendered [data-task="/"] > .task-list-item-checkbox {
+  background-color: var(--text-accent);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='5'/%3E%3Cpath d='M15.5 8.5 8.5 15.5'/%3E%3C/svg%3E");
+}
+
+.markdown-rendered [data-task="-"] > .task-list-item-checkbox {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='5'/%3E%3Cpath d='M8 12h8'/%3E%3C/svg%3E");
+}
+
+.markdown-rendered [data-task=">"] > .task-list-item-checkbox {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='5'/%3E%3Cpath d='m10.6 8.4 3.6 3.6-3.6 3.6'/%3E%3C/svg%3E");
+}
+
+.markdown-rendered [data-task="?"] > .task-list-item-checkbox {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='5'/%3E%3Cpath d='M10.3 9.7a1.9 1.9 0 0 1 3.6.7c0 1.3-1.9 1.7-1.9 1.7'/%3E%3Cpath d='M12 15.6h.01'/%3E%3C/svg%3E");
+}
+
+/* Done and cancelled are struck through; in progress, deferred and question are not. */
+.markdown-rendered ul > li.task-list-item:is([data-task="x"], [data-task="X"], [data-task="-"]) {
+  color: var(--checklist-done-color);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--checklist-done-color) 50%, transparent);
+}
+
+.markdown-rendered ul > li.task-list-item:is([data-task="/"], [data-task=">"], [data-task="?"]) {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------------------------- quotations */
+
+.markdown-rendered blockquote {
+  margin-block: var(--p-spacing);
+  margin-inline: 0;
+  padding: var(--size-4-2) var(--size-4-4);
+  border-start-end-radius: var(--radius-m);
+  border-end-end-radius: var(--radius-m);
+}
+
+/* ---------------------------------------------------------------------------------- tables */
+
+.markdown-rendered table {
+  width: 100%;
+  font-size: 0.875em;
+}
+
+.markdown-rendered :is(th, td) {
+  padding: var(--size-4-2) var(--size-4-3);
+  border: none;
+  border-block-end: 1px solid var(--table-border-color);
+}
+
+.markdown-rendered table thead th {
+  white-space: nowrap;
+  line-height: inherit;
+}
+
+.markdown-rendered tbody tr:last-child td {
+  border-block-end: none;
+}
+
+/* ---------------------------------------------------------------------- rules and marks */
+
+.markdown-rendered hr {
+  margin-block: var(--heading-spacing);
+}
+
+.markdown-rendered mark {
+  color: var(--text-normal);
+  padding-inline: 0.15em;
+  border-radius: var(--radius-s);
+}
+
+/* ------------------------------------------------------------------------------- footnotes */
+
+.markdown-rendered .footnotes {
+  margin-block-start: var(--heading-spacing);
+  padding-block-start: var(--size-4-4);
+  border-block-start: 1px solid var(--background-modifier-border);
+}
+
+.markdown-rendered .footnotes li:target {
+  background: var(--background-modifier-hover);
+  border-radius: var(--radius-s);
+}
+
+/* ------------------------------------------------------------------------------------ code */
+
+.markdown-rendered code {
+  font-variant-ligatures: none;
+}
+
+/* Inline code: a light tint of its own, no border, in the headings' colour. */
+.markdown-rendered :not(pre) > code {
+  color: var(--h1-color);
+  background-color: var(--background-modifier-border);
+  padding: 0.1em 0.35em;
+  border: none;
+  overflow-wrap: anywhere;
+}
+
+.markdown-rendered a > code {
+  color: inherit;
+}
+
+.markdown-rendered pre {
+  margin-block: var(--p-spacing);
+  padding: var(--size-4-4);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.markdown-rendered pre > code {
+  line-height: inherit;
+}
+
+/* -------------------------------------------------------------------------- definitions */
+
+.markdown-rendered dl {
+  margin-block: var(--size-4-4);
+}
+
+.markdown-rendered dt {
+  font-weight: 600;
+  color: var(--h2-color);
+}
+
+.markdown-rendered dd {
+  margin-inline-start: 0;
+  margin-block-end: var(--size-4-2);
+  padding-inline-start: var(--size-4-4);
+  border-inline-start: 1px solid var(--background-modifier-border);
+}
+
+/* ----------------------------------------------------------------------------------- media */
+
+.markdown-rendered :is(img, video) {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.markdown-rendered img {
+  margin-block: var(--size-4-4);
+}
+
+.markdown-rendered img[width] {
+  width: auto;
+}
+
+.markdown-rendered :is(audio, video) {
+  display: block;
+  width: 100%;
+  margin-block: var(--size-4-4);
+}
+
+.markdown-rendered audio {
+  border-radius: var(--radius-m);
+}
+
+.markdown-rendered video {
+  background: var(--background-modifier-border);
+}
+
+.markdown-rendered iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-width: none;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.markdown-rendered figure {
+  margin-inline: 0;
+  margin-block: var(--p-spacing);
+}
+
+.markdown-rendered figcaption {
+  font-size: 0.875em;
+  color: var(--text-muted);
+  margin-block-start: var(--size-4-1);
+}
+
+/* A note embedded in a note: inset, with a dashed edge. */
+.markdown-rendered .markdown-embed {
+  margin-block: var(--p-spacing);
+  padding: var(--size-4-2) var(--size-4-4);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+}
+
+.markdown-rendered .markdown-embed .markdown-rendered > :first-child {
+  margin-block-start: 0;
+}
+
+/* The embedded note's title, as the heading it stands for. */
+.markdown-rendered .markdown-embed-title {
+  display: block;
+  padding: 0;
+  margin-block: 0 var(--size-4-4);
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: var(--line-height-normal);
+  color: var(--h1-color);
+}
+
+/* --------------------------------------------------------------------------------- callouts */
+
+.callout {
+  margin-block: var(--p-spacing);
+  border: 1px solid color-mix(in srgb, var(--callout-color) 35%, transparent);
+  border-inline-start: 3px solid var(--callout-color);
+  background-color: color-mix(in srgb, var(--callout-color) var(--qh-callout-tint), var(--background-primary));
+}
+
+/* Obsidian's own quote mark (quote-glyph) is no Lucide icon, so the site would draw a square. */
+.callout:is([data-callout="quote"], [data-callout="cite"]) {
+  --callout-icon: lucide-quote;
+}
+
+.callout-title {
+  gap: var(--size-4-2);
+  font-weight: 600;
+  line-height: var(--line-height-normal);
+  align-items: center;
+  font-family: var(--h2-font, inherit);
+}
+
+.callout-icon .svg-icon,
+.callout-icon > svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+/* The title takes the room, so the fold arrow sits at the end. */
+.callout-title-inner {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.callout-title-inner > * {
+  margin-block: 0;
+}
+
+.callout-content {
+  color: var(--text-normal);
+}
+
+.callout-content > :first-child {
+  margin-block-start: 0;
+}
+
+.callout-content > :last-child {
+  margin-block-end: 0;
+}
+
+/* No second tinted box for a quote inside a callout. */
+.callout-content blockquote {
+  background: none;
+  border-inline-start-color: color-mix(in srgb, var(--callout-color) 35%, transparent);
+}
+
+/* A callout in a callout: the bar only. */
+.callout .callout {
+  margin-block: var(--size-4-4);
+  border-block: none;
+  border-inline-end: none;
+  border-radius: var(--radius-s) 0 0 var(--radius-s);
+}

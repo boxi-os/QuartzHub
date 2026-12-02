@@ -8,6 +8,28 @@ import Testing
 @Suite struct ThemeAuthoringTests {
   static let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/theme-bridge/core.json")
   static func core() throws -> JSONObject { try #require(try JSJSON.parse(Data(contentsOf: fixture)).objectValue) }
+  /// The custom properties Obsidian's app.css declares (core lays it under every theme).
+  static func obsidianVariables() throws -> Set<String> {
+    let url = fixture.deletingLastPathComponent().appendingPathComponent("obsidian-variables.json")
+    let list = try #require(try JSJSON.parse(Data(contentsOf: url)).objectValue?["variables"]?.arrayValue)
+    return Set(list.compactMap(\.stringValue))
+  }
+
+  /// The properties a stylesheet sets and the ones it reads, comments out.
+  static func properties(_ css: String) -> (set: Set<String>, read: Set<String>) {
+    let bare = JSText.replaceAll(css, #"/\*[\s\S]*?\*/"#, template: " ")
+    let set = JSText.matches(bare, #"(?<![\w-])(--[A-Za-z][\w-]*)\s*:"#).compactMap { $0.groups[1] }
+    let read = JSText.matches(bare, #"var\(\s*(--[A-Za-z][\w-]*)"#).compactMap { $0.groups[1] }
+    return (Set(set), Set(read))
+  }
+
+  /// What a stylesheet sets or reads beyond Obsidian's names, its own `--qh-` ones and those of the blocks.
+  static func foreign(_ css: String, known: Set<String>, blocks: Set<String>) -> [String] {
+    let (set, read) = properties(css)
+    let own = Set(set.filter { $0.hasPrefix("--qh-") })
+    return (set.subtracting(known).subtracting(own).map { "sets \($0)" }
+      + read.subtracting(known).subtracting(own).subtracting(blocks).map { "reads \($0)" }).sorted()
+  }
 
   /// gui-test's palettes (qc-basic), `dark` changed so it differs from `darkgray`.
   static let light = JSONObject([("light", .string("#FCFCFA")), ("lightgray", .string("#DDDDDD")), ("gray", .string("#5F5F5F")),
@@ -137,6 +159,71 @@ import Testing
     // Another app's markers are not QuartzHub's block.
     let other = css.replacingOccurrences(of: "QuartzHub:managed", with: "QuartzControl:managed")
     #expect(ThemeAuthoring.declarations(other, block: "colors").isEmpty)
+  }
+
+  /// QuartzHub Basis says everything in Obsidian's names (decided 2026-12-02): what it sets is a
+  /// variable of Obsidian's app.css or its own `--qh-`; what it reads is one of those or one the
+  /// blocks write. No Quartz name (`--secondary`) and no template token (`--tpl-…`).
+  @Test func basisSpeaksObsidian() throws {
+    let known = try Self.obsidianVariables()
+    let colors = ThemeAuthoring.colors(lightMode: Self.light, darkMode: Self.dark)
+    let fonts = ThemeAuthoring.fonts(typography: JSONObject([("header", .string("Noto Serif")), ("body", .string("Noto Sans")), ("code", .string("Noto Sans Mono"))]))
+    let blocks = Set(colors.body.keys + colors.light.keys + colors.dark.keys + fonts.body.keys)
+    let rules = try ThemeAuthoring.basisRules()
+    #expect(Self.foreign(rules, known: known, blocks: blocks) == [])
+    #expect(Self.properties(rules).set.count > 80, "\(Self.properties(rules).set.count)")
+    // Counter-check: a template token and a Quartz name are caught.
+    let wrong = rules + "\n.markdown-rendered p { --tpl-space-lg: 1rem; color: var(--secondary); }\n"
+    #expect(Self.foreign(wrong, known: known, blocks: blocks) == ["reads --secondary", "sets --tpl-space-lg"])
+  }
+
+  /// Each Style Setting of QuartzHub Basis has its default in the theme, as the plugin expects (core
+  /// writes only the values a user set): a variable on `body`, a class toggle as a rule on its class.
+  @Test func basisSettingsHaveTheirDefaults() throws {
+    let rules = try ThemeAuthoring.basisRules()
+    let block = try #require(JSText.firstMatch(rules, #"/\*\s*@settings([\s\S]*?)\*/"#)?.groups[1])
+    #expect(JSText.firstMatch(block, #"\nid:\s*quartzhub-basis\n"#) != nil)
+    let settings = JSText.matches(block, #"- id:\s*([\w-]+)\n(?:[ \t]+[\w.-]+:.*\n)*?[ \t]+type:\s*([\w-]+)"#)
+      .map { ($0.groups[1]!, $0.groups[2]!) }
+    #expect(settings.count == 5, "\(settings)")
+    func missing(_ css: String) -> [String] {
+      let bare = JSText.replaceAll(css, #"/\*[\s\S]*?\*/"#, template: " ")
+      return settings.compactMap { id, type in
+        if type.hasPrefix("variable-") { return JSText.includes(bare, "--\(id):") ? nil : id }
+        if type == "class-toggle" { return JSText.includes(bare, ".\(id)") ? nil : id }
+        return "\(id) (\(type))"
+      }
+    }
+    #expect(missing(rules) == [])
+    // Counter-check: without its default, the line height is missing.
+    #expect(missing(rules.replacingOccurrences(of: "  --line-height-normal: 1.6;\n", with: "")) == ["line-height-normal"])
+  }
+
+  @Test func createFromBasisAddsRulesAndLicense() async throws {
+    let scratch = try HostPathTests.Scratch(umlaut: true)
+    let project = scratch.path
+    try await ThemeAuthoring.create(project: project, name: ThemeAuthoring.basisName, colors: ThemeAuthoring.colors(lightMode: Self.light, darkMode: Self.dark),
+                                    start: .basis)
+    let folder = ThemeAuthoring.folder(project: project, name: ThemeAuthoring.basisName)
+    let license = try StyleSheets.readText(NodePath.join(folder, ThemeAuthoring.licenseFile))
+    #expect(license.hasPrefix("MIT License\n"))
+    let css = try ThemeAuthoring.readCss(project: project, name: ThemeAuthoring.basisName)
+    #expect(css.contains("Based on QuartzHub Basis 1.0.0, MIT License (LICENSE in this folder)."))
+    let colorsEnd = try #require(css.range(of: "QuartzHub:managed:colors:end"))
+    let settings = try #require(css.range(of: "@settings"))
+    #expect(colorsEnd.upperBound < settings.lowerBound, "the rules follow the blocks")
+    #expect(css.hasSuffix(try ThemeAuthoring.basisRules()))
+    // A block written later stays where it is, the rules after it.
+    var colors = ThemeAuthoring.declarations(css, block: "colors")
+    colors.light["--text-accent"] = .string("#a20")
+    try await ThemeAuthoring.write(project: project, name: ThemeAuthoring.basisName, block: "colors", colors)
+    let after = try ThemeAuthoring.readCss(project: project, name: ThemeAuthoring.basisName)
+    #expect(after.hasSuffix(try ThemeAuthoring.basisRules()))
+    #expect(ThemeAuthoring.declarations(after, block: "colors").light["--text-accent"] == .string("#a20"))
+    // An empty start writes neither.
+    try await ThemeAuthoring.create(project: project, name: "Leer")
+    #expect(Posix.kind(NodePath.join(ThemeAuthoring.folder(project: project, name: "Leer"), ThemeAuthoring.licenseFile)) == nil)
+    #expect(!(try ThemeAuthoring.readCss(project: project, name: "Leer")).contains("@settings"))
   }
 
   @Test func createWritesAFolderObsidianTakes() async throws {

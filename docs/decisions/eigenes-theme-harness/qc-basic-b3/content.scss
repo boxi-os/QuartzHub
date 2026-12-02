@@ -1,0 +1,844 @@
+// Content: the site's part of the note. Typography, lists, quotations, tables, code, callouts and
+// media come from the theme QuartzHub Basis (themes/QuartzHub Basis/theme.css), in Obsidian's names;
+// what stays here exists on the site only: date line, Quartz's code blocks (language label, copy
+// button, highlighted lines, syntax colours), KaTeX, Mermaid, PDF embeds.
+
+/* -------------------------------------------------------------------- content meta */
+// Dates and reading time below the title.
+
+.content-meta {
+  margin-block: 0;
+  color: var(--gray);
+  font-size: var(--tpl-text-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tpl-space-2xs) var(--tpl-space-xs);
+
+  // Muted separator between the parts.
+  > span:not(:last-child)::after {
+    content: "·";
+    margin-inline-start: var(--tpl-space-xs);
+    color: var(--tpl-rule-strong);
+  }
+}
+
+// ============================================================================================ base
+
+/* ---------------------------------------------------------------- typographic rhythm */
+
+body {
+  font-family: var(--bodyFont);
+  font-size: var(--tpl-text-base);
+  line-height: var(--tpl-leading-normal);
+  color: var(--darkgray);
+  background-color: var(--light);
+  // Use the variable font's real weights, no synthesis.
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Undo Quartz's fixed line-heights on p, li, tbody and internal links, so the leading tokens
+// apply. Rules with their own line-height still win.
+p,
+li,
+tbody,
+thead,
+tfoot,
+a.internal {
+  line-height: inherit;
+}
+
+// Tighter leading in the side columns and footer, where the type is small.
+.qgframe-area-left,
+.qgframe-area-right,
+.qgframe-area-footer {
+  line-height: var(--tpl-leading-snug);
+}
+
+// ==================================================================================== body-content
+
+// A theme resets Quartz's own styles inside the note (core's `all: revert`); the two that belong to the
+// site's look come back here: heading anchors on hover, and internal links as a tinted pill.
+article {
+  // Heading anchors: visible on hover only.
+  :is(h1, h2, h3, h4, h5, h6)[id] > a[href^="#"] {
+    margin: 0 0.5rem;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    transform: translateY(-0.1rem);
+    font-family: var(--codeFont);
+    user-select: none;
+    color: var(--gray);
+  }
+
+  :is(h1, h2, h3, h4, h5, h6)[id]:hover > a {
+    opacity: 1;
+  }
+
+  a.internal:not([role="anchor"], .tag) {
+    background-color: var(--highlight);
+    padding: 0 0.1rem;
+    border-radius: 5px;
+  }
+
+  // Mark on external links: crawl-links' own icon (`externalLinkIcon`, on by default), muted. The
+  // theme's (Obsidian's) mark is for the vault; here it would stand next to it as a double arrow.
+  a.external {
+    background-image: none;
+    padding-inline-end: 0;
+
+    .external-icon > path {
+      fill: var(--gray);
+    }
+  }
+
+  // Wide tables scroll inside Quartz's .table-container, not on the <table> itself.
+  .table-container {
+    overflow-x: auto;
+    margin-block: var(--tpl-space-lg);
+    max-width: none;
+
+    > table {
+      margin: 0;
+    }
+  }
+
+  // Obsidian's icon link to an embedded note, which Quartz shows under an Obsidian theme; the
+  // link to the original below the embed says the same.
+  .transclude > .markdown-embed-link {
+    display: none;
+  }
+
+  // Hide Obsidian comments if a theme renders them.
+  .comment {
+    display: none;
+  }
+
+  .data-footnote-backref,
+  sup a {
+    text-decoration: none;
+  }
+
+  sup a {
+    padding-inline: 0.1em;
+  }
+}
+
+// ======================================================================================= body-code
+
+// Quartz's code blocks (rehype-pretty-code): language label, copy button, highlighted lines. Surface,
+// border and spacing come from the theme.
+
+// The element around a code block is the positioning context, so label and copy button
+// do not scroll away with the code.
+:is(figure, div, li, blockquote, td):has(> pre) {
+  position: relative;
+}
+
+pre {
+  // Static: the parent above is the positioning context.
+  position: static;
+  // Blocks scroll instead of wrapping.
+  max-width: none;
+
+  > code {
+    display: block;
+    // Scroll as a whole.
+    min-width: max-content;
+    // Line numbers count from here (Quartz's rule, reset in the note by the theme layer).
+    counter-reset: line;
+    counter-increment: line 0;
+  }
+
+  .line {
+    display: inline-block;
+    width: 100%;
+  }
+
+  // Highlighted lines.
+  .line-highlight {
+    background: var(--tpl-surface-tint);
+    box-shadow: inset var(--tpl-accent-bar) 0 0 var(--secondary);
+  }
+}
+
+// Room for the language label.
+pre[data-language] {
+  padding-block-start: var(--tpl-space-lg);
+}
+
+// Language label from data-language (not selectable or copied).
+pre[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  inset-block-start: var(--tpl-space-2xs);
+  inset-inline-start: var(--tpl-space-md);
+  font-family: var(--headerFont);
+  font-size: var(--tpl-text-xs);
+  letter-spacing: var(--tpl-tracking-caps);
+  text-transform: uppercase;
+  color: var(--gray);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------- copy button */
+
+// Copy button: icon only. "pre" in the selector is needed to beat Quartz's resource
+// stylesheet, which loads after this one.
+pre .clipboard-button {
+  position: absolute;
+  inset-block-start: var(--tpl-space-2xs);
+  inset-inline-end: var(--tpl-space-2xs);
+  display: grid;
+  place-items: center;
+  // 44px target, small icon.
+  min-width: var(--tpl-target);
+  min-height: var(--tpl-target);
+  // Undo Quartz's button styles.
+  float: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  appearance: none;
+  color: var(--gray);
+  cursor: pointer;
+  // Shown on hover or focus (opacity, so keyboard users still reach it).
+  opacity: 0;
+  transition: opacity var(--tpl-motion), color var(--tpl-motion);
+
+  > svg {
+    width: 1rem;
+    height: 1rem;
+    // Icon in currentColor.
+    fill: none;
+    filter: none;
+    stroke: currentColor;
+  }
+
+  // Hover: icon colour.
+  &:hover {
+    color: var(--dark);
+  }
+
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+pre:hover .clipboard-button,
+pre:focus-within .clipboard-button {
+  opacity: 1;
+}
+
+// Touch screens: always visible.
+@media (hover: none) {
+  pre .clipboard-button {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------- syntax colours, corrected */
+
+// Syntax colours of github-light/github-dark that miss 4.5:1 on the code surface, corrected in
+// lightness only. Checked by --check-contrast. !important because shiki sets them inline.
+
+/* --- QuartzControl:syntax:start --- */
+pre span[style*="--shiki-light:#22863A"] { --shiki-light: #1F7A35 !important; }  // 4.02 -> 4.72
+pre span[style*="--shiki-light:#D73A49"] { --shiki-light: #CA2938 !important; }  // 3.98 -> 4.70
+pre span[style*="--shiki-light:#E36209"] { --shiki-light: #B04C07 !important; }  // 3.04 -> 4.71
+pre span[style*="--shiki-light:#6A737D"] { --shiki-light: #636B74 !important; }  // 4.19 -> 4.71
+pre span[style*="--shiki-dark:#6A737D"] { --shiki-dark: #949CA4 !important; }    // 2.74 -> 4.72
+/* --- QuartzControl:syntax:end --- */
+
+/* ------------------------------------------------------------------- block title */
+
+// Code block title (figcaption from title=).
+figcaption[data-rehype-pretty-code-title] {
+  // A tab above the block, as wide as its text.
+  width: fit-content;
+  max-width: 100%;
+  // Caption and block as one object.
+  margin-block: var(--tpl-space-lg) 0;
+  padding: var(--tpl-space-2xs) var(--tpl-space-md);
+  background: var(--tpl-surface);
+  border: var(--tpl-rule-width) solid var(--tpl-rule);
+  border-block-end: none;
+  border-start-start-radius: var(--tpl-radius-md);
+  border-start-end-radius: var(--tpl-radius-md);
+  font-family: var(--codeFont);
+  font-size: var(--tpl-text-xs);
+  color: var(--gray);
+  // One line, truncated.
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Block under a title: square top corners, no double border.
+figcaption[data-rehype-pretty-code-title] + pre {
+  margin-block-start: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+
+  // No language label under a title.
+  &::before {
+    content: none;
+  }
+}
+
+
+// ======================================================================================= body-math
+
+// KaTeX: colour, overflow and size relative to the body text.
+
+.katex {
+  // Size to match the paragraph.
+  font-size: 1.05em;
+  color: var(--darkgray);
+}
+
+// Display maths scrolls instead of widening the column.
+.katex-display {
+  margin-block: var(--tpl-space-lg);
+  padding-block: var(--tpl-space-2xs);
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  // Thin scrollbar.
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+}
+
+// Equation numbers do not cause scrolling.
+.katex-display > .katex > .katex-html > .tag {
+  position: relative;
+  inset-inline-start: 0;
+}
+
+// ==================================================================================== body-mermaid
+
+// Mermaid: one palette for all diagram kinds. Adds section colours from the accent, restates
+// the kinds with their own palettes and lets diagrams use the column width. fill/stroke as
+// properties (with !important) beat mermaid's own styles.
+
+/* ------------------------------------------------------------------ the frame around it */
+
+// The diagram's <pre>: undo the code block treatment.
+pre:has(> code.mermaid) {
+  padding: var(--tpl-space-md);
+  padding-block-start: var(--tpl-space-md);
+  // No background, hairline only.
+  background: none;
+  border: var(--tpl-rule-width) solid var(--tpl-rule);
+  border-radius: var(--tpl-radius-md);
+  margin-block: var(--tpl-space-lg);
+  max-width: none;
+  overflow-x: auto;
+  line-height: normal;
+
+  // No language label.
+  &::before {
+    content: none;
+  }
+}
+
+code.mermaid {
+  display: block;
+  // Full width instead of max-content.
+  min-width: 0;
+  width: 100%;
+  background: none;
+  padding: 0;
+  text-align: center;
+}
+
+// Remove mermaid's inline max-width so diagrams use the column.
+code.mermaid > svg {
+  max-width: 100% !important;
+  width: 100%;
+  height: auto;
+}
+
+/* ------------------------------------------------------------------------ typography */
+
+// Body font for titles; node labels stay in the code font.
+.mermaid svg {
+  font-family: var(--bodyFont);
+}
+
+.mermaid .nodeLabel,
+.mermaid .edgeLabel,
+.mermaid .label text,
+.mermaid text.actor,
+.mermaid .messageText,
+.mermaid .taskText,
+.mermaid .entityLabel,
+.mermaid .nodeLabel p {
+  font-family: var(--bodyFont) !important;
+  font-size: 14px !important;
+}
+
+.mermaid .titleText,
+.mermaid .pieTitleText,
+.mermaid .chart-title,
+.mermaid .title {
+  font-family: var(--headerFont) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  fill: var(--dark) !important;
+}
+
+/* --------------------------------------------------------------- section colour series */
+// Section colours (mindmap, timeline, journey, gantt): four tints of the accent.
+
+.mermaid {
+  --mm-1: color-mix(in srgb, var(--secondary) 16%, var(--light));
+  --mm-2: color-mix(in srgb, var(--secondary) 32%, var(--light));
+  --mm-3: color-mix(in srgb, var(--tertiary) 24%, var(--light));
+  --mm-4: color-mix(in srgb, var(--gray) 22%, var(--light));
+  --mm-edge: var(--tpl-rule-strong);
+}
+
+// Mindmap and timeline nodes (mermaid derives near-black).
+.mermaid .node-bkg,
+.mermaid .mindmap-node .node-bkg,
+.mermaid .timeline-node .node-bkg,
+// No inner background plate (journey, gantt).
+.mermaid rect.background {
+  fill: none !important;
+  stroke: none !important;
+}
+
+.mermaid .section-0 .node-bkg,
+.mermaid g.section-0 rect { fill: var(--mm-1) !important; }
+.mermaid .section-1 .node-bkg,
+.mermaid g.section-1 rect { fill: var(--mm-2) !important; }
+.mermaid .section-2 .node-bkg,
+.mermaid g.section-2 rect { fill: var(--mm-3) !important; }
+.mermaid .section-3 .node-bkg,
+.mermaid g.section-3 rect { fill: var(--mm-4) !important; }
+
+// Text in those nodes.
+.mermaid .mindmap-node text,
+.mermaid .timeline-node text,
+.mermaid .text-inner-tspan,
+.mermaid .text-outer-tspan {
+  fill: var(--darkgray) !important;
+}
+
+.mermaid .mindmap-edges .edge,
+.mermaid .lineWrapper line {
+  stroke: var(--mm-edge) !important;
+}
+
+/* ------------------------------------------------------------------------ flowchart */
+
+// Flowchart nodes: light ground, accent edge, readable label.
+.mermaid .node rect,
+.mermaid .node circle,
+.mermaid .node polygon,
+.mermaid .node path {
+  // !important to beat mermaid's id-scoped styles.
+  fill: var(--light) !important;
+  stroke: var(--tertiary) !important;
+}
+
+.mermaid .edgePath .path,
+.mermaid .flowchart-link {
+  stroke: var(--darkgray);
+}
+
+// Edge labels on their own ground.
+.mermaid .edgeLabel,
+.mermaid .edgeLabel rect,
+.mermaid .labelBkg {
+  fill: var(--light) !important;
+  background-color: var(--light) !important;
+  color: var(--darkgray) !important;
+}
+
+.mermaid .cluster rect {
+  fill: var(--tpl-surface-tint) !important;
+  stroke: var(--tpl-rule-strong) !important;
+}
+
+/* ------------------------------------------------------------------------- sequence */
+
+.mermaid .actor {
+  fill: var(--mm-1) !important;
+  stroke: var(--tertiary) !important;
+}
+
+.mermaid text.actor > tspan {
+  fill: var(--dark) !important;
+}
+
+.mermaid .messageLine0,
+.mermaid .messageLine1 {
+  stroke: var(--darkgray) !important;
+}
+
+.mermaid .note {
+  fill: var(--tpl-surface-tint) !important;
+  stroke: var(--tpl-rule-strong) !important;
+}
+
+.mermaid .activation0,
+.mermaid .activation1,
+.mermaid .activation2 {
+  fill: var(--mm-2) !important;
+  stroke: var(--tertiary) !important;
+}
+
+/* --------------------------------------------------------------------- class and ER */
+
+.mermaid .classGroup rect,
+.mermaid .entityBox {
+  fill: var(--light) !important;
+  stroke: var(--tertiary) !important;
+}
+
+.mermaid .attributeBoxOdd {
+  fill: var(--light) !important;
+  stroke: var(--tpl-rule) !important;
+}
+
+.mermaid .attributeBoxEven {
+  fill: var(--tpl-surface-tint) !important;
+  stroke: var(--tpl-rule) !important;
+}
+
+// Relationship label box: light ground.
+.mermaid .relationshipLabelBox {
+  fill: var(--light) !important;
+  opacity: 1 !important;
+  stroke: var(--tpl-rule) !important;
+}
+
+.mermaid .relationshipLabel,
+.mermaid .entityLabel {
+  fill: var(--darkgray) !important;
+}
+
+.mermaid .relationshipLine {
+  stroke: var(--darkgray) !important;
+}
+
+/* ---------------------------------------------------------------------- state chart */
+
+.mermaid .statediagram-state rect,
+.mermaid .statediagram-cluster rect {
+  fill: var(--mm-1) !important;
+  stroke: var(--tertiary) !important;
+}
+
+.mermaid .statediagram-state .divider {
+  stroke: var(--tpl-rule-strong) !important;
+}
+
+.mermaid circle.state-start,
+.mermaid .node circle.state-start {
+  fill: var(--darkgray) !important;
+  stroke: var(--darkgray) !important;
+}
+
+.mermaid .state-end circle,
+.mermaid .node circle.state-end {
+  fill: var(--light) !important;
+  stroke: var(--darkgray) !important;
+}
+
+/* --------------------------------------------------------------------------- gantt */
+
+.mermaid .section0,
+.mermaid .section2 { fill: var(--mm-1) !important; opacity: 1 !important; }
+.mermaid .section1,
+.mermaid .section3 { fill: var(--tpl-surface-tint) !important; opacity: 1 !important; }
+
+.mermaid .task0,
+.mermaid .task1,
+.mermaid .task2,
+.mermaid .task3 {
+  fill: var(--mm-2) !important;
+  stroke: var(--tertiary) !important;
+}
+
+// Gantt task states; crit uses the danger colour.
+.mermaid .done0, .mermaid .done1, .mermaid .done2, .mermaid .done3 {
+  fill: var(--mm-4) !important;
+  stroke: var(--gray) !important;
+}
+
+.mermaid .active0, .mermaid .active1, .mermaid .active2, .mermaid .active3 {
+  fill: var(--secondary) !important;
+  stroke: var(--tertiary) !important;
+}
+
+.mermaid .crit0, .mermaid .crit1, .mermaid .crit2, .mermaid .crit3 {
+  fill: #B02020 !important;
+  stroke: #B02020 !important;
+}
+
+:root[saved-theme="dark"] .mermaid .crit0,
+:root[saved-theme="dark"] .mermaid .crit1,
+:root[saved-theme="dark"] .mermaid .crit2,
+:root[saved-theme="dark"] .mermaid .crit3 {
+  fill: #FF9C93 !important;
+  stroke: #FF9C93 !important;
+}
+
+.mermaid .taskText,
+.mermaid .taskTextOutsideRight,
+.mermaid .taskTextOutsideLeft,
+.mermaid .taskText0, .mermaid .taskText1, .mermaid .taskText2, .mermaid .taskText3 {
+  fill: var(--darkgray) !important;
+}
+
+// Text on the active bar: inverse.
+.mermaid .activeText0, .mermaid .activeText1, .mermaid .activeText2, .mermaid .activeText3 {
+  fill: var(--light) !important;
+}
+
+.mermaid .grid .tick line {
+  stroke: var(--tpl-rule) !important;
+}
+
+.mermaid .grid path {
+  stroke: var(--tpl-rule-strong) !important;
+}
+
+/* --------------------------------------------------------------------------- journey */
+
+.mermaid .journey-section,
+.mermaid .section-type-0 rect,
+.mermaid .section-type-1 rect,
+.mermaid .section-type-2 rect { fill: var(--mm-1) !important; }
+
+.mermaid .task-type-0 rect { fill: var(--mm-1) !important; stroke: var(--tertiary) !important; }
+.mermaid .task-type-1 rect { fill: var(--mm-2) !important; stroke: var(--tertiary) !important; }
+.mermaid .task-type-2 rect { fill: var(--mm-3) !important; stroke: var(--tertiary) !important; }
+
+// Journey faces: neutral.
+.mermaid .face {
+  fill: var(--light) !important;
+  stroke: var(--darkgray) !important;
+}
+
+.mermaid .mouth,
+.mermaid .face circle,
+.mermaid .face path {
+  stroke: var(--darkgray) !important;
+}
+
+.mermaid .task-line {
+  stroke: var(--tpl-rule-strong) !important;
+}
+
+/* -------------------------------------------------------------------------- gitGraph */
+
+// Git graph commits and branch labels.
+.mermaid .commit,
+.mermaid circle.commit {
+  fill: var(--secondary) !important;
+  stroke: var(--tertiary) !important;
+}
+
+.mermaid .commit-label,
+.mermaid .branch-label {
+  fill: var(--darkgray) !important;
+}
+
+.mermaid .branchLabelBkg,
+.mermaid .commit-label-bkg {
+  fill: var(--light) !important;
+  stroke: var(--tpl-rule) !important;
+}
+
+.mermaid .branch {
+  stroke: var(--tpl-rule-strong) !important;
+}
+
+.mermaid .arrow {
+  stroke: var(--darkgray) !important;
+}
+
+/* ------------------------------------------------------------------------------ pie */
+
+// Pie slices from the accent series.
+.mermaid .pieCircle:nth-of-type(1) { fill: var(--secondary) !important; }
+.mermaid .pieCircle:nth-of-type(2) { fill: var(--mm-3) !important; }
+.mermaid .pieCircle:nth-of-type(3) { fill: var(--mm-2) !important; }
+.mermaid .pieCircle:nth-of-type(4) { fill: var(--mm-4) !important; }
+.mermaid .pieCircle:nth-of-type(5) { fill: var(--mm-1) !important; }
+
+.mermaid .pieCircle {
+  stroke: var(--light) !important;
+  stroke-width: 2px !important;
+}
+
+.mermaid .pieOuterCircle {
+  stroke: var(--tpl-rule-strong) !important;
+}
+
+.mermaid .slice {
+  fill: var(--darkgray) !important;
+  font-size: 12px !important;
+}
+
+// Pie legend swatches in the same series.
+.mermaid g.legend:nth-of-type(1) rect { fill: var(--secondary) !important; }
+.mermaid g.legend:nth-of-type(2) rect { fill: var(--mm-3) !important; }
+.mermaid g.legend:nth-of-type(3) rect { fill: var(--mm-2) !important; }
+.mermaid g.legend:nth-of-type(4) rect { fill: var(--mm-4) !important; }
+.mermaid g.legend:nth-of-type(5) rect { fill: var(--mm-1) !important; }
+
+.mermaid g.legend rect {
+  stroke: var(--mm-edge) !important;
+  stroke-width: 1px !important;
+}
+
+// Legend text.
+.mermaid .legend text {
+  fill: var(--darkgray) !important;
+  font-size: 13px !important;
+}
+
+/* -------------------------------------------------------------------------- quadrant */
+
+.mermaid .quadrant {
+  opacity: 1 !important;
+}
+
+.mermaid .quadrants rect:nth-of-type(1) { fill: var(--mm-1) !important; }
+.mermaid .quadrants rect:nth-of-type(2) { fill: var(--tpl-surface-tint) !important; }
+.mermaid .quadrants rect:nth-of-type(3) { fill: var(--tpl-surface-tint) !important; }
+.mermaid .quadrants rect:nth-of-type(4) { fill: var(--mm-1) !important; }
+
+.mermaid .quadrants .border,
+.mermaid .border line {
+  stroke: var(--tpl-rule-strong) !important;
+}
+
+.mermaid .data-point circle,
+.mermaid .data-points circle {
+  fill: var(--secondary) !important;
+  stroke: var(--light) !important;
+  stroke-width: 2px !important;
+}
+
+.mermaid .labels text,
+.mermaid .quadrants text {
+  fill: var(--darkgray) !important;
+  font-size: 12px !important;
+}
+
+/* ---------------------------------------------------------------------------- sankey */
+
+// Sankey nodes in accent tints; scoped by aria-roledescription so flowchart nodes are not hit.
+.mermaid svg[aria-roledescription="sankey"] .nodes .node:nth-of-type(4n + 1) rect { fill: var(--secondary) !important; }
+.mermaid svg[aria-roledescription="sankey"] .nodes .node:nth-of-type(4n + 2) rect { fill: var(--mm-3) !important; }
+.mermaid svg[aria-roledescription="sankey"] .nodes .node:nth-of-type(4n + 3) rect { fill: var(--mm-2) !important; }
+.mermaid svg[aria-roledescription="sankey"] .nodes .node:nth-of-type(4n) rect { fill: var(--mm-4) !important; }
+
+.mermaid .links path,
+.mermaid .link path {
+  fill: var(--secondary) !important;
+  opacity: 0.22 !important;
+}
+
+.mermaid .node-labels text {
+  fill: var(--darkgray) !important;
+  font-size: 12px !important;
+}
+
+/* --------------------------------------------------------------------------- xychart */
+
+.mermaid .bar-plot-0 rect,
+.mermaid [class^="bar-plot"] rect {
+  fill: var(--mm-2) !important;
+}
+
+.mermaid .line-plot-1 path,
+.mermaid [class^="line-plot"] path {
+  stroke: var(--secondary) !important;
+  stroke-width: 2px !important;
+  fill: none !important;
+}
+
+.mermaid .axis-line,
+.mermaid .axisl-line {
+  stroke: var(--tpl-rule-strong) !important;
+}
+
+.mermaid .ticks text,
+.mermaid .bottom-axis text,
+.mermaid .left-axis text {
+  fill: var(--gray) !important;
+  font-size: 11px !important;
+}
+
+.mermaid .plot rect.background,
+.mermaid .main > rect.background {
+  fill: transparent !important;
+}
+
+/* ---------------------------------------------------------------------------- errors */
+
+// Parse error icon in muted colours.
+.mermaid .error-icon {
+  fill: var(--gray) !important;
+}
+
+.mermaid .error-text {
+  fill: var(--darkgray) !important;
+  font-family: var(--bodyFont) !important;
+}
+
+/* -------------------------------------------------------------------- expand control */
+
+.mermaid .expand-button {
+  border-radius: var(--tpl-radius-sm);
+  border: var(--tpl-rule-width) solid var(--tpl-rule-strong);
+  background: var(--light);
+  color: var(--darkgray);
+  min-width: 32px;
+  min-height: 32px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--tpl-surface);
+  }
+}
+
+// ====================================================================================== body-media
+
+article {
+  // PDF embeds without a height: portrait ratio.
+  iframe.pdf:not([height]) {
+    aspect-ratio: 1 / 1.2;
+    min-height: 28rem;
+  }
+
+  iframe.pdf,
+  iframe[src$=".pdf"] {
+    background: var(--tpl-surface);
+  }
+
+  @media (max-width: 720px) {
+    // Phones: fixed modest height.
+    iframe.pdf:not([height]) {
+      aspect-ratio: auto;
+      height: 22rem;
+      min-height: 0;
+    }
+  }
+
+
+  .external-embed {
+    border-radius: var(--tpl-radius-md);
+  }
+}

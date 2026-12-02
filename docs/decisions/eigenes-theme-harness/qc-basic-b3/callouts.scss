@@ -1,0 +1,41 @@
+// Callouts: the site's part. Colours per type, border, tint and nesting come from the theme
+// QuartzHub Basis (themes/QuartzHub Basis/theme.css); what stays here is Quartz's folding.
+
+// =================================================================================== body-callouts
+
+/* ------------------------------------------------------------------------ folding */
+
+.callout.is-collapsible .callout-title {
+  cursor: pointer;
+}
+
+// Fold marker uses the same chevron as explorer and outline.
+.callout {
+  --callout-icon-fold: var(--icon-chevron);
+}
+
+.callout-fold {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  transition: transform var(--tpl-motion);
+
+  > svg {
+    width: 1em;
+    height: 1em;
+  }
+}
+
+.callout.is-collapsed .callout-fold {
+  transform: rotate(-90deg);
+}
+
+// Focus ring on a foldable title.
+.callout.is-collapsible .callout-title:focus-visible {
+  outline: var(--tpl-focus-width) solid var(--callout-color);
+  outline-offset: calc(var(--tpl-focus-offset) * -1);
+}
+
+.callout-metadata {
+  display: none;
+}

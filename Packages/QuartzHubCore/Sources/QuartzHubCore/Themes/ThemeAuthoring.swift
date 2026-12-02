@@ -177,14 +177,47 @@ public enum ThemeAuthoring {
   }
 
   /// The head of a new `theme.css`. In English, as every comment QuartzHub writes into a project.
-  static func header(name: String) -> String {
-    """
+  static func header(name: String, start: Start = .empty) -> String {
+    let basedOn = start == .basis
+      ? "\n   Based on \(basisName) \(basisVersion), MIT License (LICENSE in this folder)."
+      : ""
+    return """
     /* \(name)
        An Obsidian theme, made with QuartzHub. The site loads it through @quartz-themes/core
        (theme: \(entry(name: name))); Obsidian loads the same folder from .obsidian/themes/.
-       QuartzHub rewrites the blocks between its markers. Everything else is yours. */
+       QuartzHub rewrites the blocks between its markers. Everything else is yours.\(basedOn) */
 
     """
+  }
+
+  // MARK: QuartzHub Basis
+
+  /// What a new theme starts from (B3, B4).
+  public enum Start: Sendable, Equatable {
+    /// Obsidian's standard: the header and the two blocks, nothing else.
+    case empty
+    /// QuartzHub Basis: the typography of the basic template (qc-basic) in Obsidian's names, with
+    /// Style Settings for line width, line height and spacing; its rules follow the blocks, its
+    /// LICENSE (MIT, decided 2026-12-02) lies beside them.
+    case basis
+  }
+
+  public static let basisName = "QuartzHub Basis"
+  public static let basisVersion = "1.0.0"
+  static let basisFolder = "theme-basis"
+
+  /// The rules of QuartzHub Basis (`Resources/theme-basis/basis.css`): its `@settings` and everything
+  /// after the blocks. The colors and fonts are the project's, written into the blocks.
+  public static func basisRules() throws -> String { try basisResource("basis.css") }
+
+  /// The MIT license text that goes with every copy of QuartzHub Basis.
+  public static func basisLicense() throws -> String { try basisResource(licenseFile) }
+
+  /// A file of the copied folder `Resources/theme-basis` (`url(forResource:…subdirectory:)` did not
+  /// find it in SwiftPM's bundle, measured 2026-12-02).
+  static func basisResource(_ file: String) throws -> String {
+    guard let resources = Bundle.module.resourceURL else { throw CocoaError(.fileNoSuchFile) }
+    return try StyleSheets.readText(NodePath.join(Posix.path(resources), basisFolder, file))
   }
 
   // MARK: Quartz's colors and fonts in Obsidian's names
@@ -257,19 +290,24 @@ public enum ThemeAuthoring {
     case exists
   }
 
-  /// A new theme folder: `manifest.json`, and `theme.css` with the header, the fonts and the colors.
-  /// Fails when the folder exists; nothing is overwritten.
+  /// A new theme folder: `manifest.json`, and `theme.css` with the header, the fonts and the colors,
+  /// from `start` on (QuartzHub Basis adds its rules after the blocks and its `LICENSE`). Fails when the
+  /// folder exists; nothing is overwritten.
   public static func create(project: String, name: String, author: String = "", colors: Declarations = Declarations(),
-                            fonts: Declarations = Declarations()) async throws {
+                            fonts: Declarations = Declarations(), start: Start = .empty) async throws {
     if let problem = check(name: name) { throw CreateError.name(problem) }
+    let rules = start == .basis ? try basisRules() : nil
+    let license = start == .basis ? try basisLicense() : nil
     try await ProjectLock.styles.run(project) {
       let folder = folder(project: project, name: name)
       if Posix.kind(folder) != nil { throw CreateError.exists }
       try Posix.mkdirs(folder)
-      var css = header(name: name)
+      var css = header(name: name, start: start)
       css = with(css, block: "fonts", fonts)
       css = with(css, block: "colors", colors)
+      if let rules { css += "\n" + rules }
       try JSONStore.write(.object(manifest(name: name, author: author)), to: NodePath.join(folder, manifestFile))
+      if let license { try StyleSheets.writeText(license, to: NodePath.join(folder, licenseFile)) }
       try StyleSheets.writeText(css, to: NodePath.join(folder, cssFile))
     }
   }
