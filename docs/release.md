@@ -39,7 +39,8 @@
 >
 > **Durchlaufen am 2026-12-03 für 1.3.1** (Tag auf b8b5179, Build 9). Plugins unverändert (Punkt 4). `qc-basic` ohne die 14 Variablen vorab
 > ins Vorlagen-Repo (5e138e4), `qc-example` neu aus dem nachgezogenen Example-Projekt (dd5a2f8), Example-Website und Vault dazu.
-> Aufgefallen: `handbook-private.swift` nimmt nur volle Pfade; relative ergeben „Nichts Persönliches gefunden (0 Dateien)“ und Exit 0.
+> Aufgefallen: `handbook-private.swift` nimmt nur volle Pfade; relative ergaben „Nichts Persönliches gefunden (0 Dateien)“ und Exit 0
+> (danach behoben: ein fehlender Pfad ist Exit 2, nichts oder nicht alles geprüft Exit 3).
 > Handbuch samt Büchern am selben Tag online (gh-pages 99eb898), damit auch der Stand zu 1.3.0.
 >
 > Aufgefallen 2026-11-14: QuartzHub-Web hatte weder `origin` noch ein Ziel „GitHub Pages“ (Punkt 9);

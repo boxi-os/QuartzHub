@@ -74,7 +74,8 @@ Je Befehl eine Zeile; was ein Skript genau tut, steht in seinem Kopf.
 - `scripts/handbook-shots.sh [--lang de|en] [--theme light|dark] [--only …] [--out …]` — Aufnahmen
   des Projektfensters nach `<vault>/assets/screenshots/`; bewegt Maus und Tastatur
 - `swift scripts/handbook-private.swift <vault> [dateien…]` — Handbuch-Texte und, per Texterkennung,
-  Aufnahmen auf Persönliches (Konto, `/Users/…`, Mails, `<vault>/private/privat.txt`, Farbprofil mit Bildschirmnamen); Exit 1 bei Fund
+  Aufnahmen auf Persönliches (Konto, `/Users/…`, Mails, `<vault>/private/privat.txt`, Farbprofil mit Bildschirmnamen); Exit 1 bei Fund,
+  2 bei einer Angabe, die es nicht gibt (relativ ab dem aktuellen Ordner), 3 nicht alles geprüft
 - `scripts/fetch-runtime.sh` — Node 24 und git nach `Runtime/` (gepinnt, SHA-256 im Skript)
 - `scripts/epubcheck.sh <datei.epub>` — epubcheck mit einem Java (Temurin-JRE), beides gepinnt unter `.tools/`; `--jar`, `--java-bin` für `check:export`
 - `scripts/build-helpers.sh` — JS-Helfer bauen (mit dem Node aus `Runtime/`)
