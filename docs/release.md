@@ -37,6 +37,10 @@
 > dem Hochladen: 14 Variablen der Vorlage wirkten nicht mehr (Punkt 10, decisions/eigenes-theme.md, „Nach 1.3.0“), deshalb 1.3.1.
 > `-QHOpenProject` gibt es nur im Debug-Bau; der Release-Bau öffnet ein Projekt über ein Wegwerf-Profil mit `projects.json`.
 >
+> **Durchlaufen am 2026-12-03 für 1.3.1** (Tag auf b8b5179, Build 9). Plugins unverändert (Punkt 4). `qc-basic` ohne die 14 Variablen vorab
+> ins Vorlagen-Repo (5e138e4), `qc-example` neu aus dem nachgezogenen Example-Projekt (dd5a2f8), Example-Website und Vault dazu.
+> Aufgefallen: `handbook-private.swift` nimmt nur volle Pfade; relative ergeben „Nichts Persönliches gefunden (0 Dateien)“ und Exit 0.
+>
 > Aufgefallen 2026-11-14: QuartzHub-Web hatte weder `origin` noch ein Ziel „GitHub Pages“ (Punkt 9);
 > der installierte QuartzHub fragte beim ersten Zugriff auf den GitHub-Zugang nach dem Schlüsselbund
 > („Immer erlauben“); „Jetzt veröffentlichen“ wird erst nach einem Build oder Diff aktiv; das
