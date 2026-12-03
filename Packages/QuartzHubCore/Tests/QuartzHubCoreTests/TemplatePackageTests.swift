@@ -509,6 +509,8 @@ struct TemplatePackageTests {
     let config = try await ConfigFile.read(project: project, runtime: .repository)
     #expect(ThemeAuthoring.active(config) == "QuartzHub Basis")
     let css = try ThemeAuthoring.readCss(project: project, name: "QuartzHub Basis")
+    // The rules are today's, not the ones of an earlier release (scripts/template-theme-rules.mjs).
+    #expect(css.hasSuffix(try ThemeAuthoring.basisRules()))
     // The blocks say the template's colors: following them changes nothing.
     #expect(ThemeAuthoring.declarations(css, block: "colors") == ThemeAuthoring.blocks(from: config).colors)
     #expect(try await ThemeAuthoring.follow(project: project, name: "QuartzHub Basis", config: config) == [])

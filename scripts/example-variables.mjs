@@ -137,13 +137,11 @@ const themeName = entry ? path.basename(entry.options.theme) : null
 // What a media query says (the smaller title on phones) is not the value.
 const themeCss = themeName ? read(`themes/${themeName}/theme.css`).replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, "") : ""
 const theme = declared(themeCss, (s) => /theme-dark/.test(s))
-// Listed is what a new value changes: set for the whole page (not inside one rule), not written from Styles ▸ Basics, and
-// with an effect on the built site. The theme draws a callout's edge itself, so those two have none (measured 2026-12-03,
-// docs/decisions/eigenes-theme-harness/effect.mjs).
-const IDLE = ["callout-border-width", "callout-border-opacity"]
+// Listed is what a new value changes: set for the whole page (not inside one rule) and not written from Styles ▸ Basics.
+// Each of them has an effect on the built site (measured 2026-12-03, docs/decisions/eigenes-theme-harness/effect.mjs).
 const settable = new Set([...plain(themeCss.replace(/managed:(colors|fonts):start[\s\S]*?managed:\1:end/g, "")).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .filter(([, selector]) => /^\s*(body|\.theme-(light|dark))\s*$/.test(selector))
-  .flatMap(([, , body]) => [...body.matchAll(/--([\w-]+)\s*:/g)].map((m) => m[1])).filter((n) => !IDLE.includes(n)))
+  .flatMap(([, , body]) => [...body.matchAll(/--([\w-]+)\s*:/g)].map((m) => m[1])))
 
 // ------------------------------------------------------------------------------------------------- the tables
 

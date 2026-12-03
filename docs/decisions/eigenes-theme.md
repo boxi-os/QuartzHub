@@ -511,7 +511,11 @@ dem Code gelesen, nicht an 1.3.0 gemessen). B6c hatte das nicht gesehen, weil Ex
 - **Prüfung:** `ThemeMigrationTests.theBasisTemplateHasNoVariableWithoutEffect`, an der Vorlage vom 3. Dezember rot.
 - **Variablen des Themes ohne Wirkung:** Gemessen am Bau (`eigenes-theme-harness/effect.mjs`, jede auf einen fremden Wert gesetzt,
   60 Seiten, dazu Titel, h1 und `important` einzeln; `:hover` nicht): nur `--callout-border-width` und `--callout-border-opacity`
-  bewegen nichts, weil das Theme den Rand selbst zeichnet. Sie stehen noch im Theme und fehlen in den Tabellen der Example-Vault.
+  bewegten nichts, weil die Regel den Rand mit festen 1 px und 35 % zeichnete. Seit dem selben Tag liest sie beide, wie core 3 in
+  seinem eigenen CSS; der Balken am Anfang bleibt 3 px. Am Bau einer Kopie des Example-Projekts sind alle 14 Callouts ohne eigene Werte
+  hell und dunkel unverändert (Randbreite, -farbe, Radius, Größe), 4 px, 0 px und Deckkraft 1 wirken, vorher nicht. Grundvorlage über
+  `scripts/template-theme-rules.mjs`, die Prüfung `theBasisTemplateBringsQuartzHubBasis` hält ihre Regeln an `basis.css`. Themes, die
+  bis 1.3.1 angelegt wurden, behalten die alte Regel: ein eigenes Theme schreibt QuartzHub außerhalb seiner Blöcke nicht um.
   Die Code-Farben der Website kommen mit Theme aus `--code-…`, nicht mehr aus den fünf Korrekturen in `content.scss`.
 - **Nicht repariert:** Projekte, die zwischen 1.3.0 und der neuen Vorlage angelegt oder umgestellt wurden, behalten die 14 Zeilen.
   Sie stören nicht; die Farben ändert man dort unter `--callout-…` bei „Alle Theme- und Build-Variablen“.

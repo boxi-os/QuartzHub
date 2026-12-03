@@ -523,7 +523,7 @@ body.qh-full-width {
 
 .callout {
   margin-block: var(--p-spacing);
-  border: 1px solid color-mix(in srgb, var(--callout-color) 35%, transparent);
+  border: var(--callout-border-width) solid color-mix(in srgb, var(--callout-color) calc(var(--callout-border-opacity) * 100%), transparent);
   border-inline-start: 3px solid var(--callout-color);
   background-color: color-mix(in srgb, var(--callout-color) var(--qh-callout-tint), var(--background-primary));
 }
