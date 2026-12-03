@@ -40,9 +40,10 @@ struct OverviewPage: View {
       .toolbar { actions }
       .task { await model.load() }
       .task { await model.checkUpdates() }
-      // A build that ends while the page is open changes the folder the Build section describes.
-      .onChange(of: buildRunning) { _, running in
-        if !running { Task { await model.loadBuild() } }
+      // A build that ends while the page is open changes the folder the Build section describes, the
+      // dev server's builds too.
+      .onChange(of: activity == nil) { _, idle in
+        if idle { Task { await model.loadBuild() } }
       }
       .alert(model.failure ?? "", isPresented: Binding(get: { model.failure != nil }, set: { if !$0 { model.failure = nil } })) {
         Button(L10n.t("shell.alert.ok"), role: .cancel) {}

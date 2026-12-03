@@ -3675,3 +3675,12 @@ Am 2026-11-28 stand dort nur das `<img>` (ePub auf `gh-pages` 3677132). `BookCon
 `alt` an jedem Element heraus, das sie im Schema nicht hat; die Abschrift bleibt unverändert. Kerntest
 `srcAndAltOnlyWhereTheSchemaHasThem` (Gegenprobe ohne Bereinigung: rot). Neu exportiert: epubcheck 0 Fehler, 0 Warnungen in
 beiden Büchern.
+
+## Ausgabeordner nach einem Build des Vorschau-Servers (2026-12-03)
+
+Vom Nutzer gemeldet: „In diesem Ordner liegen 173 Dateien, die nicht nach einem Build aussehen“ blieb auf Vorschau & Build stehen,
+nachdem die Vorschau gebaut hatte, bis man die Seite wechselte. Die Seite las den Ordner nur nach einem einmaligen Build neu
+(`activity.kind == .build`), nicht nach denen des Servers; „Zuletzt gebaut“ und die Dateizahl waren ebenso alt, auf der Übersicht auch.
+Jetzt liest sie ihn, sobald im Projekt nichts mehr baut, und der Hinweis schweigt, solange gebaut wird (ein halber Build hat noch
+keine `index.html`). Gemessen an einer Kopie des Example-Projekts mit 173 fremden Dateien in `public/`: 1.3.1 zeigte sie noch 18 s nach dem
+Ende des Builds (734 Dateien), jetzt sind sie mit dem Start weg, auch wenn man die Seite mitten im Build öffnet.

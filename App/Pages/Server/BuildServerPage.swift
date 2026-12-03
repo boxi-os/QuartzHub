@@ -75,9 +75,11 @@ struct BuildServerPage: View {
       .animation(reduceMotion ? nil : Motion.quick, value: embeddable)
       .toolbar { toolbar }
       .task { await model.load() }
-      // A build that ends while the page is open, started here or anywhere else, changed the folder.
-      .onChange(of: buildRunning) { _, running in
-        if !running { Task { await model.refreshOutput() } }
+      // A build that ends while the page is open, started here or anywhere else, changed the folder:
+      // a one-off build and the dev server's own, its first and every rebuild. Only the one-off was
+      // asked about, and the note about a foreign folder stayed after the preview had built it.
+      .onChange(of: activity == nil) { _, idle in
+        if idle { Task { await model.refreshOutput() } }
       }
     } inspector: {
       // The clock of the drawing, not of the last tick: drawn between two ticks, a folder written
@@ -453,8 +455,9 @@ struct BuildServerPage: View {
       Text(L10n.t("buildServer.exportDirShared") + " " + L10n.t("buildServer.exportDirWipes"))
         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       // `quartz build` empties its folder first; a folder holding something that is not a build
-      // is about to lose it. The build asks again before it runs (BuildOutputGuard).
-      if case .success(let info)? = model.output, info.fileCount > 0, !info.looksLikeBuild {
+      // is about to lose it. The build asks again before it runs (BuildOutputGuard). Not while one
+      // runs: read then, the folder is half a build, which has no index.html yet.
+      if activity == nil, case .success(let info)? = model.output, info.fileCount > 0, !info.looksLikeBuild {
         Callout(.warning, L10n.t("buildServer.exportDirForeign", ["count": String(info.fileCount)], count: info.fileCount))
       }
       if let error = model.outputDirError {
