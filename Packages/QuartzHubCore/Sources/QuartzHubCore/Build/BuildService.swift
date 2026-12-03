@@ -173,6 +173,8 @@ public actor BuildService {
   /// Ends that only said "packages missing", with their project, so an install can take them back.
   private var dependencyErrors: [String: String] = [:]
   private var portQueue: Task<Void, Never>?
+  /// Syncs running now: a server start waits for them (`pausingServer`).
+  private var syncs: [String: Gate] = [:]
 
   /// `environment` is asked at each start: the Node setting may have changed since. `store` holds
   /// the servers for the orphan question (nil: not recorded). `stopGrace`: SIGTERM to SIGKILL.
@@ -357,15 +359,29 @@ public actor BuildService {
   public func startServer(projectId: String, project: String, options: ServerOptions = ServerOptions()) async -> ServerStatus {
     if let existing = servers[projectId] { return existing.status }
     if let waiting = pendingStarts[projectId] { return waiting.status }
+    return await start(projectId, project, reserveStart(projectId, project, options))
+  }
+
+  /// The start as the pages see it from the click on, before anything is waited for.
+  private func reserveStart(_ projectId: String, _ project: String, _ options: ServerOptions) -> PendingStart {
     lastTerminal[projectId] = nil
     dependencyErrors[projectId] = nil
-
     let outputDir = BuildOutputGuard.resolve(BuildOutputGuard.buildDirectory(project: project, outputDir: nil))
     let pending = PendingStart(status: ServerStatus(state: .starting, options: options, startedAt: Date()), outputDir: outputDir)
     pendingStarts[projectId] = pending
     emitStatus(projectId)
+    return pending
+  }
+
+  private func start(_ projectId: String, _ project: String, _ pending: PendingStart) async -> ServerStatus {
+    let options = pending.status.options ?? ServerOptions(), outputDir = pending.outputDir
     defer { if pendingStarts[projectId] === pending { pendingStarts[projectId] = nil } }
 
+    if let sync = syncs[projectId] {
+      log(.server, projectId, .warn, L10n.t("main.serverWaitsForSync") + "\n")
+      await sync.opened()
+    }
+    if pending.aborted { return serverStatus(projectId) }
     if let build = runningBuilds[projectId], build.directory == outputDir {
       log(.server, projectId, .warn, L10n.t("main.serverWaitsForBuild", ["dir": build.directory]) + "\n")
       _ = await build.task.value
@@ -471,6 +487,53 @@ public actor BuildService {
     await stopServer(projectId)
     await ServerPorts.waitUntilFree([previous.port, previous.wsPort], timeout: .seconds(3))
     return await startServer(projectId: projectId, project: project, options: previous)
+  }
+
+  /// Runs `work` without a dev server of the project beside it. `quartz sync` moves `content/` out
+  /// of the way and puts it back: the watching server took that for deleted notes and built only part
+  /// of them again (gui-test 2026-12-03: 36 of 127, and `/` answered 404 until the next start). A
+  /// server that runs or is about to is stopped first and starts again afterwards with its options;
+  /// until then it is a waiting start, which "Stoppen" calls off like any other. One asked for in
+  /// between waits too. The second value: whether a stopped server starts again.
+  public func pausingServer<T: Sendable>(projectId: String, project: String, _ work: @Sendable () async -> T) async -> (T, resumes: Bool) {
+    while let other = syncs[projectId] { await other.opened() }
+    let gate = Gate()
+    syncs[projectId] = gate
+    let stopping = servers[projectId]?.status.state == .stopping
+    let options = stopping ? nil : servers[projectId]?.status.options ?? pendingStarts[projectId]?.status.options
+    await stopServer(projectId)
+    var resumed: PendingStart?
+    if let options {
+      await ServerPorts.waitUntilFree([options.port, options.wsPort], timeout: .seconds(3))
+      // Started again by hand in the meantime: that start waits at the gate already.
+      let pending = pendingStarts[projectId] ?? {
+        let reserved = reserveStart(projectId, project, options)
+        Task { _ = await self.start(projectId, project, reserved) }
+        return reserved
+      }()
+      resumed = pending
+    }
+    let result = await work()
+    syncs[projectId] = nil
+    gate.open()
+    return (result, resumed.map { !$0.aborted } ?? false)
+  }
+
+  /// Closed until `open`, then open for good; used on this actor only.
+  private final class Gate {
+    private var isOpen = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    func opened(isolation: isolated (any Actor)? = #isolation) async {
+      guard !isOpen else { return }
+      await withCheckedContinuation { waiting.append($0) }
+    }
+
+    func open() {
+      isOpen = true
+      for one in waiting { one.resume() }
+      waiting = []
+    }
   }
 
   private func refuse(_ projectId: String, _ pending: PendingStart, _ sentence: String) -> ServerStatus {

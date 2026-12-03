@@ -3684,3 +3684,16 @@ nachdem die Vorschau gebaut hatte, bis man die Seite wechselte. Die Seite las de
 Jetzt liest sie ihn, sobald im Projekt nichts mehr baut, und der Hinweis schweigt, solange gebaut wird (ein halber Build hat noch
 keine `index.html`). Gemessen an einer Kopie des Example-Projekts mit 173 fremden Dateien in `public/`: 1.3.1 zeigte sie noch 18 s nach dem
 Ende des Builds (734 Dateien), jetzt sind sie mit dem Start weg, auch wenn man die Seite mitten im Build öffnet.
+
+## Git-Sync hält die Vorschau an (2026-12-03)
+
+`quartz sync` kopiert `content/` in den Cache, löscht es und legt es nach dem Pull zurück (`stashContentFolder`, `popContentFolder`), auch
+ohne Commit. Ein laufender Vorschau-Server hält das für gelöschte und neue Notizen. In gui-test (Quartz 5.4.2) baute er danach 36 von 127
+Notizen neu, `public/index.html` fehlte, und `/` antwortete mit 404 bis zum nächsten Start. Das hängt am Zeitpunkt: In einer Kopie mit
+lokalem `origin` baute er mit 1.3.1 ebenfalls mitten hinein, erwischte aber alle 127.
+
+`BuildService.pausingServer` hält den Server vor dem Sync an und startet ihn danach mit seinen Optionen wieder; bis dahin ist er ein
+wartender Start, den „Stoppen“ absagt, und ein Start, den jemand währenddessen verlangt, wartet ebenso. Die Ausgabe von Git-Sync sagt es in
+ihrer ersten Zeile. Gemessen an derselben Kopie: kein Server während des Syncs, danach derselbe Port, 146 Seiten, `/` 200. Kerntests
+`aSyncPausesTheServerAndStartsItAgain`, `aStartDuringASyncWaitsForIt`. Nicht abgedeckt: ein einmaliger Build neben dem Sync und ein Server,
+den QuartzHub nicht gestartet hat.

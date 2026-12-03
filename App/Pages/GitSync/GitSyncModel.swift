@@ -109,9 +109,13 @@ final class GitSyncModel {
     result = nil
     notice = nil
     let environment = await environment()
-    let answer = await Sync.run(project: path, direction: direction, options: Sync.Options(commit: commit, message: message),
-                                environment: environment, token: AppDeploy.connections().gitToken)
-    result = Outcome(success: answer.success, output: answer.output)
+    let path = path, token = AppDeploy.connections().gitToken
+    let (answer, resumes) = await AppServices.shared.builds.pausingServer(projectId: project.id, project: path) {
+      await Sync.run(project: path, direction: direction, options: Sync.Options(commit: commit, message: message),
+                     environment: environment, token: token)
+    }
+    // First, where it is seen: git's output below it can be long.
+    result = Outcome(success: answer.success, output: (resumes ? L10n.t("gitSync.serverPaused") + "\n\n" : "") + answer.output)
     busy = nil
     Announce.post(answer.success ? L10n.t("gitSync.success") : L10n.t("gitSync.failed"))
     // A sync is exactly what changes ahead, behind and the file list.

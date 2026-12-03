@@ -230,6 +230,59 @@ import Testing
     #expect(prepared.withLock { $0 } == 1, "the called-off start prepared nothing (the build did once)")
   }
 
+  /// `quartz sync` takes `content/` away for a moment: no server of the project runs meanwhile.
+  @Test func aSyncPausesTheServerAndStartsItAgain() async throws {
+    let logs = LogBuffer()
+    let servers = service(try environment(), logs: logs)
+    let (port, wsPort) = Self.freePorts()
+    let options = BuildService.ServerOptions(port: port, wsPort: wsPort)
+    let project = self.project.path
+    _ = await servers.startServer(projectId: "p", project: project, options: options)
+    try await Self.until { await servers.serverStatus("p").state == .running }
+    let pid = try #require(await servers.serverStatus("p").pid)
+
+    let (seen, resumes) = await servers.pausingServer(projectId: "p", project: project) {
+      let gone = kill(pid, 0) != 0
+      try? await Task.sleep(for: .milliseconds(400))
+      return (gone, await servers.serverStatus("p"), await servers.ownedServerPids().isEmpty)
+    }
+    #expect(seen.0 && seen.2, "a server ran beside the sync")
+    #expect(seen.1.state == .starting && seen.1.pid == nil)
+    #expect(resumes)
+    try await Self.until { await servers.serverStatus("p").state == .running }
+    let again = await servers.serverStatus("p")
+    #expect(again.state == .running && again.options == options && again.pid != pid)
+    #expect(calls.count == 2, "\(calls)")
+    #expect(logs.history("p").server.map(\.text).contains(L10n.t("main.serverWaitsForSync") + "\n"))
+
+    // "Stoppen" during the sync calls the start afterwards off.
+    let (_, stopped) = await servers.pausingServer(projectId: "p", project: project) {
+      try? await Task.sleep(for: .milliseconds(200))
+      await servers.stopServer("p")
+    }
+    #expect(!stopped)
+    try await Task.sleep(for: .milliseconds(500))
+    #expect(await servers.serverStatus("p").state == .stopped)
+    #expect(calls.count == 2, "\(calls)")
+  }
+
+  @Test func aStartDuringASyncWaitsForIt() async throws {
+    let servers = service(try environment())
+    let (port, wsPort) = Self.freePorts()
+    let project = self.project.path
+    let start = Mutex<Task<BuildService.ServerStatus, Never>?>(nil)
+    let (early, resumes) = await servers.pausingServer(projectId: "p", project: project) {
+      start.withLock { $0 = Task { await servers.startServer(projectId: "p", project: project, options: .init(port: port, wsPort: wsPort)) } }
+      try? await Task.sleep(for: .milliseconds(400))
+      return await servers.ownedServerPids().count
+    }
+    #expect(early == 0 && !resumes, "nothing was stopped, so nothing resumes")
+    _ = await start.withLock { $0 }?.value
+    try await Self.until { await servers.serverStatus("p").state == .running }
+    #expect(await servers.serverStatus("p").state == .running)
+    await servers.stopServer("p")
+  }
+
   /// The page port moves onto the port asked for the websocket: the websocket moves on, and the
   /// console says it is the page's now, not "in use".
   @Test func theWebsocketPortMakesWayForThePage() async throws {

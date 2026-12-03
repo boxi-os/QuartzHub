@@ -21629,6 +21629,25 @@
         }
       }
     },
+    "gitSync.serverPaused" : {
+      "comment" : "Git-Sync, first line of the output after a run, when the project's dev server was running",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Vorschau wurde für den Sync angehalten und startet jetzt wieder."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The preview was stopped for the sync and is starting again now."
+          }
+        }
+      }
+    },
     "gitSync.staged" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -37335,6 +37354,25 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A build into “{{dir}}” is running. The server starts as soon as it has finished."
+          }
+        }
+      }
+    },
+    "main.serverWaitsForSync" : {
+      "comment" : "Server console: a start of the preview waits for a running Git Sync",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git-Sync läuft. Der Server startet, sobald er fertig ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git Sync is running. The server starts as soon as it has finished."
           }
         }
       }
