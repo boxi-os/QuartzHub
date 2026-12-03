@@ -4,9 +4,9 @@ import Foundation
 /// „Auf eigenes Theme umstellen“ (plan-weniger-nachziehen.md, B6): a project built on qc-basic moves
 /// to QuartzHub Basis in one step, after a snapshot (Nutzer, 2026-12-02). The theme is made from the
 /// config (or a folder of that name is taken as it is), the variables in Obsidian's names go into it
-/// (B4c), and qc-basic's `content.scss` and `callouts.scss`, whose rules the theme now says, are cut
-/// to the site's part (B3), only where the file is a version qc-basic shipped: a file the user
-/// changed stays and is named. The config is the caller's to write, through the page's own save, so
+/// (B4c), the template's own variables as `ThemeMigrationVariables` says, and qc-basic's `content.scss`
+/// and `callouts.scss`, whose rules the theme now says, are cut to the site's part (B3), only where the
+/// file is a version qc-basic shipped: a file the user changed stays and is named. The config is the caller's to write, through the page's own save, so
 /// the entry, Google fonts and `extends` go the one way they always go.
 ///
 /// `components-note.scss` stays: its rules are the site's (outline, backlinks, graph). That the
@@ -42,6 +42,16 @@ public enum ThemeMigration {
     public var variables: [String]
     /// Overrides in Quartz's color names: they stay, and act inside the note no more (B1).
     public var quartzNames: [String]
+    /// The template's variables the user changed, under the names the theme has for them
+    /// (`--tpl-callout-note` → `--callout-default`); they go into the theme.
+    public var carried: [VariableOverride] = []
+    /// The template's variables nothing reads after the move: their overrides go, the template's
+    /// catalogue names Obsidian's instead.
+    public var retired: [String] = []
+    /// Those of them the project sets.
+    public var dropped: [String] = []
+    /// Changed variables of the template that act only around the note from now on.
+    public var outside: [String] = []
     public var sheets: [Sheet]
     /// The theme of the list the site loads now, which the own theme replaces.
     public var replaces: String?
@@ -76,9 +86,12 @@ public enum ThemeMigration {
     }
     let entry = config.plugins.first { FontDelivery.enabled($0) && $0.source == .string(ThemeAuthoring.pluginSource) }
     let spec = entry?.object["options"]?["theme"]?.stringValue
+    let move = try templateMove(project: project, overrides: overrides, sheets: sheets)
     return Plan(theme: name, themeExists: Posix.kind(ThemeAuthoring.folder(project: project, name: name)) != nil,
                 variables: overrides.filter { ThemeAuthoring.takesVariable($0.key, themeCss: themeCss) }.map(\.key),
                 quartzNames: overrides.filter { quartz.contains($0.key) }.map(\.key),
+                carried: move.carried, retired: move.retired,
+                dropped: overrides.map(\.key).filter(move.retired.contains), outside: move.outside,
                 sheets: sheets, replaces: spec.flatMap { ThemeAuthoring.name(ofEntry: $0) == nil ? $0 : nil })
   }
 
@@ -93,20 +106,29 @@ public enum ThemeMigration {
       let blocks = ThemeAuthoring.blocks(from: config)
       try await ThemeAuthoring.create(project: project, name: plan.theme, colors: blocks.colors, fonts: blocks.fonts, start: .basis)
     }
-    if !plan.variables.isEmpty {
-      let overrides = try StyleSheets.variableOverrides(project: project)
-      let moving = overrides.filter { plan.variables.contains($0.key) }
+    let overrides = try StyleSheets.variableOverrides(project: project)
+    let moving = overrides.filter { plan.variables.contains($0.key) } + plan.carried
+    if !moving.isEmpty {
       let css = try ThemeAuthoring.readCss(project: project, name: plan.theme)
       // What the theme's block has already stays, a value from the site's file wins.
       var merged = ThemeAuthoring.variableOverrides(css).filter { o in !moving.contains { $0.key == o.key } }
       merged += moving
       try await ThemeAuthoring.write(project: project, name: plan.theme, block: ThemeAuthoring.variablesBlock,
                                      ThemeAuthoring.variableDeclarations(merged))
-      try await StyleSheets.saveVariableOverrides(overrides.filter { !plan.variables.contains($0.key) }, project: project)
     }
+    let staying = overrides.filter { !plan.variables.contains($0.key) && !plan.dropped.contains($0.key) }
+    if staying.count != overrides.count { try await StyleSheets.saveVariableOverrides(staying, project: project) }
     for case .shortened(let file) in plan.sheets {
       try await ProjectLock.styles.run(project) {
         try StyleSheets.writeText(try websitePart(file), to: NodePath.join(customFolder(project), file))
+      }
+    }
+    if !plan.retired.isEmpty {
+      let whole = stylesheets.allSatisfy { plan.sheets.contains(.shortened($0)) }
+      try await ProjectLock.styles.run(project) {
+        for path in try StyleSheets.loadedStylesheetsLastFirst(project: project) {
+          if let text = try catalogue(try StyleSheets.readText(path), retired: plan.retired, whole: whole) { try StyleSheets.writeText(text, to: path) }
+        }
       }
     }
     return plan

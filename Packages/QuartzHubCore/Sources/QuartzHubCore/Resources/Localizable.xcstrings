@@ -68235,6 +68235,49 @@
         }
       }
     },
+    "themes.migrate.carried" : {
+      "comment" : "Switch sheet, step: values of the basic template's own variables (--tpl-callout-note …) the user changed",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} geänderte Variable der Vorlage zieht ins Theme, unter Obsidians Namen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} geänderte Variablen der Vorlage ziehen ins Theme, unter Obsidians Namen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} changed template variable moves into the theme, under Obsidian's name"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} changed template variables move into the theme, under Obsidian's names"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "themes.migrate.changed" : {
       "comment" : "Switch sheet, warning: qc-basic stylesheets the user changed are not cut",
       "extractionState" : "manual",
@@ -68316,6 +68359,49 @@
         }
       }
     },
+    "themes.migrate.dropped" : {
+      "comment" : "Switch sheet, step: the basic template's own variables nothing reads after the switch",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} Variable der Vorlage entfällt, das Theme setzt sie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} Variablen der Vorlage entfallen, das Theme setzt sie"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} template variable goes, the theme sets it"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "{{count}} template variables go, the theme sets them"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "themes.migrate.failed" : {
       "comment" : "Switch sheet, error when the save after the switch failed without a sentence of its own",
       "extractionState" : "manual",
@@ -68369,6 +68455,49 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This project uses the basic template's stylesheets. As an own theme, the same design also applies in Obsidian."
+          }
+        }
+      }
+    },
+    "themes.migrate.outside" : {
+      "comment" : "Switch sheet, note: changed variables of the basic template the theme has no one name for (--tpl-space-md …)",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wirkt nur noch außerhalb der Notiz: {{names}}. In der Notiz gilt das Theme."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wirken nur noch außerhalb der Notiz: {{names}}. In der Notiz gilt das Theme."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Only applies around the note from now on: {{names}}. Inside the note the theme applies."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Only apply around the note from now on: {{names}}. Inside the note the theme applies."
+                }
+              }
+            }
           }
         }
       }

@@ -64,6 +64,12 @@ struct MigrateThemeSheet: View {
       if !plan.variables.isEmpty {
         Label(L10n.t("themes.migrate.variables", count: plan.variables.count), systemImage: "slider.horizontal.3")
       }
+      if !plan.carried.isEmpty {
+        Label(L10n.t("themes.migrate.carried", count: plan.carried.count), systemImage: "slider.horizontal.3")
+      }
+      if !plan.dropped.isEmpty {
+        Label(L10n.t("themes.migrate.dropped", count: plan.dropped.count), systemImage: "minus.circle")
+      }
       if !shortened.isEmpty {
         Label(L10n.t("themes.migrate.shortened", ["names": shortened.joined(separator: ", ")]), systemImage: "scissors")
       }
@@ -71,7 +77,7 @@ struct MigrateThemeSheet: View {
         Label(L10n.t("themes.migrate.replaces", ["name": replaces]), systemImage: "arrow.triangle.2.circlepath")
       }
     }
-    if !changed.isEmpty || !plan.quartzNames.isEmpty {
+    if !changed.isEmpty || !plan.quartzNames.isEmpty || !plan.outside.isEmpty {
       Section {
         if !changed.isEmpty {
           Callout(.warning, L10n.t("themes.migrate.changed", ["names": changed.joined(separator: ", ")], count: changed.count))
@@ -79,6 +85,10 @@ struct MigrateThemeSheet: View {
         if !plan.quartzNames.isEmpty {
           Callout(.info, L10n.t("themes.migrate.quartzNames", ["names": plan.quartzNames.map { "--\($0)" }.joined(separator: ", ")],
                                 count: plan.quartzNames.count))
+        }
+        if !plan.outside.isEmpty {
+          Callout(.info, L10n.t("themes.migrate.outside", ["names": plan.outside.map { "--\($0)" }.joined(separator: ", ")],
+                                count: plan.outside.count))
         }
       }
     }

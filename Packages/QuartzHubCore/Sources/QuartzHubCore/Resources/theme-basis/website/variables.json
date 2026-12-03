@@ -1,0 +1,177 @@
+{
+  "rows": [
+    {
+      "from": "{\"name\": \"tpl-callout-note\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of note callouts.\", \"description_de\": \"Farbe der Callouts „note“.\"}",
+      "to": [
+        "{\"name\": \"callout-default\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of note callouts.\", \"description_de\": \"Farbe der Callouts „note“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-abstract\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of abstract callouts.\", \"description_de\": \"Farbe der Callouts „abstract“.\"}",
+      "to": [
+        "{\"name\": \"callout-summary\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of abstract callouts.\", \"description_de\": \"Farbe der Callouts „abstract“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-info\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of info callouts.\", \"description_de\": \"Farbe der Callouts „info“.\"}",
+      "to": [
+        "{\"name\": \"callout-info\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of info callouts.\", \"description_de\": \"Farbe der Callouts „info“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-todo\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of todo callouts.\", \"description_de\": \"Farbe der Callouts „todo“.\"}",
+      "to": [
+        "{\"name\": \"callout-todo\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of todo callouts.\", \"description_de\": \"Farbe der Callouts „todo“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-tip\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of tip callouts.\", \"description_de\": \"Farbe der Callouts „tip“.\"}",
+      "to": [
+        "{\"name\": \"callout-tip\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of tip callouts.\", \"description_de\": \"Farbe der Callouts „tip“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-success\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of success callouts.\", \"description_de\": \"Farbe der Callouts „success“.\"}",
+      "to": [
+        "{\"name\": \"callout-success\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of success callouts.\", \"description_de\": \"Farbe der Callouts „success“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-question\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of question callouts.\", \"description_de\": \"Farbe der Callouts „question“.\"}",
+      "to": [
+        "{\"name\": \"callout-question\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of question callouts.\", \"description_de\": \"Farbe der Callouts „question“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-warning\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of warning callouts.\", \"description_de\": \"Farbe der Callouts „warning“.\"}",
+      "to": [
+        "{\"name\": \"callout-warning\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of warning callouts.\", \"description_de\": \"Farbe der Callouts „warning“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-failure\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of failure callouts.\", \"description_de\": \"Farbe der Callouts „failure“.\"}",
+      "to": [
+        "{\"name\": \"callout-fail\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of failure callouts.\", \"description_de\": \"Farbe der Callouts „failure“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-bug\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of bug callouts.\", \"description_de\": \"Farbe der Callouts „bug“.\"}",
+      "to": [
+        "{\"name\": \"callout-bug\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of bug callouts.\", \"description_de\": \"Farbe der Callouts „bug“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-example\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of example callouts.\", \"description_de\": \"Farbe der Callouts „example“.\"}",
+      "to": [
+        "{\"name\": \"callout-example\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of example callouts.\", \"description_de\": \"Farbe der Callouts „example“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-quote\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of quote callouts.\", \"description_de\": \"Farbe der Callouts „quote“.\"}",
+      "to": [
+        "{\"name\": \"callout-quote\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of quote callouts.\", \"description_de\": \"Farbe der Callouts „quote“.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-callout-danger\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of danger callouts and of form errors.\", \"description_de\": \"Farbe der Callouts „danger“ und der Fehler in Formularen.\"}",
+      "to": [
+        "{\"name\": \"callout-error\", \"group\": \"callouts\", \"kind\": \"color\", \"description\": \"Colour of danger callouts.\", \"description_de\": \"Farbe der Callouts „danger“.\"}",
+        "{\"name\": \"tpl-callout-danger\", \"group\": \"colors\", \"kind\": \"color\", \"description\": \"Colour of errors in forms.\", \"description_de\": \"Farbe der Fehler in Formularen.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-space-xs\", \"group\": \"space\", \"kind\": \"length\", \"description\": \"Small padding: callout titles, buttons, list rows.\", \"description_de\": \"Kleiner Innenabstand: Callout-Titel, Buttons, Listenzeilen.\"}",
+      "to": [
+        "{\"name\": \"tpl-space-xs\", \"group\": \"space\", \"kind\": \"length\", \"description\": \"Small padding: buttons, list rows.\", \"description_de\": \"Kleiner Innenabstand: Buttons, Listenzeilen.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-space-md\", \"group\": \"space\", \"kind\": \"length\", \"description\": \"Medium padding: callouts, search, panels.\", \"description_de\": \"Mittlerer Innenabstand: Callouts, Suche, Panels.\"}",
+      "to": [
+        "{\"name\": \"tpl-space-md\", \"group\": \"space\", \"kind\": \"length\", \"description\": \"Medium padding: search, panels.\", \"description_de\": \"Mittlerer Innenabstand: Suche, Panels.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-space-lg\", \"group\": \"space\", \"kind\": \"length\", \"description\": \"Room between paragraphs and blocks, and at the window edge.\", \"description_de\": \"Abstand zwischen Absätzen und Blöcken und am Fensterrand.\"}",
+      "to": [
+        "{\"name\": \"tpl-space-lg\", \"group\": \"space\", \"kind\": \"length\", \"description\": \"Room around tables, formulas and diagrams, and at the window edge.\", \"description_de\": \"Abstand um Tabellen, Formeln und Diagramme und am Fensterrand.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-space-xl\", \"group\": \"space\", \"kind\": \"length\", \"description\": \"Room above headings, rules and the footer.\", \"description_de\": \"Abstand über Überschriften, Trennlinien und der Fußzeile.\"}",
+      "to": [
+        "{\"name\": \"tpl-space-xl\", \"group\": \"space\", \"kind\": \"length\", \"description\": \"Room above the footer and above page lists.\", \"description_de\": \"Abstand über der Fußzeile und über Seitenlisten.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-text-lg\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Fourth-level headings and the search field.\", \"description_de\": \"Überschriften der vierten Ebene und das Suchfeld.\"}",
+      "to": [
+        "{\"name\": \"tpl-text-lg\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Search field and headings in the link preview.\", \"description_de\": \"Suchfeld und Überschriften in der Link-Vorschau.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-text-xl\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Third-level headings and the site name in the header.\", \"description_de\": \"Überschriften der dritten Ebene und der Name der Website in der Kopfzeile.\"}",
+      "to": [
+        "{\"name\": \"tpl-text-xl\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"The site name in the header.\", \"description_de\": \"Der Name der Website in der Kopfzeile.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-text-2xl\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Second-level headings.\", \"description_de\": \"Überschriften der zweiten Ebene.\"}",
+      "to": [
+        "{\"name\": \"h1-size\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"First-level headings.\", \"description_de\": \"Überschriften der ersten Ebene.\"}",
+        "{\"name\": \"h2-size\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Second-level headings.\", \"description_de\": \"Überschriften der zweiten Ebene.\"}",
+        "{\"name\": \"h3-size\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Third-level headings.\", \"description_de\": \"Überschriften der dritten Ebene.\"}",
+        "{\"name\": \"h4-size\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Fourth-level headings.\", \"description_de\": \"Überschriften der vierten Ebene.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-text-3xl\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Page titles and first-level headings.\", \"description_de\": \"Seitentitel und Überschriften der ersten Ebene.\"}",
+      "to": [
+        "{\"name\": \"tpl-text-3xl\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Title of the page for addresses that do not exist (404).\", \"description_de\": \"Titel der Seite für Adressen, die es nicht gibt (404).\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-leading-tight\", \"group\": \"text\", \"kind\": \"number\", \"description\": \"Line height of headings.\", \"description_de\": \"Zeilenhöhe der Überschriften.\"}",
+      "to": [
+        "{\"name\": \"line-height-tight\", \"group\": \"text\", \"kind\": \"number\", \"description\": \"Line height of headings.\", \"description_de\": \"Zeilenhöhe der Überschriften.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-tracking-caps\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Letter spacing of fifth-level headings and code labels.\", \"description_de\": \"Laufweite der Überschriften fünfter Ebene und der Code-Beschriftungen.\"}",
+      "to": [
+        "{\"name\": \"tpl-tracking-caps\", \"group\": \"text\", \"kind\": \"length\", \"description\": \"Letter spacing of code labels.\", \"description_de\": \"Laufweite der Code-Beschriftungen.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-surface-code\", \"group\": \"surfaces\", \"kind\": \"color\", \"description\": \"Ground of code blocks.\", \"description_de\": \"Hintergrund von Code-Blöcken.\"}",
+      "to": [
+        "{\"name\": \"code-background\", \"group\": \"surfaces\", \"kind\": \"color\", \"description\": \"Ground of code blocks.\", \"description_de\": \"Hintergrund von Code-Blöcken.\"}",
+        "{\"name\": \"tpl-surface-code\", \"group\": \"surfaces\", \"kind\": \"color\", \"description\": \"Ground of the sample output of a form.\", \"description_de\": \"Hintergrund der Beispielausgabe eines Formulars.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-rule-strong\", \"group\": \"surfaces\", \"kind\": \"color\", \"description\": \"Colour of stronger lines: table heads, separators.\", \"description_de\": \"Farbe kräftigerer Linien: Tabellenköpfe, Trenner.\"}",
+      "to": [
+        "{\"name\": \"tpl-rule-strong\", \"group\": \"surfaces\", \"kind\": \"color\", \"description\": \"Colour of stronger lines: separators, diagrams.\", \"description_de\": \"Farbe kräftigerer Linien: Trenner, Diagramme.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-radius-sm\", \"group\": \"surfaces\", \"kind\": \"length\", \"description\": \"Small corner radius: list rows, highlights, nested callouts.\", \"description_de\": \"Kleiner Eckenradius: Listenzeilen, Markierungen, verschachtelte Callouts.\"}",
+      "to": [
+        "{\"name\": \"tpl-radius-sm\", \"group\": \"surfaces\", \"kind\": \"length\", \"description\": \"Small corner radius: list rows, highlights.\", \"description_de\": \"Kleiner Eckenradius: Listenzeilen, Markierungen.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-radius-md\", \"group\": \"surfaces\", \"kind\": \"length\", \"description\": \"Medium corner radius: callouts, buttons, panels.\", \"description_de\": \"Mittlerer Eckenradius: Callouts, Buttons, Panels.\"}",
+      "to": [
+        "{\"name\": \"tpl-radius-md\", \"group\": \"surfaces\", \"kind\": \"length\", \"description\": \"Medium corner radius: buttons, panels, code titles.\", \"description_de\": \"Mittlerer Eckenradius: Buttons, Panels, Code-Titel.\"}"
+      ]
+    },
+    {
+      "from": "{\"name\": \"tpl-accent-bar\", \"group\": \"surfaces\", \"kind\": \"length\", \"description\": \"Width of the accent bar at callouts, quotes and the current entry.\", \"description_de\": \"Breite des Akzentbalkens an Callouts, Zitaten und dem aktuellen Eintrag.\"}",
+      "to": [
+        "{\"name\": \"tpl-accent-bar\", \"group\": \"surfaces\", \"kind\": \"length\", \"description\": \"Width of the accent bar at marked code lines and the current entry.\", \"description_de\": \"Breite des Akzentbalkens an markierten Code-Zeilen und dem aktuellen Eintrag.\"}"
+      ]
+    }
+  ]
+}

@@ -482,3 +482,34 @@ eine Kopie, und Basis blendete den Schalter „Schriften des Themes“ bei ihr a
   Gegenprobe am Handbuch von vor B7 (2dfc87e): genau die zwei alten Namen, in beiden Sprachen. Im heutigen Handbuch waren drei
   Stellen falsch, zwei davon seit dem 13.11.: „Eingeschaltet“ (Mehrsprachigkeit aktiv), „Im Inhalt“ (Ohne Position) und „auf der
   Platte“ (Festplatte).
+
+## Nach 1.3.0: Variablen der Vorlage ohne Wirkung (2026-12-03)
+
+Gefunden beim Umstellen des Example-Projekts für `qc-example`, nach dem Release: Mit QuartzHub Basis liest niemand mehr 14 der 75
+Variablen der Vorlage (zwölf Callout-Farben, `--tpl-text-2xl`, `--tpl-leading-tight`); gezählt über alle Stylesheets, das Theme
+und die Werte der übrigen Variablen des Pakets (mit der Vorlage davor: 0). `content.scss` und `callouts.scss` waren ihre einzigen
+Leser, B3 hat die Regeln ins Theme gezogen, die Variablen blieben. Folgen: Zeilen unter Stile ▸ Variablen ohne Wirkung, auch in der
+Grundvorlage vom 3. Dezember, und „Auf eigenes Theme umstellen…“ in 1.3.0 ließ eine eigene Callout-Farbe ohne ein Wort zurück (aus
+dem Code gelesen, nicht an 1.3.0 gemessen). B6c hatte das nicht gesehen, weil Example nur ausgelieferte Werte trägt.
+
+- **Umstellen** (`ThemeMigrationVariables`): Ein geänderter Wert zieht unter Obsidians Namen in den Block `variables`
+  (`--tpl-callout-note` → `--callout-default`, `-abstract` → `-summary`, `-failure` → `-fail`, `-danger` → `-error`, Überschriften
+  → `--h1-size` bis `--h4-size`, `--line-height-tight`, `--p-spacing`, `--heading-spacing`, `--code-background`), `var(--secondary)`
+  darin als `var(--text-accent)`. „Geändert“ heißt anders als ausgeliefert; die Werte waren in allen elf Fassungen der Vorlage gleich.
+  Was danach nirgends im Projekt mehr steht (breit gesucht: Stylesheets, Frames, statische Dateien, Themes, Config), entfällt.
+  Was nur noch um die Notiz herum wirkt (`--tpl-space-md` …), nennt das Sheet, wenn es geändert war. Eine von Hand geänderte
+  `callouts.scss` bleibt samt ihren Variablen.
+- **Die Titelgröße zieht nicht mit:** Der Block steht je Modus und schlüge die kleinere `--inline-title-size` auf dem Telefon.
+- **Die Beschreibung der Vorlage** (`quartz-variables` in `foundation.scss`) nennt statt der weggefallenen Obsidians Variablen: Die
+  Gruppe „Callouts“ bleibt, ihre Zeilen setzen den Wert des Themes. Sätze, die nur noch halb stimmten, sind neu. Vorlage und
+  Umstellen schreiben dieselben Zeilen (`Resources/theme-basis/website/variables.json`, `scripts/template-theme-variables.mjs`).
+- **Gemessen** an einer Kopie des Example-Projekts vor dem Umstellen, Tip und Danger in fremden Farben, h2 2,5 rem,
+  `--tpl-space-md` 1,1 rem: Sheet „3 geänderte … ziehen ins Theme“, „14 … entfallen“, Hinweis `--tpl-space-md`; danach Chrome am Bau
+  hell Tip `rgb(170, 0, 170)`, Danger `rgb(0, 68, 0)`, dunkel `rgb(255, 102, 255)` und `rgb(136, 255, 136)`, h2 40 px;
+  `foundation`, `content` und `callouts.scss` gleich denen der neuen Vorlage. `--callout-error` im Inspektor geändert und
+  gespeichert: steht im Theme, nicht in `_quartzcontrol.scss`.
+- **Prüfung:** `ThemeMigrationTests.theBasisTemplateHasNoVariableWithoutEffect`, an der Vorlage vom 3. Dezember rot.
+- **Nicht repariert:** Projekte, die zwischen 1.3.0 und der neuen Vorlage angelegt oder umgestellt wurden, behalten die 14 Zeilen.
+  Sie stören nicht; die Farben ändert man dort unter `--callout-…` bei „Alle Theme- und Build-Variablen“.
+- **Nebenbei gesehen, nicht geändert:** Der Sprung zu einer Variablen (Inspektor, „Von dir geändert“) öffnet die Gruppen der Vorlage
+  nicht (`StylesPage.navigateToVariable` kennt nur Quartz' Gruppen).

@@ -197,6 +197,8 @@ Cache; der Name des Repos ist Adresse und bleibt). Ändert sich eine Vorlage, am
   Paket trägt ein neueres `createdAt` als das alte, sonst gewinnt ein Cache;
 - seit 2026-12-02 trägt die Grundvorlage das eigene Theme „QuartzHub Basis“ (`scripts/template-own-theme.mjs`); Fassungen
   bis 1.2.1 bekommen daraus ein Projekt ohne Theme-Ordner (entschieden, decisions/eigenes-theme.md, B6d);
+- wer an Stylesheets oder Theme der Vorlage etwas ändert, lässt `ThemeMigrationTests` laufen (keine Variable ohne Wirkung; nach 1.3.0
+  waren es 14) und hält die Zahlen in der README des Repos gegen das Manifest;
 - die README des Repos nennt QuartzHub;
 - `createdBy.app` alter Pakete und die Marker `QuartzControl:syntax:` sind Format und bleiben;
 - **die Example-Vorlage** `qc-example.qtpl` baut auf der Grundvorlage auf und wird mit ihr neu erzeugt
