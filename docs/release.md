@@ -32,6 +32,11 @@
 > `CoreUpdate.testedQuartz` vorher auf 5.3.1 gehoben (Kern-Update des Handbuch-Demos über die Seite Updates). Aufgefallen: Das
 > Handbuch-Vault liegt jetzt unter `~/Documents/Obsidian/QuartzHub-Handbuch`; die Skripte suchten es am alten Ort (8ce56e8).
 >
+> **Durchlaufen am 2026-12-03 für 1.3.0** (Tag auf 818c3f5, Build 8). `qc-basic` mit „QuartzHub Basis“ am selben Tag ins
+> Vorlagen-Repo (5a6b755), navigations 0.7.1 in `sameCode` (a5eb1fd). Das Handbuch blieb auf dem Stand davor. Aufgefallen erst nach
+> dem Hochladen: 14 Variablen der Vorlage wirkten nicht mehr (Punkt 10, decisions/eigenes-theme.md, „Nach 1.3.0“), deshalb 1.3.1.
+> `-QHOpenProject` gibt es nur im Debug-Bau; der Release-Bau öffnet ein Projekt über ein Wegwerf-Profil mit `projects.json`.
+>
 > Aufgefallen 2026-11-14: QuartzHub-Web hatte weder `origin` noch ein Ziel „GitHub Pages“ (Punkt 9);
 > der installierte QuartzHub fragte beim ersten Zugriff auf den GitHub-Zugang nach dem Schlüsselbund
 > („Immer erlauben“); „Jetzt veröffentlichen“ wird erst nach einem Build oder Diff aktiv; das

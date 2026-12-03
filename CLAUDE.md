@@ -241,6 +241,8 @@ Review) stehen dort in `../QuartzControl/docs/decisions/conventions-full.md` unt
   (Ordner, ZIP, Vault; `ThemeExport`, mit Liste dessen, was nur auf der Website gilt). B6: Die Config bleibt Quelle, der Weg ohne
   eigenes Theme bleibt; der Vorlagenteil „Theme“ trägt den Ordner, „Auf eigenes Theme umstellen…“ unter Stile ▸ Themes
   (`ThemeMigration`), die Grundvorlage trägt QuartzHub Basis (`scripts/template-own-theme.mjs`, hochgeladen erst beim Release).
+  Erschienen mit 1.3.0 am 2026-12-03. Danach: Das Umstellen nimmt geänderte `--tpl-…`-Werte unter Obsidians Namen mit und räumt
+  wirkungslose ab, Vorlage ohne sie (`ThemeMigrationVariables`, `scripts/template-theme-variables.mjs`; kommt mit 1.3.1).
   B7: Handbuch Teil 5.6 „Themes“ (Dateiname bleibt wegen der Links älterer Fassungen), Aufnahmen über `handbook-shots.sh`. Plan B ist fertig.
 
 ## Arbeitsweise
