@@ -509,6 +509,10 @@ dem Code gelesen, nicht an 1.3.0 gemessen). B6c hatte das nicht gesehen, weil Ex
   `foundation`, `content` und `callouts.scss` gleich denen der neuen Vorlage. `--callout-error` im Inspektor geändert und
   gespeichert: steht im Theme, nicht in `_quartzcontrol.scss`.
 - **Prüfung:** `ThemeMigrationTests.theBasisTemplateHasNoVariableWithoutEffect`, an der Vorlage vom 3. Dezember rot.
+- **Variablen des Themes ohne Wirkung:** Gemessen am Bau (`eigenes-theme-harness/effect.mjs`, jede auf einen fremden Wert gesetzt,
+  60 Seiten, dazu Titel, h1 und `important` einzeln; `:hover` nicht): nur `--callout-border-width` und `--callout-border-opacity`
+  bewegen nichts, weil das Theme den Rand selbst zeichnet. Sie stehen noch im Theme und fehlen in den Tabellen der Example-Vault.
+  Die Code-Farben der Website kommen mit Theme aus `--code-…`, nicht mehr aus den fünf Korrekturen in `content.scss`.
 - **Nicht repariert:** Projekte, die zwischen 1.3.0 und der neuen Vorlage angelegt oder umgestellt wurden, behalten die 14 Zeilen.
   Sie stören nicht; die Farben ändert man dort unter `--callout-…` bei „Alle Theme- und Build-Variablen“.
 - **Nebenbei gesehen, nicht geändert:** Der Sprung zu einer Variablen (Inspektor, „Von dir geändert“) öffnet die Gruppen der Vorlage

@@ -66,6 +66,8 @@ Je Befehl eine Zeile; was ein Skript genau tut, steht in seinem Kopf.
   die Dateien heißen `check-export.*` und gehen an dasselbe `check:export -- --files`
 - `node scripts/strings.mjs add <schlüssel> --de "…" --en "…" [--comment "…"]` — neuer Text; `remove <schlüssel> …` nimmt
   Texte heraus, die kein Aufruf mehr nennt (`qh-check i18n --unused` listet sie)
+- `Runtime/node/bin/node scripts/example-variables.mjs <projekt> [--check]` — die Variablen-Tabellen der Example-Vault neu aus den
+  Stylesheets und dem Theme des Example-Projekts (Nachfolger von QuartzControls `variable-docs.mjs`); nach jeder Änderung der Gestaltung
 - `scripts/handbook-demo.sh` — Demo-Projekt für die Handbuch-Aufnahmen unter `/Users/Shared/QuartzHub-Demo`
   (Kopie von QuartzHub-Web, Inhalt aus dem Vault kopiert, Profile für hell und dunkel, neutrale git-Identität,
   quartz-forms aus GitHub mit zwei Formularen, die nichts senden; braucht dafür Netz)
