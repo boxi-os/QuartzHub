@@ -162,13 +162,20 @@ struct StylesPage: View {
                    openPlugins: $varOpenPlugins, openTemplateGroups: $varOpenTemplateGroups)
   }
 
-  /// A chip in the inspector jumps to a variable: select it, open its group, put its name in the
-  /// search, and scroll to its row.
+  /// A chip in the inspector jumps to a variable: select it, open the group its row is in (Quartz's
+  /// catalogue, the template's, or the list of all the others, there with its name in the search),
+  /// and scroll to it. The search covers neither catalogue, so for their variables it stays as it is.
   private func navigateToVariable(_ key: String) {
     varSelected = key
-    if let def = CssVariables.definition(key) { varOpenGroups = VariablesPlace.adding(varOpenGroups, def.group) }
-    varAllOpen = true
-    varQuery = key
+    if let def = CssVariables.definition(key) {
+      varOpenGroups = VariablesPlace.adding(varOpenGroups, def.group)
+    } else if let part = model.templateVariables.flatMap({ PluginVariablesSection.sections($0) })?
+      .first(where: { $0.variables.contains { $0.name == key } }) {
+      varOpenTemplateGroups = VariablesPlace.adding(varOpenTemplateGroups, part.id)
+    } else {
+      varAllOpen = true
+      varQuery = key
+    }
     varScroll = key
   }
 

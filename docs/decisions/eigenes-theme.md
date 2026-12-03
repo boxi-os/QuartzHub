@@ -515,5 +515,7 @@ dem Code gelesen, nicht an 1.3.0 gemessen). B6c hatte das nicht gesehen, weil Ex
   Die Code-Farben der Website kommen mit Theme aus `--code-…`, nicht mehr aus den fünf Korrekturen in `content.scss`.
 - **Nicht repariert:** Projekte, die zwischen 1.3.0 und der neuen Vorlage angelegt oder umgestellt wurden, behalten die 14 Zeilen.
   Sie stören nicht; die Farben ändert man dort unter `--callout-…` bei „Alle Theme- und Build-Variablen“.
-- **Nebenbei gesehen, nicht geändert:** Der Sprung zu einer Variablen (Inspektor, „Von dir geändert“) öffnet die Gruppen der Vorlage
-  nicht (`StylesPage.navigateToVariable` kennt nur Quartz' Gruppen).
+- **Der Sprung zu einer Variablen** (Inspektor, „Von dir geändert“ und die Verweise) öffnete die Gruppen der Vorlage nicht, sondern „Alle
+  Theme- und Build-Variablen“ mit dem Namen in der Suche und „Keine zusätzlichen Variablen gefunden“. Seit 2026-12-03 öffnet er die Gruppe, in der
+  die Zeile steht, und rührt die Suche nur für Variablen aus „Alle …“ an (`StylesPage.navigateToVariable`; gemessen an einer Kopie des
+  Example-Projekts mit `--tpl-icon-sm`, `--tpl-focus-color` und `--secondary`).

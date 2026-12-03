@@ -128,6 +128,12 @@ struct PluginVariablesSection: View {
     return parts.filter { !$0.variables.isEmpty }
   }
 
+  /// The template's groups, cut the same way: what the list shows and what a jump opens.
+  static func sections(_ catalog: TemplateVariables.Catalog) -> [Part] {
+    sections(PluginVariables.Plugin(name: "", displayName: nil, groups: catalog.groups, variables: catalog.variables, described: true),
+             catalog.variables)
+  }
+
   private func row(_ plugin: PluginVariables.Plugin, _ variable: PluginVariables.Variable) -> some View {
     let key = PluginVariableKey.make(plugin.name, variable.name)
     return PluginVariableRowView(variable: variable, model: model, selected: place.selected.wrappedValue == key) {

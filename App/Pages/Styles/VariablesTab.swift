@@ -176,9 +176,7 @@ struct VariablesTab: View {
     if let catalog = model.templateVariables {
       Section {
         Note(L10n.t("styles.variables.templateDescription", ["source": catalog.source]))
-        ForEach(PluginVariablesSection.sections(PluginVariables.Plugin(name: "", displayName: nil, groups: catalog.groups,
-                                                                        variables: catalog.variables, described: true), catalog.variables),
-                id: \.id) { part in
+        ForEach(PluginVariablesSection.sections(catalog), id: \.id) { part in
           let keys = part.variables.map(\.name)
           Fold(isExpanded: VariablesPlace.member(place.openTemplateGroups, part.id)) {
             ForEach(part.variables, id: \.name) { variable in
