@@ -26,6 +26,7 @@ enum PluginDescriptions {
     case "encrypted-pages": L10n.t("pluginDescriptions.encrypted-pages")
     case "stacked-pages": L10n.t("pluginDescriptions.stacked-pages")
     case "alias-redirects": L10n.t("pluginDescriptions.alias-redirects")
+    case "short-permalinks": L10n.t("pluginDescriptions.short-permalinks")
     case "content-index": L10n.t("pluginDescriptions.content-index")
     case "favicon": L10n.t("pluginDescriptions.favicon")
     case "og-image": L10n.t("pluginDescriptions.og-image")

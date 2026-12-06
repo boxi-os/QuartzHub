@@ -43093,6 +43093,25 @@
         }
       }
     },
+    "pluginDescriptions.short-permalinks" : {
+      "comment" : "Plugins ▸ Installiert: Beschreibung von short-permalinks (seit Quartz 5.5 in der Standard-Config)",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt Notizen eine kurze Adresse (/s/…) und einen Button, der sie kopiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gives notes a short address (/s/…) and a button that copies it."
+          }
+        }
+      }
+    },
     "pluginDescriptions.spacer" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
