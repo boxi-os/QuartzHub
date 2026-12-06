@@ -26,6 +26,10 @@ public struct QuartzFeatures: Equatable, Sendable {
   /// `componentResources` none while it is on, and its unset `fontOrigin` follows `theme` (`fontOriginOf`
   /// declared in fonts.ts; #2741).
   public var fontsFollowTheme: Bool = false
+  /// Quartz 5.5: `quartz sync` sets `content/` aside during the pull only when it is a link (a vault); a real
+  /// folder stays, so a dev server beside it sees no notes vanish. Read from `quartz/cli/handlers.js`, which
+  /// declares `isSymlink` and asks it for the content folder (`Sync.movesContent`).
+  public var syncKeepsContent: Bool = false
   /// The installed `@quartz-themes/core` declares `resolveTheme` (3.x, pinned by Quartz 5.2.1): a
   /// theme is a name, a repo, an address or a file, loaded at build time (`ThemeFetch`). Read from
   /// `node_modules`, so it says what the next build runs, not what package.json asks for.
@@ -76,6 +80,10 @@ public struct QuartzFeatures: Equatable, Sendable {
     let themesTypes = NodePath.join(project, "node_modules", "@quartz-themes", "core", "dist", "index.d.ts")
     if let data = try? Posix.read(themesTypes), data.count < 1_000_000 {
       features.themesCore3 = JSText.split(String(decoding: data, as: UTF8.self), "\n").contains { $0.hasPrefix("declare function resolveTheme(") }
+    }
+    // `const setAside = await isSymlink(contentFolder)` in handleSync; before 5.5 it stashed the folder whatever it was.
+    if let data = try? Posix.read(NodePath.join(project, "quartz", "cli", "handlers.js")), data.count < 1_000_000 {
+      features.syncKeepsContent = String(decoding: data, as: UTF8.self).contains("await isSymlink(contentFolder)")
     }
     // The declarations, not the comments around them: `prefetch?: "viewport" | …`.
     if let data = try? Posix.read(NodePath.join(project, "quartz", "cfg.ts")), data.count < 1_000_000 {

@@ -48,6 +48,28 @@ import Testing
   }
 
   /// A CLI that does not answer ends at the deadline, with its sentence, and the helper goes.
+  /// Quartz 5.5 (fdc0d08) sets `content/` aside only when it is a link; the lines are 5.4.2's and 5.5.0's handleSync.
+  @Test func whetherTheSyncTakesTheNotesAway() throws {
+    let scratch = try HostPathTests.Scratch()
+    let project = scratch.path
+    _ = try scratch.dir("quartz/cli")
+    let handlers = "\(project)/quartz/cli/handlers.js"
+    // No content folder, no handlers.js: moved, the safe answer.
+    #expect(Sync.movesContent(project: project))
+    _ = try scratch.dir("content")
+    #expect(Sync.movesContent(project: project))
+    try Posix.write(handlers, Data("  await stashContentFolder(contentFolder)\n\n  if (argv.pull) {\n".utf8))
+    #expect(Sync.movesContent(project: project))
+    try Posix.write(handlers, Data("  const setAside = await isSymlink(contentFolder)\n  if (setAside) await stashContentFolder(contentFolder)\n".utf8))
+    #expect(!Sync.movesContent(project: project))
+    #expect(QuartzFeatures.read(project: project).syncKeepsContent)
+    // A vault link is still set aside by 5.5.
+    _ = try scratch.dir("vault")
+    try FileManager.default.removeItem(atPath: "\(project)/content")
+    try Posix.symlink("\(project)/vault", "\(project)/content")
+    #expect(Sync.movesContent(project: project))
+  }
+
   @Test func aSyncThatHangsEnds() async throws {
     let golden = try GitGolden()
     try SnapshotStoreTests.Harness.write(golden.path("bin/npx"), "#!/bin/sh\nprintf '%s' \"$GIT_ASKPASS\" > '\(golden.path("askpass-path"))'\nsleep 30\n")

@@ -110,10 +110,15 @@ final class GitSyncModel {
     notice = nil
     let environment = await environment()
     let path = path, token = AppDeploy.connections().gitToken
-    let (answer, resumes) = await AppServices.shared.builds.pausingServer(projectId: project.id, project: path) {
+    let sync: @Sendable () async -> Sync.Result = {
       await Sync.run(project: path, direction: direction, options: Sync.Options(commit: commit, message: message),
                      environment: environment, token: token)
     }
+    // Only while the sync takes the notes away (Quartz before 5.5, or a vault link): otherwise the server
+    // goes on and builds what the pull changed, like any other edit.
+    let (answer, resumes) = Sync.movesContent(project: path)
+      ? await AppServices.shared.builds.pausingServer(projectId: project.id, project: path, sync)
+      : (await sync(), false)
     // First, where it is seen: git's output below it can be long.
     result = Outcome(success: answer.success, output: (resumes ? L10n.t("gitSync.serverPaused") + "\n\n" : "") + answer.output)
     busy = nil

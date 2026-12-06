@@ -67,6 +67,15 @@ public enum Sync {
     return Result(success: result.success && !reportedInProse, output: prelude + output)
   }
 
+  /// Whether `quartz sync` takes `content/` away while it runs, so that a dev server beside it sees the notes
+  /// vanish and come back (`BuildService.pausingServer`). Up to Quartz 5.4 it always did; since 5.5 only a
+  /// content folder that is a link (a vault). An unreadable folder counts as moved: pausing costs a restart,
+  /// not pausing a half-built site.
+  public static func movesContent(project: String) -> Bool {
+    guard let status = try? ContentFolder.status(project: project), !status.isSymlink else { return true }
+    return !QuartzFeatures.read(project: project).syncKeepsContent
+  }
+
   /// One `rev-parse` for every project that is not shallow.
   static func completeHistory(_ project: String, _ environment: ToolEnvironment, _ templateRepository: String,
                               _ timeout: Duration) async -> String {
