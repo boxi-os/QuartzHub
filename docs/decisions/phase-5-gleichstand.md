@@ -3697,3 +3697,45 @@ wartender Start, den „Stoppen“ absagt, und ein Start, den jemand währenddes
 ihrer ersten Zeile. Gemessen an derselben Kopie: kein Server während des Syncs, danach derselbe Port, 146 Seiten, `/` 200. Kerntests
 `aSyncPausesTheServerAndStartsItAgain`, `aStartDuringASyncWaitsForIt`. Nicht abgedeckt: ein einmaliger Build neben dem Sync und ein Server,
 den QuartzHub nicht gestartet hat.
+
+## Quartz 5.5 (2026-12-06)
+
+Quartz 5.5.0 (2026-12-05, 24 Commits nach 5.4.2) gegen QuartzHub gelesen, mit `testedQuartz` 5.4.2 (Updates bot es nur mit
+„Trotzdem auf …“ an).
+
+- **`quartz sync` lässt `content/` stehen** (fdc0d08): Beiseite gelegt wird der Ordner nur noch, wenn er ein Link ist (ein
+  Vault); ein echter Ordner bleibt, und `git pull --autostash` behält ungespeicherte Änderungen. Der Grund für die Pause der
+  Vorschau (oben, „Git-Sync hält die Vorschau an“) entfällt damit für echte Ordner. `Sync.movesContent` fragt das Projekt:
+  ein Link, oder ein `handlers.js` ohne `await isSymlink(contentFolder)` (`QuartzFeatures.syncKeepsContent`), heißt
+  weiter pausieren; sonst läuft der Server durch und baut, was der Pull ändert, wie jede andere Änderung.
+- **Neues Plugin short-permalinks** in der Standard-Config und allen Vorlagen von `quartz create` (`optIn: true`, Layout
+  `beforeBody`, Priorität 25): nur Notizen mit `shortlink: true` bekommen eine kurze Adresse. Bestehende Projekte bekommen
+  es mit dem Kern-Update nicht (die Config gehört dem Projekt). Beschreibung unter Plugins neu (`pluginDescriptions.short-permalinks`).
+  Sein `optionSchema` führt die alten Namen `hashLength` und `frontmatterKey` neben `idLength` und `property` und dazu
+  `showUrl`, das die `.d.ts` nicht kennen; die Options-Form zeigt alle sieben. Das ist das Schema des Plugins, nicht QuartzHubs.
+- **Eingeklappte Callouts** (abe1887): Ränder aus `custom.scss` hielten sie offen; Quartz' eigene Regel setzt sie jetzt mit
+  `!important` in seiner Schicht. QuartzHub Basis lässt das Einklappen bei Quartz.
+- **obsidian-flavored-markdown 2.5.5** bindet SVG-Dateien als `<img>` ein statt als `<object>`; damit fällt dessen Stylesheet
+  weg (gui-test: eine Datei weniger). Der Export behandelt `<object>` nicht eigens.
+- **Ohne Folgen für QuartzHub:** RSS sortiert Seiten ohne eigenes Datum nach hinten (`rssLimit` liest `QuartzFacts`); die
+  Meldung über Links ohne Seite nennt Index-Seiten nicht mehr (QuartzHub wertet sie nicht aus); `@quartz-themes/core` 3.3.0
+  (Bildgrößen mit Theme, Themes aus Obsidians Archiv); Plugin-Updates mit neuen Optionen, die das Options-Schema von selbst zeigt.
+
+**Gemessen** an einer Wegwerf-Kopie von gui-test (ohne Ziele und `origin`, Frames und quartz-forms auf Kopien), über die Seite
+Updates mit „Trotzdem auf 5.5.0 aktualisieren“ von 5.4.2 gehoben (Merge „Merge Quartz 5.5.0 (via QuartzHub)“, Konflikte in
+`package.json` und `package-lock.json` wie vorgesehen gelöst, `npm install`): `npx quartz build` Exit 0, 585 Dateien statt
+586 (das `<object>`-Stylesheet), dieselben 146 Seiten; `qh-check quartz-facts` Exit 0, ohne Unterschied zu 5.4.2;
+`qh-check option-schema` 58 Plugins, 333 statt 329 Optionen, 0 unsichtbar (og-image `imageFormat`, comments `optIn` und
+`property`, note-properties `maxValueHeight`); `qh-check export-book --offline --pdf` gegen den Export des 5.4.2-Builds:
+`book.html` byteweise gleich, PDF 17 Seiten. `plugin doctor` meldet dasselbe wie unter 5.4.2.
+
+Git-Sync an derselben Kopie mit einem lokalen bare-Repo als `origin` und einer Notiz, die ein zweiter Klon dorthin gepusht hatte,
+bei laufender Vorschau: „Pull“ ohne Pause, derselbe Serverprozess, `/` durchgehend 200, die neue Notiz nach rund 2 s unter
+ihrer Adresse, danach 147 Seiten (146 und die neue). Die Notiz blieb im Ordner (vor 5.5 löschte der zweite Rechner sie wieder).
+Der Weg mit Pause (Link oder älteres Quartz) ist der vom 2026-12-03; die Entscheidung dazwischen prüft
+`SyncTests.whetherTheSyncTakesTheNotesAway` mit den Zeilen aus 5.4.2 und 5.5.0. Nicht an der App gemessen: ein Sync mit Vault-Link.
+
+short-permalinks in der Kopie eingetragen wie in Quartz' Standard-Config: Plugins ▸ Installiert unter „Vor dem Inhalt“, Priorität 25,
+die Optionen im Inspektor.
+
+Danach `CoreUpdate.testedQuartz` auf 5.5.0.
