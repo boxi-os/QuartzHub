@@ -3739,3 +3739,38 @@ short-permalinks in der Kopie eingetragen wie in Quartz' Standard-Config: Plugin
 die Optionen im Inspektor.
 
 Danach `CoreUpdate.testedQuartz` auf 5.5.0.
+
+## Quartz 5.6: Code-Farben mit Opal (2026-12-19)
+
+Quartz 5.6.0 ist noch nicht erschienen (Release-PR #2768 offen); gelesen auf dem Branch `v5`. `syntax-highlighting` 2.0 färbt
+Code mit Opal statt mit Shiki: Prisms Tokens (`<span class="token keyword">`), gefärbt über Obsidians `--code-*`, deren
+Standardwerte das Plugin in `@layer quartz-base` auf `:where(:root)` setzt. `theme` und `keepBackground` gelten nur noch mit
+`engine: shiki`; eine Config, die nur `theme: github-light/github-dark` nennt, bekommt Opal. qc-basics Korrekturen
+(`pre span[style*="--shiki-light:#…"]`) treffen dann nichts mehr.
+
+**Wann es ankommt:** mit dem Kern-Update, nicht mit einem Plugin-Update. Das Plugin steht in der `package.json` des Kerns
+(5.5.0 `^1.0.5`, `v5` `^2.1.0`) und nicht im Lockfile; `npx quartz plugin install --latest syntax-highlighting` antwortet unter
+5.4.2 „syntax-highlighting is not installed“, `--latest --dry-run` führt es nicht auf.
+
+**Gemessen** an einer Wegwerf-Kopie von gui-test (Quartz 5.4.2, Frames und quartz-forms auf Kopien), `syntax-highlighting` 2.1.2
+mit npm hineingelegt, in Chrome, 30 Seiten mit 165 Codeblöcken (Messgeschirr in [`code-farben-harness/`](code-farben-harness/)).
+Textstücke im Code unter 4,5:1:
+
+| Bau | hell | dunkel |
+|---|---|---|
+| 1.0.5 (Shiki), wie heute | 0 von 6463 | 0 von 6463 |
+| 2.1.2 (Opal), Config unverändert | 2302 von 7684 | 337 von 7684 |
+| 2.1.2, dazu die zehn `--code-*` aus QuartzHub Basis auf `:root` | 0 | 0 |
+| 2.1.2 mit `engine: shiki` | 0 von 6463 | 0 von 6463 |
+
+Hell am schlechtesten: function `#e0ac00` 1,83, property `#00bfbc` 2,01, string `#08b94e` 2,28, dann operator und tag 3,68,
+keyword 3,88, value 4,34, alle auf `#f0f0ee`. Dunkel nur operator und tag, `#fb464c` auf `#2e2e2e`, 3,93.
+
+Die Testnotiz mit zwölf Sprachen zeigte dazu, was schon mit Shiki darunter liegt und hier nicht behandelt ist: das Schlüsselwort
+in einer hervorgehobenen Zeile (hell 4,05, dunkel 4,04) und farbiger Inline-Code (`{:js}`, hell 3,37).
+
+**Grenzen:** gemessen auf dem Kern 5.4.2; zwischen 5.4.2 und `v5` ändern sich in `quartz/styles` nur eingeklappte Callouts und
+die Breakpoints. Ein Projekt mit QuartzHub Basis als Theme ist nicht am Bau gemessen, ebenso wenig der Export mit Opal.
+
+**Entscheidung des Nutzers (2026-12-19):** QuartzHub ergänzt die zehn Farben auf Knopfdruck, nicht ungefragt beim Update.
+`engine: shiki` einzutragen wäre kleiner, der Code folgte dann aber keinem Obsidian-Theme.

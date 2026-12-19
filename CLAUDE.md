@@ -134,6 +134,8 @@ Review) stehen dort in `../QuartzControl/docs/decisions/conventions-full.md` unt
   Bausteine aus `Design.swift`). Quelle der Messungen bleiben hier `docs/conventions.md` und
   `ui-ueberarbeitung.md`; eine neue UI-Erkenntnis aus QuartzHub mit Regel und Messung dem Nutzer für
   den Leitfaden vorschlagen, dort nur auf Wunsch ändern
+- [`code-farben-harness/`](docs/decisions/code-farben-harness/README.md) — Kontrast jedes Textstücks in Codeblöcken an einer gebauten
+  Website (Quartz 5.6, Opal statt Shiki; Ergebnisse in phase-5-gleichstand.md)
 - [`gleichstand.md`](docs/gleichstand.md) — jede Funktion von QuartzControl 1.3 und ob QuartzHub sie hat
   und an der App gemessen ist (Phase 5)
 
