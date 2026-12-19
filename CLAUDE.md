@@ -249,6 +249,9 @@ Review) stehen dort in `../QuartzControl/docs/decisions/conventions-full.md` unt
   Erschienen mit 1.3.0 am 2026-12-03. Danach: Das Umstellen nimmt geänderte `--tpl-…`-Werte unter Obsidians Namen mit und räumt
   wirkungslose ab, Vorlage ohne sie (`ThemeMigrationVariables`, `scripts/template-theme-variables.mjs`; erschienen mit 1.3.1 am 2026-12-03).
   B7: Handbuch Teil 5.6 „Themes“ (Dateiname bleibt wegen der Links älterer Fassungen), Aufnahmen über `handbook-shots.sh`. Plan B ist fertig.
+- **Code-Farben für Quartz 5.6 vorbereitet am 2026-12-19** (decisions/phase-5-gleichstand.md, „Quartz 5.6: Code-Farben mit Opal“):
+  Opal statt Shiki färbt Code schlecht lesbar, wo kein Theme aktiv ist; Updates und Stile ▸ Variablen bieten an, die zehn
+  `--code-*` von QuartzHub Basis zu ergänzen (`CodeBlockColors`). `testedQuartz` bleibt 5.5.0, bis 5.6.0 erschienen und gemessen ist.
 
 ## Arbeitsweise
 

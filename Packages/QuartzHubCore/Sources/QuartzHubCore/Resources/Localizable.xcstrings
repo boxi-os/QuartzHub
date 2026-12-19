@@ -4140,6 +4140,139 @@
         }
       }
     },
+    "codeColors.action" : {
+      "comment" : "Button of the notice about hard-to-read code colors",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code-Farben ergänzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add code colors"
+          }
+        }
+      }
+    },
+    "codeColors.done" : {
+      "comment" : "Announced and shown after the button of the code colors notice",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code-Farben ergänzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code colors added."
+          }
+        }
+      }
+    },
+    "codeColors.hint" : {
+      "comment" : "Beside the button of the code colors notice",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QuartzHub legt vorher einen Snapshot an. Danach stehen die Farben unter Stile ▸ Variablen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QuartzHub takes a snapshot first. The colors are then under Styles ▸ Variables."
+          }
+        }
+      }
+    },
+    "codeColors.notice" : {
+      "comment" : "Updates and Styles ▸ Variables: notice when the syntax-highlighting plugin uses Opal and the project has no code colors",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quartz färbt Code jetzt in Obsidians Farben. Einige davon sind mit den Stilen dieses Projekts schlecht lesbar, vor allem auf hellem Grund."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quartz now highlights code in Obsidian’s colors. Some of them are hard to read with this project’s styles, especially on a light background."
+          }
+        }
+      }
+    },
+    "codeColors.running" : {
+      "comment" : "Button of the code colors notice while it works",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird ergänzt…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding…"
+          }
+        }
+      }
+    },
+    "codeColors.snapshotHint" : {
+      "comment" : "Styles ▸ Variables: beside the button of the code colors notice",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QuartzHub legt vorher einen Snapshot an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QuartzHub takes a snapshot first."
+          }
+        }
+      }
+    },
+    "codeColors.snapshotLabel" : {
+      "comment" : "Label of the snapshot taken before the code colors are added",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code-Farben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code colors"
+          }
+        }
+      }
+    },
     "common.back" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,

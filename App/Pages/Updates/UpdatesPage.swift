@@ -8,6 +8,7 @@ struct UpdatesPage: View {
   let project: ProjectContext
 
   @State private var model: UpdatesModel
+  @State private var codeColors = CodeColorsModel()
   @Environment(\.openPage) private var openPage
   @Environment(\.unsavedGuard) private var unsaved
   /// Read by the Snapshots page: the snapshot to open there (QuartzControl's `backups.open`). The
@@ -35,6 +36,8 @@ struct UpdatesPage: View {
         }
       }
       .task { await model.reload() }
+      // The update brings the engine, so look again when one ends.
+      .task(id: model.coreBusy) { if !model.coreBusy { await codeColors.find(project.path) } }
     } inspector: {
       InspectorPageContext(page: .updates) {
         Section {
@@ -172,6 +175,7 @@ struct UpdatesPage: View {
         if !model.notesDone.isEmpty { ReleaseNotesView(sections: model.notesDone, identifier: "updates.notesDone") }
         if let doctor = model.doctorAfter { afterUpdate(doctor) }
       }
+      if codeColors.visible { CodeColorsNotice(colors: codeColors, project: project.path, busy: model.coreBusy) }
     } accessory: {
       if let core = model.core { stateBadge(core.state) }
     }

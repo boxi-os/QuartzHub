@@ -3774,3 +3774,17 @@ die Breakpoints. Ein Projekt mit QuartzHub Basis als Theme ist nicht am Bau geme
 
 **Entscheidung des Nutzers (2026-12-19):** QuartzHub ergänzt die zehn Farben auf Knopfdruck, nicht ungefragt beim Update.
 `engine: shiki` einzutragen wäre kleiner, der Code folgte dann aber keinem Obsidian-Theme.
+
+**Umgesetzt** (`CodeBlockColors` im Kern, `CodeColorsNotice` auf Updates und unter Stile ▸ Variablen): angeboten nur, wenn das
+installierte Plugin Opal als Standard nennt (`quartz.defaultOptions.engine` in seiner `package.json`, nicht die Version), die
+Config nicht `engine: shiki` sagt, kein Theme aktiv ist, eine Shiki-Korrektur im Projekt steht und keine der zehn Variablen
+gesetzt ist. Der Knopf nimmt einen Snapshot und schreibt die Werte aus `theme-basis/basis.css` in den Block `css-vars`; die
+Shiki-Korrektur bleibt, sie gilt wieder mit `engine: shiki`. „Auf eigenes Theme umstellen“ nimmt die Farben mit. Ist das Paket
+nicht lesbar, gibt es kein Angebot, und die App sagt auch nicht, dass alles gut sei.
+
+An der App gemessen (dieselbe Kopie): Hinweis auf beiden Seiten, hell und dunkel, Deutsch und Englisch; nach dem Knopf zehn
+Farben in beiden Modi unter Stile ▸ Variablen, `custom.scss` unverändert, ein Snapshot „Code-Farben“; der Bau danach
+0 von 7684 in beiden Modi.
+
+**Offen bis 5.6.0:** dasselbe nach einem echten Kern-Update auf 5.6.0, Example (QuartzHub Basis) am Bau, Codeblöcke im PDF und
+ePub, das Handbuch (Updates), dann `testedQuartz`.
