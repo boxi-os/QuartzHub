@@ -359,6 +359,29 @@ Offen aus dem Plan: einzelne Felder der Konfiguration als geerbt kennzeichnen (S
 Duplizieren und Snapshots mit den Dateien der Kette (Schritt 6: Duplizieren kopiert das Projekt samt Dateien darin, eine Basis
 außerhalb bricht; Snapshots halten nur `quartz.config.yaml`); Handbuch Teil Konfiguration.
 
+### Nachtrag: mehrere Einträge desselben Plugins (2026-12-20)
+
+Ab Quartz 5.6 (`82c62eaa`, gelesen auf `v5`) ist unter `extends` jeder weitere Eintrag der Datei für dasselbe Plugin eine eigene
+Instanz: der erste geht in den ersten der Basis, die übrigen stehen für sich. Bis 5.5 führt Quartz alle zu einem zusammen, der
+letzte gewinnt. `ConfigLayers.pluginsOverlay` kannte je Schlüssel nur einen Eintrag und schrieb bei jedem Speichern, auch nur des
+Seitentitels, die Werte des ersten über den letzten. Schon mit 5.5 überschrieb eine zweite Navigation die erste in der Datei.
+
+Jetzt ordnet `PluginPlaces` jeden Eintrag der zusammengeführten Liste seinem Platz zu; ob Quartz zusammenführt, sagt die Zahl der
+Einträge, nicht die Version. Eine weitere Instanz zu einem Plugin der Basis bekommt ein leeres `{ source }` vor sich, sonst ginge
+sie selbst in die Basis. Zwei Fälle kann die Datei nicht ausdrücken, sie werden abgelehnt, ohne zu schreiben: eine Änderung am
+zweiten Eintrag einer Basis (`Failure.extendsBaseEntry`) und eine neue Instanz, wo Quartz sie verschluckt
+(`Failure.extendsOneInstance`; gefragt wird Quartz mit der neuen Datei). „Eigene Einstellungen entfernen“ lässt weitere Instanzen stehen.
+
+Gemessen mit `ConfigFile.write` und `read` gegen das echte Quartz, je 144 zufällige Änderungen (Titel, hinzufügen, Optionen ersetzen,
+entfernen, umschalten; recent-notes aus der Basis und navigations nur in der Datei, 0 bis 2 Einträge am Anfang):
+
+| | `v5` (`82c62eaa`) | 5.5.0 |
+| --- | --- | --- |
+| vorher | 39 falsch | 20 falsch |
+| jetzt | 0 falsch | 0 falsch, 17 neue Instanzen abgelehnt |
+
+Nicht gemessen: an der App.
+
 ## A3, Schritt 5: Felder als geerbt kennzeichnen (2026-12-02)
 
 Auf Konfiguration ▸ Website steht unter jedem Feld, woher sein Wert kommt (`ConfigLayers.origin`): „Geerbt“, wenn eine Basis ihn

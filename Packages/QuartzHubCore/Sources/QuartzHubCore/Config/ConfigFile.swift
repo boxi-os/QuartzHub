@@ -30,6 +30,11 @@ public enum ConfigFile {
     case extendsUnreadable(reason: String)
     /// The chain has a base fetched over https: QuartzHub shows it and leaves the file to the user.
     case extendsRemote(url: String)
+    /// A base lists the plugin more than once, and the change is to a further one of them: only the
+    /// base itself can say that.
+    case extendsBaseEntry(name: String)
+    /// More than one instance of a plugin, and this Quartz merges them into one (before 5.6).
+    case extendsOneInstance(name: String)
 
     public var message: String {
       switch self {
@@ -40,6 +45,8 @@ public enum ConfigFile {
       case .pluginEntryInvalid(let index): L10n.t("main.configPluginEntryInvalid", ["index": String(index)])
       case .extendsUnreadable(let reason): L10n.t("config.extends.unreadable", ["reason": reason])
       case .extendsRemote(let url): L10n.t("config.extends.remote", ["url": url])
+      case .extendsBaseEntry(let name): L10n.t("config.extends.baseEntry", ["name": name])
+      case .extendsOneInstance(let name): L10n.t("config.extends.oneInstance", ["name": name])
       }
     }
   }
@@ -189,7 +196,20 @@ public enum ConfigFile {
     for (source, key) in zip(sources, extending.keys) { if let key { keys[ConfigLayers.sourceKey(source)] = key } }
     if let url = extending.remoteFiles.first { throw Failure.extendsRemote(url: url) }
     let before = try shape(extending.effective)
-    let next = ConfigLayers.overlay(own: own, before: before, after: config, base: extending.base) { keys[ConfigLayers.sourceKey($0)] }
+    let next = try ConfigLayers.overlay(own: own, before: before, after: config, base: extending.base) { keys[ConfigLayers.sourceKey($0)] }
+    // A further instance: whether this Quartz keeps it or merges it into the first (before 5.6, the
+    // last winning without a word), Quartz says itself.
+    func count(_ plugins: [PluginEntry]) -> [String: Int] {
+      plugins.reduce(into: [:]) { counts, entry in if let key = keys[ConfigLayers.sourceKey(entry.source)] { counts[key, default: 0] += 1 } }
+    }
+    let had = count(before.plugins), wanted = count(config.plugins)
+    if wanted.contains(where: { $0.value > max(had[$0.key] ?? 0, 1) }),
+       case .answered(let answered?) = await QuartzCall.extendsConfig(project: project, data: next, sources: [], runtime: runtime) {
+      let kept = count(try shape(answered.effective).plugins)
+      if let lost = config.plugins.first(where: { entry in
+        keys[ConfigLayers.sourceKey(entry.source)].map { kept[$0] ?? 0 < wanted[$0] ?? 0 } ?? false
+      }) { throw Failure.extendsOneInstance(name: lost.name) }
+    }
     return ownRequest(next, existing: existing, project: project)
   }
 
@@ -211,8 +231,8 @@ public enum ConfigFile {
     return request
   }
 
-  /// Takes the file's own entries for one plugin out of a config with `extends` (matched by Quartz's
-  /// key), so the base's settings apply again; what Quartz's `plugin remove` leaves of a base's plugin.
+  /// Takes the file's own settings for a base's plugin out of a config with `extends` (matched by Quartz's
+  /// key; a further instance of the file stays), so the base's settings apply again; what Quartz's `plugin remove` leaves of a base's plugin.
   public static func removeOwnEntry(_ entry: PluginEntry, of config: QuartzConfig, project: String,
                                     runtime: RuntimeLocation = .current, snapshot: SnapshotStore.Take? = nil) async throws {
     guard let layers = config.layers, let key = layers.matchKey(entry.source) else { return }
@@ -228,9 +248,12 @@ public enum ConfigFile {
       let sources = sourcesOf(own["plugins"])
       guard case .answered(let extending?) = await QuartzCall.extendsConfig(project: project, data: own, sources: sources, runtime: runtime)
       else { return }
-      let drop = Set(zip(sources, extending.keys).compactMap { $0.1 == key ? ConfigLayers.sourceKey($0.0) : nil })
-      own["plugins"] = .array((own["plugins"]?.arrayValue ?? []).filter { item in
-        !drop.contains(ConfigLayers.sourceKey(item.objectValue?["source"]))
+      var keys = layers.matchKeys
+      for (source, key) in zip(sources, extending.keys) { if let key { keys[ConfigLayers.sourceKey(source)] = key } }
+      func count(_ plugins: JSONValue?) -> Int { sourcesOf(plugins).count { keys[ConfigLayers.sourceKey($0)] == key } }
+      own["plugins"] = .array(ConfigLayers.withoutOwnEntry(own["plugins"]?.arrayValue ?? [], inBase: count(extending.base["plugins"]),
+                                                           inMerged: count(extending.effective["plugins"])) {
+        keys[ConfigLayers.sourceKey($0)] == key
       })
       var request = ownRequest(own, existing: existing, project: project)
       if case .answered(let header) = await QuartzCall.yamlHeader(project: project, runtime: runtime), !header.isEmpty {

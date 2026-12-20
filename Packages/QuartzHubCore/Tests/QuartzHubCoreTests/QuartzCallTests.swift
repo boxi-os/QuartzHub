@@ -91,6 +91,46 @@ struct QuartzCallTests {
     }
   }
 
+  /// A second instance of a plugin in a config with `extends`: kept where Quartz keeps it (5.6),
+  /// refused with the file untouched where it would merge the two into one.
+  @Test(arguments: [true, false]) func aSecondInstanceIsSavedOnlyWhereQuartzKeepsIt(keeps: Bool) async throws {
+    try write("quartz/cli/plugin-data.js", """
+    export function configExtends(d) { return d != null && d.extends != null }
+    export async function loadConfigExtendsModule() {
+      const key = (s) => String(s).split("/").pop()
+      return {
+        pluginMatchKey: key,
+        fetchRemoteConfig: async () => { throw new Error("no web") },
+        localExtendsFiles: async () => [],
+        resolveExtends: async (d) => {
+          const plugins = [{ source: "@q/graph", enabled: true }], listed = new Set()
+          for (const o of d.plugins ?? []) {
+            const k = key(o.source)
+            const i = \(keeps) && listed.has(k) ? -1 : plugins.findIndex((p) => key(p.source) === k)
+            listed.add(k)
+            if (i < 0) plugins.push({ ...o }); else plugins[i] = { ...plugins[i], ...o }
+          }
+          return { configuration: {}, plugins }
+        },
+      }
+    }
+    """)
+    let text = "extends: default\nplugins:\n  - source: \"@q/nav\"\n    enabled: true\n    order: 1\n"
+    try write("quartz.config.yaml", text)
+    var config = try await ConfigFile.read(project: project, runtime: HelperRuntime.runtime)
+    config.plugins.append(PluginEntry(object: JSONObject([("source", .string("@q/nav")), ("enabled", .bool(true)), ("order", .number(2)), ("name", .string("nav"))])))
+    if keeps {
+      try await ConfigFile.write(config, project: project, runtime: HelperRuntime.runtime)
+      let read = try await ConfigFile.read(project: project, runtime: HelperRuntime.runtime)
+      #expect(read.plugins.map { $0.object["order"] } == [nil, .number(1), .number(2)])
+    } else {
+      await #expect(throws: ConfigFile.Failure.extendsOneInstance(name: "nav")) {
+        try await ConfigFile.write(config, project: project, runtime: HelperRuntime.runtime)
+      }
+      #expect(String(decoding: try Posix.read("\(project)/quartz.config.yaml"), as: UTF8.self) == text)
+    }
+  }
+
   @Test func withoutTheFunctionItIsMissingAndAThrowIsFailed() async throws {
     #expect(await QuartzCall.pluginDirs(project: project, sources: [.string("a")], runtime: HelperRuntime.runtime) == .missing)
     try write("quartz/cli/plugin-data.js", "export const other = 1\n")

@@ -4766,6 +4766,25 @@
         }
       }
     },
+    "config.extends.baseEntry" : {
+      "comment" : "Error on save when quartz.config.yaml uses extends and the change is to a further entry of the same plugin in a base; name is the plugin",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{{name}} steht in der Basis mehrfach. QuartzHub kann nur den ersten Eintrag ändern; die weiteren änderst du in der Basis selbst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The base lists {{name}} more than once. QuartzHub can only change the first entry; change the others in the base itself."
+          }
+        }
+      }
+    },
     "config.extends.default" : {
       "comment" : "Name of quartz.config.default.yaml (extends: default) inside config.extends.hint",
       "extractionState" : "manual",
@@ -4895,6 +4914,25 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comes from the base"
+          }
+        }
+      }
+    },
+    "config.extends.oneInstance" : {
+      "comment" : "Error on save when quartz.config.yaml uses extends, the page added another instance of a plugin and the project's Quartz (before 5.6) keeps only one; name is the plugin",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit extends führt diese Quartz-Fassung mehrere Einträge für {{name}} zu einem zusammen. Es wurde nichts gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With extends, this version of Quartz merges several entries for {{name}} into one. Nothing was saved."
           }
         }
       }

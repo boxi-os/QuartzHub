@@ -144,6 +144,8 @@ struct ConfigFileTests {
     case .pluginEntryInvalid(let index): "configPluginEntryInvalid \(index)"
     case .extendsUnreadable(let reason): "configExtendsUnreadable \(reason)"
     case .extendsRemote(let url): "configExtendsRemote \(url)"
+    case .extendsBaseEntry(let name): "configExtendsBaseEntry \(name)"
+    case .extendsOneInstance(let name): "configExtendsOneInstance \(name)"
     }
   }
 

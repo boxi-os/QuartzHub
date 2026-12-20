@@ -61,11 +61,11 @@ struct PluginInspector: View {
         .accessibilityIdentifier("plugins.inspector.enabled")
       }
 
-      if let layers = model.config?.layers, layers.isInherited(item.entry) {
+      if let config = model.config, let layers = config.layers, layers.isInherited(at: item.index, in: config.plugins) {
         Section {
           Label(L10n.t("config.extends.inherited"), systemImage: "square.3.layers.3d.down.right")
             .foregroundStyle(.secondary)
-          if layers.hasOwnEntry(item.entry) {
+          if layers.hasOwnEntry(at: item.index, in: config.plugins) {
             Text(L10n.t("config.extends.ownEntry"))
             Button(L10n.t("config.extends.resetEntry")) { Task { await model.removeOwnEntry(item) } }
               .disabled(busy || !layers.remoteFiles.isEmpty)
