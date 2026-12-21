@@ -3788,3 +3788,10 @@ Farben in beiden Modi unter Stile ▸ Variablen, `custom.scss` unverändert, ein
 
 **Offen bis 5.6.0:** dasselbe nach einem echten Kern-Update auf 5.6.0, Example (QuartzHub Basis) am Bau, Codeblöcke im PDF und
 ePub, das Handbuch (Updates), dann `testedQuartz`.
+
+Nachgetragen am 2026-12-21: Die Messung oben lief mit `syntax-highlighting` 2.1.2. Seit 2.2.0 (Opal 1.1.0, auf `v5` in `81521d36`)
+färbt Opal mit `tokens: "rich"` als Standard in JS, TS, Python, Swift und weiteren Sprachen auch Typen, Property-Keys, Parameter
+und Aufrufe, mit denselben `--code-*`-Variablen. Beim Kern-Update auf 5.6.0 deshalb mit dem Messgeschirr in `code-farben-harness/`
+erneut zählen, mit dem Plugin, das 5.6.0 mitbringt, und vor allem `--code-function` und `--code-property` von QuartzHub Basis
+ansehen. Ist dann PR #2818 in Quartz (Codeblöcke lesen `--code-background`, `--code-radius`, `--code-size`), an Example prüfen,
+ob Basis' `--code-size: 0.9em` und `--code-background` die Codeblöcke sichtbar ändern.
