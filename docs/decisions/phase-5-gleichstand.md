@@ -3795,3 +3795,19 @@ und Aufrufe, mit denselben `--code-*`-Variablen. Beim Kern-Update auf 5.6.0 desh
 erneut zählen, mit dem Plugin, das 5.6.0 mitbringt, und vor allem `--code-function` und `--code-property` von QuartzHub Basis
 ansehen. Ist dann PR #2818 in Quartz (Codeblöcke lesen `--code-background`, `--code-radius`, `--code-size`), an Example prüfen,
 ob Basis' `--code-size: 0.9em` und `--code-background` die Codeblöcke sichtbar ändern.
+
+Nachgetragen am 2026-12-22: **Opal ist auf `v5` wieder weg.** `syntax-highlighting` 3.0.0 (`70e40ea`, PR #2821) färbt mit Fire Opal:
+Shikis Grammatiken und Theme-Farben (Standard github-light/github-dark), `--code-*` nur, wo sie gesetzt sind
+(`var(--code-<art>, var(--shiki-light))`). `engine` und `tokens` sind entfernt, eine Config damit baut mit Warnung. PR #2818 ist
+gemergt (`4f2e222`). Folgen, im Quelltext des Pakets gelesen, **nicht am Bau gemessen**:
+
+- `CodeBlockColors.usesOpal` fragt nach `quartz.defaultOptions.engine`. Das gibt es in 3.0 nicht, der Hinweis erscheint also nie.
+- Fire Opal schreibt Farben klein (`--shiki-light:#d73a49`), Shiki groß. Die Korrekturen `pre span[style*="--shiki-light:#D73A49"]`
+  treffen deshalb nichts; ohne Theme wären die fünf korrigierten Farben wieder unter 4,5:1 (2,74 bis 4,19).
+- Mit QuartzHub Basis als Theme sollte nichts fehlen, es setzt die `--code-*` selbst.
+
+**Vorgesehen, mit dem Kern-Update auf 5.6.0:** die Selektoren der Vorlage unabhängig von der Schreibweise (`[style*="…" i]`, passt
+für Shiki und Fire Opal), für bestehende Projekte den Knopf an der alten Korrektur im Stylesheet statt an `engine` erkennen lassen,
+dann mit `code-farben-harness/` zählen: ohne Theme, nach dem Knopf und Example mit Basis. Der Nachtrag vom 2026-12-21 zu
+`tokens: "rich"` ist damit überholt, die Prüfung von `--code-size` und `--code-background` bleibt. **Bis dahin kein Release mit dem
+jetzigen Knopf** (`8936237` steckt in keinem).
