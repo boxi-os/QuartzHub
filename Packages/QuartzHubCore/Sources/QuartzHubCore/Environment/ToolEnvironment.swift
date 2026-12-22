@@ -71,7 +71,7 @@ public struct ToolEnvironment: Sendable, Equatable {
   /// `settings.json` `nodeRuntime`, as QuartzControl writes it.
   public enum NodeMode: String, Sendable {
     /// Quartz and npm run on the Node that travels with QuartzHub. The default: Node has a hard
-    /// floor (Quartz needs >= 22), and a project's `.node-version` would let a version manager pick
+    /// floor (Quartz needs >= 22.22), and a project's `.node-version` would let a version manager pick
     /// per directory something nobody of us wrote (`nodeRuntime.ts`).
     case embedded
     case system

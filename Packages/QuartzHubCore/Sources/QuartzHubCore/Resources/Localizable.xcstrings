@@ -52948,13 +52948,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quartz verlangt Node 22 oder neuer. Ein Projekt bringt außerdem eine .node-version mit. nvm, fnm, asdf und mise lösen die pro Ordner auf, die Laufzeit kann hier also je Projekt eine andere sein."
+            "value" : "Quartz verlangt Node 22.22 oder neuer. Ein Projekt bringt außerdem eine .node-version mit. nvm, fnm, asdf und mise lösen die pro Ordner auf, die Laufzeit kann hier also je Projekt eine andere sein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quartz requires Node 22 or newer. A project also ships a .node-version. nvm, fnm, asdf and mise resolve that per folder, so the runtime here can differ from project to project."
+            "value" : "Quartz requires Node 22.22 or newer. A project also ships a .node-version. nvm, fnm, asdf and mise resolve that per folder, so the runtime here can differ from project to project."
           }
         }
       }
