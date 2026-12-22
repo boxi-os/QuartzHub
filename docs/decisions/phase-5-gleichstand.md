@@ -3865,4 +3865,11 @@ gui-test ist bis auf die Farb-Spans gleich (PDF 20 Seiten); die Bereiche der ein
 QuartzHub kennt; ein neues Projekt ließ sich auf 5.6.0 anlegen (`realQuartzFromGitHub`). Warnungen von Plugins stehen im Log jetzt je
 Thread einmal, bei gui-test also mehrfach.
 
-**Offen bis zur Freigabe:** die Vorschau (oben), Rauchtest, Aufnahme der Seite Updates im Handbuch (7.1).
+**Quartz' Upgrade-Seite (5.5 auf 5.6) abgeglichen** mit Code, Grundvorlage und acht Projekten: keine weitere Änderung nötig. `right: []` steht
+in den Projekten nicht unter `folder` oder `tag`, keines nutzt `engine`, `tokens` oder `extends`, und kein Stylesheet der Vorlage
+greift in die Icons hinein. Die Frames zählen genau 1200 px als Tablet wie Quartz jetzt auch (gelesen, an der Grenze nicht gemessen).
+
+**Offen bis zur Freigabe:** die Vorschau (oben), Rauchtest, Aufnahme der Seite Updates im Handbuch (7.1). Dazu die Grundvorlage auf
+`order: 60` für `syntax-highlighting` (heute 20; laut Quartz rund 12 % weniger CPU bei viel Code), **erst mit der Freigabe** (Nutzer,
+2026-12-22) und erst nach einer Messung: ein Projekt mit den eigenen Plugins (layout-box, navigations, multilanguage, forms) mit 20 und
+mit 60 bauen und die Seiten vergleichen. Bestehende Projekte behalten ihre Reihenfolge.
