@@ -79,9 +79,10 @@ public enum ThemeMigration {
     for file in stylesheets {
       let path = NodePath.join(customFolder(project), file)
       guard Posix.kind(path) == .file else { continue }
-      let data = try Posix.read(path)
-      if shipped[file]?.contains(sha256(data)) == true { sheets.append(.shortened(file)) }
-      else if String(decoding: data, as: UTF8.self) == (try websitePart(file)) { sheets.append(.current(file)) }
+      let text = String(decoding: try Posix.read(path), as: UTF8.self)
+      // `CodeBlockColors.repair` is no change of the user's: the file counts as the one it was.
+      if shipped[file]?.contains(sha256(Data(CodeBlockColors.unrepaired(text).utf8))) == true { sheets.append(.shortened(file)) }
+      else if CodeBlockColors.repaired(text) == (try websitePart(file)) { sheets.append(.current(file)) }
       else { sheets.append(.changed(file)) }
     }
     let entry = config.plugins.first { FontDelivery.enabled($0) && $0.source == .string(ThemeAuthoring.pluginSource) }

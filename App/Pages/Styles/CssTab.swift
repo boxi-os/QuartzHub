@@ -24,6 +24,7 @@ struct CssTab: View {
   @Binding var component: String
   @State private var jump: CodeJump?
   @State private var consolidating = false
+  @State private var codeColors = CodeColorsModel()
   @State private var consolidated: String?
   @State private var actionError: String?
 
@@ -95,6 +96,10 @@ struct CssTab: View {
       ScrollView {
         VStack(alignment: .leading, spacing: Spacing.xs) {
           consolidateNote
+          if codeColors.visible {
+            CodeColorsNotice(colors: codeColors, project: model.project.path,
+                             blocked: model.dirty ? L10n.t("styles.migrate.saveFirst") : nil, onStylesheets: true) { await reloadAfterRepair() }
+          }
           staleBanners
           checkBanner
           if let actionError { Callout(.error) { Text(actionError).textSelection(.enabled) } }
@@ -125,6 +130,7 @@ struct CssTab: View {
     .padding(Spacing.page)
     .toolbar { toolbar }
     .task(id: openTabs) { await loadOpenFiles() }
+    .task(id: model.status == .saved) { await codeColors.find(model.project.path) }
     .task(id: model.fileSet?.files.map(\.relativePath).joined(separator: "\n") ?? "") { pruneTabs() }
   }
 
@@ -153,7 +159,7 @@ struct CssTab: View {
 
   /// What the banners above the editor say, for their animation.
   private var bannerKey: String {
-    "\(String(describing: check))|\(scss?.staleBy != nil)|\(model.managedStale != nil)|\(actionError ?? "")|\(consolidated ?? "")"
+    "\(String(describing: check))|\(scss?.staleBy != nil)|\(model.managedStale != nil)|\(actionError ?? "")|\(consolidated ?? "")|\(codeColors.visible)|\(codeColors.repaired)"
   }
 
   // MARK: Reading
@@ -163,6 +169,17 @@ struct CssTab: View {
     for tab in VariablesPlace.lines(openTabs) where tab != Self.mainTab && tab != StylesModel.managedStylesheet && model.loadedFiles[tab] == nil {
       if let content = try? await Task.detached(operation: { try StyleFiles.read(tab, project: path) }).value { model.setLoaded(tab, content) }
     }
+  }
+
+  /// The repair wrote stylesheets behind the open tabs; without a draft (it waits for that) they are
+  /// read again, or the next save would put the old text back.
+  private func reloadAfterRepair() async {
+    let path = model.project.path
+    await model.reloadScss(after: .stylesheets)
+    for tab in model.loadedFiles.keys {
+      if let content = try? await Task.detached(operation: { try StyleFiles.read(tab, project: path) }).value { model.setLoaded(tab, content) }
+    }
+    await runCheck()
   }
 
   /// A tab whose file was deleted or renamed does not stay open on nothing.

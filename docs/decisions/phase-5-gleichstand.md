@@ -3811,3 +3811,58 @@ für Shiki und Fire Opal), für bestehende Projekte den Knopf an der alten Korre
 dann mit `code-farben-harness/` zählen: ohne Theme, nach dem Knopf und Example mit Basis. Der Nachtrag vom 2026-12-21 zu
 `tokens: "rich"` ist damit überholt, die Prüfung von `--code-size` und `--code-background` bleibt. **Bis dahin kein Release mit dem
 jetzigen Knopf** (`8936237` steckt in keinem).
+
+## Quartz 5.6.0 (2026-12-22): gemessen, nicht freigegeben
+
+Quartz 5.6.0 (2026-12-22, `c133b795`) an Wegwerf-Kopien von gui-test (ohne eigenes Theme) und Example (QuartzHub Basis), beide von
+5.4.2 über die Seite Updates mit „Trotzdem auf 5.6.0 aktualisieren“ gehoben. **`testedQuartz` bleibt 5.5.0:** Unter macOS stürzt die
+Vorschau ab.
+
+**Die Vorschau.** `quartz build --serve` endet kurz nach „Started a Quartz server“ mit `EMFILE: too many open files, watch`.
+`handlers.js` überwacht `**/*.ts` samt `node_modules`, und 5.6.0 bringt als Entwicklungs-Abhängigkeit `@capsizecss/metrics` 4.5.0 mit
+(133 MB, 10.008 `.ts`-Dateien): 11.994 überwachte Dateien statt 2.008. Gemessen mit Node 24.22.2 auf macOS 27:
+
+| Projekt | Starts | Ergebnis |
+|---|---|---|
+| gui-test, 5.4.2 | 2 | läuft, Änderung nach 0,4 s auf der Seite |
+| gui-test, 5.6.0 | 3 | EMFILE |
+| Example, 5.6.0 | 1 | EMFILE |
+| Quartz 5.6.0 ohne QuartzHub (Tag, Standard-Config, eine Notiz, `node_modules` der gui-test-Kopie) | 2 | EMFILE |
+| gui-test, 5.6.0, `node_modules/@capsizecss` beiseitegelegt | 2 | läuft, 0,4 s |
+
+`quartz build` ohne `--serve` ist nicht betroffen. Keine Umgehung in QuartzHub: Dateien aus `node_modules` zu nehmen, stellt das
+nächste `npm install` zurück. Gewartet wird auf ein Quartz, das die Vorschau startet; dann zuerst diese Messung wiederholen.
+Der Speicher der laufenden Vorschau steigt dabei (Summe der RSS, geteilter Speicher doppelt gezählt): 765 und 935 MB unter 5.4.2,
+1654 und 1637 MB unter 5.6.0 ohne das Paket, weil auch kleine Websites jetzt mit bis zu 8 Threads lesen.
+
+**Code-Farben.** Die Vorhersage vom selben Tag stimmt. Textstücke unter 4,5:1 (`code-farben-harness/`):
+
+| Bau | hell | dunkel |
+|---|---|---|
+| gui-test, 5.4.2 | 0 von 6463 | 0 von 6463 |
+| gui-test, 5.6.0 | 970 von 7775 | 96 von 7775 |
+| … dazu die zehn `--code-*` aus QuartzHub Basis | 35 | 0 |
+| … dazu elf, mit `--code-normal` | 0 | 0 |
+| … stattdessen die alte Korrektur mit `[style*="…" i]` | 0 | 0 |
+| Example mit QuartzHub Basis, 5.4.2 | 38 von 3956 | 16 von 3956 |
+| Example mit QuartzHub Basis, 5.6.0 | 16 von 4448 | 16 von 4448 |
+
+Was bei Example bleibt, ist das Schlüsselwort in hervorgehobenen Zeilen (oben schon genannt). `--code-size` und `--code-background`
+ändern an den Codeblöcken von Example nichts (Schrift, Fläche, Rahmen, Radius, Innenabstand und Höhe gleich).
+
+**Entscheidung des Nutzers (2026-12-22):** Der Knopf repariert die alte Korrektur, statt Variablen zu ergänzen; das ersetzt die
+Entscheidung vom 2026-12-19, die von Opal ausging. Die Farben von vor dem Update bleiben, auch selbst geänderte, und ein
+Obsidian-Theme hat weiter Vorrang. **Umgesetzt** (`CodeBlockColors`, `CodeColorsNotice` auf Updates und jetzt unter Stile ▸ Eigenes
+CSS): angeboten, wenn das installierte Plugin Fire Opal mitbringt (`dependencies` seiner `package.json`), die Config github-light
+oder github-dark nutzt, kein Theme aktiv ist und ein geladenes Stylesheet eine solche Regel ohne `i` hat. Nach einem Snapshot ändern
+sich nur die Selektoren. „Auf eigenes Theme umstellen“ erkennt eine so reparierte Datei weiter als die der Vorlage. QuartzHub Basis und
+die Grundvorlage tragen die Selektoren schon mit `i`. An der App gemessen: Hinweis auf beiden Seiten bei gui-test, auf Updates keiner bei
+Example, fünf geänderte Zeilen, ein Snapshot „Code-Farben“, der Bau danach 0 von 7775 in beiden Modi.
+
+**Sonst unauffällig:** Merge ohne offenen Konflikt, Build beider Kopien Exit 0 mit denselben Seiten (147 und 348) und je einer Datei
+mehr (`static/icons-….svg`); `qh-check quartz-facts` Exit 0, `option-schema` 58 Plugins, 334 Optionen, 0 unsichtbar; der Export von
+gui-test ist bis auf die Farb-Spans gleich (PDF 20 Seiten); die Bereiche der eingebauten Frames (`PageFrame.slots`) sind die, die
+QuartzHub kennt; ein neues Projekt ließ sich auf 5.6.0 anlegen (`realQuartzFromGitHub`). Warnungen von Plugins stehen im Log jetzt je
+Thread einmal, bei gui-test also mehrfach.
+
+**Offen bis zur Freigabe:** die Vorschau (oben), Rauchtest, Aufnahme der Seite Updates im Handbuch (7.1).

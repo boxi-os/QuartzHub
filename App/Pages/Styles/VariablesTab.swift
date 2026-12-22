@@ -60,7 +60,6 @@ struct VariablesTab: View {
   /// Asked on arrival, after a save and after the move: what custom.scss sets itself and wins with.
   @State private var collisions: [String] = []
   @State private var colorKeys: Set<String> = []
-  @State private var codeColors = CodeColorsModel()
 
   static let maxResults = 150
   static let singlesGroup = "singles"
@@ -88,12 +87,8 @@ struct VariablesTab: View {
     ScrollViewReader { proxy in
       VStack(spacing: 0) {
         let themeId = model.config.flatMap(FontDelivery.activeThemeId)
-        if themeId != nil || !collisions.isEmpty || codeColors.visible {
+        if themeId != nil || !collisions.isEmpty {
           VStack(alignment: .leading, spacing: Spacing.xs) {
-            if codeColors.visible {
-              CodeColorsNotice(colors: codeColors, project: model.project.path,
-                               blocked: model.dirty ? L10n.t("styles.migrate.saveFirst") : nil, onVariables: true) { await model.load() }
-            }
             let own = model.config.flatMap(ThemeAuthoring.active)
             if let own, !model.isCopy(own) {
               Callout(.info, L10n.t("styles.variables.ownThemeNote", ["name": own]))
@@ -129,7 +124,6 @@ struct VariablesTab: View {
       }
     }
     .task(id: "\(moved)|\(model.status == .saved)") { await loadCollisions() }
-    .task(id: model.status == .saved) { await codeColors.find(model.project.path) }
     .task(id: colorSignature) { colorKeys = computeColorKeys() }
   }
 

@@ -4141,20 +4141,20 @@
       }
     },
     "codeColors.action" : {
-      "comment" : "Button of the notice about hard-to-read code colors",
+      "comment" : "Button of the notice about code colors that are hard to read",
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Code-Farben ergänzen"
+            "value" : "Korrektur anpassen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add code colors"
+            "value" : "Update correction"
           }
         }
       }
@@ -4167,13 +4167,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Code-Farben ergänzt."
+            "value" : "Farbkorrektur angepasst. Sie wirkt ab dem nächsten Build."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Code colors added."
+            "value" : "Color correction updated. It takes effect with the next build."
           }
         }
       }
@@ -4186,32 +4186,32 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuartzHub legt vorher einen Snapshot an. Danach stehen die Farben unter Stile ▸ Variablen."
+            "value" : "QuartzHub legt vorher einen Snapshot an und ändert nur diese Regeln. Sie stehen unter Stile ▸ Eigenes CSS."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuartzHub takes a snapshot first. The colors are then under Styles ▸ Variables."
+            "value" : "QuartzHub takes a snapshot first and changes only these rules. They are under Styles ▸ Custom CSS."
           }
         }
       }
     },
     "codeColors.notice" : {
-      "comment" : "Updates and Styles ▸ Variables: notice when the syntax-highlighting plugin uses Opal and the project has no code colors",
+      "comment" : "Updates and Styles ▸ Custom CSS: notice when the template's correction of code colors matches nothing with Quartz 5.6",
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quartz färbt Code jetzt in Obsidians Farben. Einige davon sind mit den Stilen dieses Projekts schlecht lesbar, vor allem auf hellem Grund."
+            "value" : "Quartz schreibt Code-Farben seit 5.6 anders, deshalb greift die Farbkorrektur in den Stylesheets dieses Projekts nicht mehr. Einige Farben im Code sind dadurch schlecht lesbar, vor allem auf hellem Grund."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quartz now highlights code in Obsidian’s colors. Some of them are hard to read with this project’s styles, especially on a light background."
+            "value" : "Quartz writes code colors differently since 5.6, so the color correction in this project’s stylesheets no longer applies. Some colors in code are hard to read as a result, especially on a light background."
           }
         }
       }
@@ -4224,32 +4224,32 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird ergänzt…"
+            "value" : "Wird angepasst…"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adding…"
+            "value" : "Updating…"
           }
         }
       }
     },
     "codeColors.snapshotHint" : {
-      "comment" : "Styles ▸ Variables: beside the button of the code colors notice",
+      "comment" : "Styles ▸ Custom CSS: beside the button of the code colors notice",
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuartzHub legt vorher einen Snapshot an."
+            "value" : "QuartzHub legt vorher einen Snapshot an und ändert nur diese Regeln."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuartzHub takes a snapshot first."
+            "value" : "QuartzHub takes a snapshot first and changes only these rules."
           }
         }
       }

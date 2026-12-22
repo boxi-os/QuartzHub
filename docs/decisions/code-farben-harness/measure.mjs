@@ -3,16 +3,18 @@
 import { spawn } from "node:child_process"; import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import os from "node:os"
 const out = {}
 const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), "opal-chrome-"))
-const c = spawn(chrome, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--window-size=1440,1200", "--no-first-run", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] })
-const ws = await new Promise((r) => { let b = ""; c.stderr.on("data", (d) => { b += d; const m = b.match(/ws:\/\/\S+/); if (m) r(m[0]) }) })
-const port = new URL(ws).port
+let c, port
+// A Chrome that broke away is started again: without this every page after it was "fetch failed" (Example, 2026-12-22).
+const launch = async () => { c?.kill("SIGKILL"); s = undefined; const profile = fs.mkdtempSync(path.join(os.tmpdir(), "opal-chrome-"))
+  c = spawn(chrome, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--window-size=1440,1200", "--no-first-run", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] })
+  const ws = await new Promise((r) => { let b = ""; c.stderr.on("data", (d) => { b += d; const m = b.match(/ws:\/\/\S+/); if (m) r(m[0]) }) }); port = new URL(ws).port }
 let s, tab, id = 0; const wait = new Map(); const ev = []; let media
 const onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { wait.get(d.id)(d); wait.delete(d.id) } else ev.push(d.method) }
 const send = (method, params = {}) => new Promise((r, x) => { const t = setTimeout(() => x(new Error("timeout " + method)), 10000); wait.set(++id, (d) => { clearTimeout(t); r(d) }); s.send(JSON.stringify({ id, method, params })) })
 const open = async () => { if (s) { s.close(); await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`).catch(() => {}) }
   tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json(); s = new WebSocket(tab.webSocketDebuggerUrl); s.onmessage = onmessage; await new Promise((r) => (s.onopen = r))
   await send("Page.enable"); await send("Network.enable"); await send("Network.setBlockedURLs", { urls: ["https://*"] }); await send("Emulation.setEmulatedMedia", { features: media }) }
+await launch()
 const MEASURE = `(() => {
  const cv=document.createElement('canvas');cv.width=cv.height=1;const g=cv.getContext('2d',{willReadFrequently:true});
  const rgba=(c)=>{g.clearRect(0,0,1,1);g.fillStyle='#000';g.fillStyle=c;g.fillRect(0,0,1,1);const d=g.getImageData(0,0,1,1).data;return[d[0],d[1],d[2],d[3]/255]};
@@ -49,7 +51,7 @@ for (const arg of process.argv.slice(2)) {
       const v = JSON.parse(res.result.result.value); blocks += v.blocks; if (v.theme !== mode) wrong++
       for (const [k, o] of Object.entries(v.rows)) { const a = (acc[k] ??= { ...o, n: 0, pages: 0 }); a.n += o.n; a.pages++ }
       if (p === "opal-messung.html") { const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 300, y: 0, width: 850, height: 2600, scale: 1 } }); fs.writeFileSync(path.join(path.dirname(dir), `shot-${label}-${mode}.png`), Buffer.from(shot.result.data, "base64")) }
-      break } catch (e) { if (tries === 3) { console.log("NOT MEASURED", label, mode, p, e.message); break } } } }
+      break } catch (e) { await launch(); if (tries === 3) { console.log("NOT MEASURED", label, mode, p, e.message); break } } } }
     out[`${label} ${mode}`] = { pages: pages.length, blocks, wrong, rows: acc }
     const list = Object.entries(acc).sort((a, b) => a[1].ratio - b[1].ratio), total = list.reduce((s, [, o]) => s + o.n, 0), bad = list.filter(([, o]) => o.ratio < 4.5)
     console.log(`\n== ${label} ${mode}: ${pages.length} pages, ${blocks} blocks, ${total} text runs, below 4.5: ${bad.reduce((s, [, o]) => s + o.n, 0)}${wrong ? ", THEME WRONG " + wrong : ""}`)

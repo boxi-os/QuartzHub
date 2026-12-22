@@ -71,6 +71,24 @@ struct ThemeMigrationTests {
     #expect(again.themeExists && again.variables.isEmpty && again.sheets == [.current("content.scss"), .changed("callouts.scss")])
   }
 
+  /// `CodeBlockColors.repair` changes five selectors in content.scss: the file is still the template's
+  /// (or the theme's site part of 1.3), not one the user changed.
+  @Test func aRepairedStylesheetIsNoChangeOfTheUsers() throws {
+    let scratch = try HostPathTests.Scratch(umlaut: true)
+    let project = try Self.project(scratch)
+    let file = NodePath.join(ThemeMigration.customFolder(project), "content.scss")
+    let shipped = try StyleSheets.readText(file)
+    let repaired = CodeBlockColors.repaired(shipped)
+    #expect(repaired != shipped)
+    try StyleSheets.writeText(repaired, to: file)
+    #expect(try ThemeMigration.plan(project: project, config: Self.config()).sheets.first == .shortened("content.scss"))
+    let before = CodeBlockColors.unrepaired(try ThemeMigration.websitePart("content.scss"))
+    try StyleSheets.writeText(before, to: file)
+    #expect(try ThemeMigration.plan(project: project, config: Self.config()).sheets.first == .current("content.scss"))
+    try StyleSheets.writeText(before + "\n.x { gap: 0; }\n", to: file)
+    #expect(try ThemeMigration.plan(project: project, config: Self.config()).sheets.first == .changed("content.scss"))
+  }
+
   @Test func withoutQcBasicsStylesheetsThereIsNothingToMove() throws {
     let scratch = try HostPathTests.Scratch(umlaut: true)
     #expect(!ThemeMigration.applies(project: scratch.path))

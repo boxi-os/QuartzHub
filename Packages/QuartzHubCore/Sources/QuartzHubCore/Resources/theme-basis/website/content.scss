@@ -246,11 +246,11 @@ pre:focus-within .clipboard-button {
 // lightness only. Checked by --check-contrast. !important because shiki sets them inline.
 
 /* --- QuartzControl:syntax:start --- */
-pre span[style*="--shiki-light:#22863A"] { --shiki-light: #1F7A35 !important; }  // 4.02 -> 4.72
-pre span[style*="--shiki-light:#D73A49"] { --shiki-light: #CA2938 !important; }  // 3.98 -> 4.70
-pre span[style*="--shiki-light:#E36209"] { --shiki-light: #B04C07 !important; }  // 3.04 -> 4.71
-pre span[style*="--shiki-light:#6A737D"] { --shiki-light: #636B74 !important; }  // 4.19 -> 4.71
-pre span[style*="--shiki-dark:#6A737D"] { --shiki-dark: #949CA4 !important; }    // 2.74 -> 4.72
+pre span[style*="--shiki-light:#22863A" i] { --shiki-light: #1F7A35 !important; }  // 4.02 -> 4.72
+pre span[style*="--shiki-light:#D73A49" i] { --shiki-light: #CA2938 !important; }  // 3.98 -> 4.70
+pre span[style*="--shiki-light:#E36209" i] { --shiki-light: #B04C07 !important; }  // 3.04 -> 4.71
+pre span[style*="--shiki-light:#6A737D" i] { --shiki-light: #636B74 !important; }  // 4.19 -> 4.71
+pre span[style*="--shiki-dark:#6A737D" i] { --shiki-dark: #949CA4 !important; }    // 2.74 -> 4.72
 /* --- QuartzControl:syntax:end --- */
 
 /* ------------------------------------------------------------------- block title */
